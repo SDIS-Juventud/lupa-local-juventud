@@ -1,0 +1,10 @@
+Notes/
+historico/
+intermedias/
+todo.md
+__pycache__/
+*.pyc
+~$*
+Thumbs.db
+.DS_Store
+desktop.ini

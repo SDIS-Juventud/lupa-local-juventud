@@ -1,0 +1,245 @@
+/* Estilos del tablero Lupa local de juventud.
+   Identidad Distrito Joven: Anton para cifras y títulos grandes, Antonio para etiquetas, Figtree para el texto.
+   Colores de la paleta oficial de Distrito Joven. Cada sección usa el
+   color de su tema en el tablero CIJ, para que un mismo tema tenga siempre el mismo color. */
+
+:root {
+  --texto: #2f2b28;          /* gris oscuro: texto principal */
+  --texto-2: #83766c;        /* gris: texto secundario y rótulos */
+  --fondo-apoyo: #f4f2ee;    /* gris claro: fondos de apoyo y hover */
+  --resto: #d9d3cb;          /* gris medio: barras de las demás localidades y hover del mapa. Hizo falta porque
+                                el gris claro oficial casi no se ve sobre blanco. */
+  --mapa: #e9e5df;           /* gris del mapa: localidades no escogidas. */
+  --neutral: #bbb4ae;        /* neutral del semáforo */
+  --blanco: #ffffff;
+  --sombra: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --ancho-marco: 1306px;     /* ancho de la portada de Comunicaciones; la banda de cierre usa el mismo */
+  --marino: #1e1d57;         /* azul marino de la portada de Comunicaciones: botones al estilo de la Lupa anterior */
+
+  /* Rosa claro: rosa coral con 28 % de blanco, para la primera etapa (14 a 17 años) de la barra por edad.
+     Verde más oscuro: verde oscuro ×0,657, para el cuarto nivel educativo; el verde más claro no se veía
+     sobre blanco. */
+  --rosa: #f4676e;  --rosa-osc: #c35258;  --rosa-cla: #f79297;
+  --verde: #1eaf76; --verde-osc: #14734e; --verde-cla: #5cc59c; --verde-mas-osc: #0d4b33;
+  --morado: #663a93;
+  --teal: #1e9da3;  --teal-osc: #14666b;
+  --cielo: #2fa4d4; --cielo-osc: #217394;
+  --petroleo: #1e7895; --petroleo-osc: #114252;
+  --coral-cla: #e86269;
+
+  --acento: var(--rosa);
+  --acento-osc: var(--rosa-osc);
+}
+
+body[data-seccion="educacion"] { --acento: var(--verde); --acento-osc: var(--verde-osc); }
+body[data-seccion="salud"] { --acento: var(--teal); --acento-osc: var(--teal-osc); }
+body[data-seccion="participacion"] { --acento: var(--cielo); --acento-osc: var(--cielo-osc); }
+body[data-seccion="inicio"], body[data-seccion="fuentes"] { --acento: var(--morado); --acento-osc: var(--morado); }
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--blanco);
+  color: var(--texto);
+  font-family: "Figtree", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+a { color: inherit; }
+
+.contenedor { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+/* Encabezado */
+.encabezado { padding: 22px 0 14px; }
+.encabezado .contenedor { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; }
+.marca { text-decoration: none; display: block; }
+.marca-titulo { font-family: "Anton", sans-serif; font-size: 34px; line-height: 1; letter-spacing: 0.01em; color: var(--morado); text-transform: uppercase; }
+.marca-sub { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 14px; text-transform: uppercase; color: var(--texto-2); margin-top: 4px; }
+
+/* Botones al estilo de la Lupa anterior: fondo blanco, texto marino y sombra
+   plana marino. La casita lleva al inicio. */
+.navegacion { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 4px 4px 0; }
+.navegacion a {
+  display: flex; align-items: center; font-family: "Figtree", sans-serif; font-weight: 600; font-size: 14px;
+  text-decoration: none; padding: 8px 14px; border-radius: 12px; background: var(--blanco); color: var(--marino);
+  box-shadow: 3px 3px 0 var(--marino); transition: background 0.15s;
+}
+.navegacion a:hover { background: var(--fondo-apoyo); }
+.navegacion a.casita { padding: 6px 10px; }
+.navegacion a.casita svg { display: block; }
+.navegacion a[aria-current="page"] { color: var(--blanco); }
+.navegacion a[data-sec="caracteristicas"][aria-current="page"] { background: var(--rosa-osc); }
+.navegacion a[data-sec="educacion"][aria-current="page"] { background: var(--verde-osc); }
+.navegacion a[data-sec="salud"][aria-current="page"] { background: var(--teal-osc); }
+.navegacion a[data-sec="participacion"][aria-current="page"] { background: var(--cielo-osc); }
+.navegacion a[data-sec="fuentes"][aria-current="page"] { background: var(--morado); }
+
+/* Fila de la localidad: el único filtro, arriba de todo lo que cambia con él */
+.filtro { background: var(--fondo-apoyo); }
+.filtro .contenedor { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding-top: 14px; padding-bottom: 14px; }
+.seccion-titulo { font-family: "Anton", sans-serif; font-weight: 400; font-size: 30px; line-height: 1.1; margin: 0; color: var(--acento-osc); text-transform: uppercase; }
+.selector { display: flex; align-items: center; gap: 10px; }
+.selector label { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 14px; text-transform: uppercase; color: var(--texto-2); }
+.selector select {
+  font-family: "Figtree", sans-serif; font-size: 16px; font-weight: 600; color: var(--texto);
+  padding: 9px 38px 9px 12px; border: 0; border-radius: 8px; background-color: var(--blanco); box-shadow: var(--sombra);
+  appearance: none; -webkit-appearance: none; min-width: 230px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2383766c' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+}
+.selector select:focus-visible { outline: 2px solid var(--acento-osc); outline-offset: 2px; }
+.controles { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+.rotulo-selector { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 14px; text-transform: uppercase; color: var(--texto-2); }
+/* Año: botones juntos; el escogido va en el color de la sección. */
+.selector-anio { display: flex; background: var(--blanco); border-radius: 8px; box-shadow: var(--sombra); padding: 3px; gap: 3px; }
+.selector-anio button { font-family: "Figtree", sans-serif; font-size: 16px; font-weight: 600; color: var(--texto); background: transparent;
+  border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
+.selector-anio button:hover { background: var(--fondo-apoyo); }
+.selector-anio button[aria-pressed="true"] { background: var(--acento-osc); color: var(--blanco); }
+.selector-anio button:focus-visible { outline: 2px solid var(--acento-osc); outline-offset: 2px; }
+.aviso { margin: 4px 0 0; padding: 12px 14px; background: var(--fondo-apoyo); border-radius: 8px; font-size: 14px; color: var(--texto); }
+
+/* Contenido */
+main.contenedor { padding-top: 26px; padding-bottom: 40px; }
+.bloque { margin: 0 0 34px; }
+.bloque-titulo { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 20px; text-transform: uppercase; margin: 0 0 4px; color: var(--texto); }
+.bloque-bajada { color: var(--texto-2); margin: 0 0 16px; font-size: 14px; max-width: 760px; }
+
+.rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.rejilla-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; align-items: start; }
+
+.tarjeta { background: var(--blanco); border-radius: 12px; box-shadow: var(--sombra); padding: 18px 20px; }
+.tarjeta-titulo { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 15px; text-transform: uppercase; color: var(--texto-2); margin: 0 0 6px; line-height: 1.25; }
+.tarjeta-cifra { font-family: "Anton", sans-serif; font-size: 40px; line-height: 1.05; margin: 0; color: var(--acento-osc); }
+.tarjeta-cifra.sin-dato { font-family: "Figtree", sans-serif; font-size: 20px; font-weight: 600; color: var(--texto-2); padding: 10px 0 6px; }
+.tarjeta-detalle { margin: 2px 0 0; font-weight: 600; font-size: 14px; }
+.comparacion { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 12px 0 0; padding: 0; font-size: 13px; }
+.comparacion div { display: flex; gap: 6px; }
+.comparacion dt { color: var(--texto-2); }
+.comparacion dd { margin: 0; font-weight: 600; }
+
+.tarjeta-grande .tarjeta-cifra { font-size: 56px; }
+
+/* Rankings: todas las localidades, la escogida resaltada */
+.ranking-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
+.ranking-cabeza select {
+  font-family: "Figtree", sans-serif; font-size: 14px; font-weight: 600; color: var(--texto); padding: 6px 30px 6px 10px;
+  border: 0; border-radius: 8px; background-color: var(--fondo-apoyo); appearance: none; -webkit-appearance: none; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2383766c' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center; max-width: 100%;
+}
+.ranking { list-style: none; margin: 0; padding: 0; position: relative; }
+.ranking li { display: grid; grid-template-columns: 170px 1fr 70px; align-items: center; gap: 10px; padding: 2px 4px; border-radius: 6px; cursor: pointer; }
+.ranking li:hover, .ranking li:focus-visible { background: var(--fondo-apoyo); outline: none; }
+.ranking .nombre { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ranking .pista { position: relative; height: 16px; }
+.ranking .barra { position: absolute; left: 0; top: 2px; height: 12px; border-radius: 0 4px 4px 0; background: var(--resto); }
+.ranking .referencia { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--texto); opacity: 0.55; }
+.ranking .valor { font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+.ranking li.activa .barra { background: var(--acento-osc); }
+.ranking li.activa .nombre, .ranking li.activa .valor { font-weight: 600; color: var(--texto); }
+.ranking li.sin-dato .valor { color: var(--texto-2); }
+.leyenda-referencia { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--texto-2); margin-top: 10px; }
+.leyenda-referencia span.linea { display: inline-block; width: 2px; height: 14px; background: var(--texto); opacity: 0.55; }
+
+/* Barras apiladas al 100 % */
+.apilada { margin: 4px 0 0; }
+.apilada-fila { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 10px; margin-bottom: 8px; }
+.apilada-fila .rotulo { font-size: 13px; font-weight: 600; }
+.apilada-barra { display: flex; height: 30px; gap: 2px; }
+.apilada-barra span { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--blanco); white-space: nowrap; overflow: visible; min-width: 0; }
+.apilada-barra span:first-child { border-radius: 4px 0 0 4px; }
+.apilada-barra span:last-child { border-radius: 0 4px 4px 0; }
+.apilada-barra span.oscuro-texto { color: var(--texto); }
+.leyenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 13px; }
+.leyenda li { display: flex; align-items: center; gap: 6px; }
+.leyenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+
+/* Barras horizontales simples (participación, UTIEM) */
+.barras { list-style: none; margin: 0; padding: 0; }
+.barras li { margin-bottom: 12px; }
+.barras .fila-texto { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; margin-bottom: 4px; }
+.barras .fila-texto strong { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.barras .pista { position: relative; height: 10px; background: var(--fondo-apoyo); border-radius: 0 4px 4px 0; }
+.barras .barra { position: absolute; left: 0; top: 0; bottom: 0; background: var(--acento); border-radius: 0 4px 4px 0; }
+.barras .referencia { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--texto); opacity: 0.55; }
+.barras .nota-fila { font-size: 12px; color: var(--texto-2); }
+
+/* Mercado laboral, como el árbol de la Lupa pero sin líneas */
+.arbol { display: grid; gap: 10px; }
+.arbol .nivel { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.arbol .caja { background: var(--fondo-apoyo); border-radius: 10px; padding: 12px 14px; }
+.arbol .caja.raiz p { font-size: 34px; }
+.arbol .caja h4 { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 14px; text-transform: uppercase; color: var(--texto-2); margin: 0 0 2px; }
+.arbol .caja p { font-family: "Anton", sans-serif; font-size: 28px; margin: 0; color: var(--morado); line-height: 1.15; }
+.arbol .caja small { display: block; font-size: 12px; color: var(--texto-2); }
+.arbol .sub { margin-left: 18px; }
+.arbol .nivel-fuerza { grid-template-columns: 2fr 1fr; align-items: start; }
+.arbol .rama { display: grid; gap: 10px; }
+.rejilla > .tarjeta-grande:only-child { max-width: 440px; }
+
+/* Mapa */
+.mapa svg { width: 100%; height: auto; max-height: 360px; display: block; margin: 0 auto; }
+.mapa path { fill: var(--mapa); stroke: var(--blanco); stroke-width: 0.8; cursor: pointer; }
+.mapa path:hover { fill: var(--resto); }
+.mapa path.activa { fill: var(--acento-osc); }
+.mapa .nota-mapa { font-size: 13px; color: var(--texto-2); margin: 8px 0 0; text-align: center; }
+
+/* Inicio: la portada de Comunicaciones, tal cual. No se agranda más de su tamaño original para que no se vea
+   borrosa; en pantallas más anchas queda centrada. */
+.portada-banner { max-width: var(--ancho-marco); margin: 0 auto; }
+.portada-banner img { display: block; width: 100%; height: auto; }
+
+.portada { padding: 6px 0 10px; }
+.portada-pregunta { font-family: "Anton", sans-serif; font-weight: 400; font-size: 34px; line-height: 1.1; margin: 0; color: var(--morado); text-transform: uppercase; }
+body[data-seccion="inicio"] main { padding-top: 10px; }
+.portada h1 { font-family: "Anton", sans-serif; font-weight: 400; font-size: 64px; line-height: 1; margin: 0; color: var(--morado); text-transform: uppercase; }
+.portada .antetitulo { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 18px; text-transform: uppercase; color: var(--rosa-osc); margin: 0 0 8px; }
+.portada p.texto { font-size: 17px; max-width: 640px; margin: 14px 0 0; }
+.portada-rejilla { display: grid; grid-template-columns: 1.25fr 1fr; gap: 28px; align-items: center; }
+.secciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+/* Botones de sección del inicio, tal cual los de la Lupa anterior: solo el nombre, texto marino y sombra
+   plana marino. */
+.acceso { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 96px; text-decoration: none;
+  background: var(--blanco); color: var(--marino); border-radius: 18px; box-shadow: 6px 6px 0 var(--marino); padding: 16px 22px;
+  font-family: "Figtree", sans-serif; font-weight: 600; font-size: 19px; line-height: 1.3; transition: transform 0.15s, box-shadow 0.15s; }
+.acceso:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--marino); }
+
+/* Notas y fuentes */
+.notas { font-size: 13px; color: var(--texto-2); }
+.notas p { margin: 0 0 6px; max-width: 860px; }
+.texto-fuentes { max-width: 820px; }
+.texto-fuentes h2 { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 20px; text-transform: uppercase; margin: 26px 0 8px; }
+.texto-fuentes p { margin: 0 0 10px; }
+
+/* Cierre de marca: la banda de Distrito Joven a todo el ancho */
+/* La banda tiene el mismo ancho máximo de la portada, para que arriba y abajo cierren igual. */
+.cierre { max-width: var(--ancho-marco); margin: 20px auto 0; }
+.cierre img { display: block; width: 100%; height: auto; }
+
+@media (max-width: 760px) {
+  .contenedor { padding: 0 16px; }
+  .marca-titulo { font-size: 28px; }
+  .acceso { min-height: 64px; font-size: 18px; }
+  .portada h1 { font-size: 44px; }
+  .portada-rejilla { grid-template-columns: 1fr; }
+  .seccion-titulo { font-size: 24px; }
+  .selector { width: 100%; }
+  .selector select { flex: 1; min-width: 0; }
+  .ranking li { grid-template-columns: 112px 1fr 58px; gap: 6px; }
+  .rejilla-2 { grid-template-columns: 1fr; }
+  .apilada-fila { grid-template-columns: 1fr; gap: 4px; }
+  .tarjeta-grande .tarjeta-cifra { font-size: 46px; }
+  .arbol .nivel-fuerza { grid-template-columns: 1fr; }
+  .arbol .sub { margin-left: 10px; }
+  /* Navegación en una sola fila que se desliza, en vez de cuatro filas de botones. */
+  .navegacion { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+  .navegacion a { white-space: nowrap; flex: 0 0 auto; }
+  .ranking .nombre { white-space: normal; line-height: 1.2; }
+  /* 16 px evita que el iPhone amplíe la página al tocar el selector. */
+  .ranking-cabeza select { font-size: 16px; }
+}

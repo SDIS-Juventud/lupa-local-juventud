@@ -1,0 +1,135 @@
+"""Catálogo de indicadores del tablero Lupa local de juventud.
+
+Qué es: la lista única de indicadores, con el nombre que se ve en el Excel y en el tablero, la hoja del Excel
+    donde va, la unidad, a quiénes cubre y de dónde sale en los resultados de la Encuesta Multipropósito.
+Por qué existe: los tres programas usan los mismos nombres. Si un nombre cambia aquí, cambia en el Excel
+    nuevo, en la validación y en el tablero; así no quedan nombres distintos para la misma cifra.
+Cómo se usa: lo importan 1_crear_excel_cifras.py, 2_excel_a_tablero.py y 3_verificar_contra_multiproposito.py.
+    No se ejecuta solo. Para agregar un indicador nuevo hay que agregarlo aquí y en el js/ de su sección.
+"""
+
+J14, J15 = "Jóvenes de 14 a 28 años", "Jóvenes de 15 a 28 años"
+
+HOJAS = ["Características", "Educación y empleo", "Salud", "Participación"]
+
+LOCALIDADES = {1: "Usaquén", 2: "Chapinero", 3: "Santa Fe", 4: "San Cristóbal", 5: "Usme", 6: "Tunjuelito",
+               7: "Bosa", 8: "Kennedy", 9: "Fontibón", 10: "Engativá", 11: "Suba", 12: "Barrios Unidos",
+               13: "Teusaquillo", 14: "Los Mártires", 15: "Antonio Nariño", 16: "Puente Aranda",
+               17: "La Candelaria", 18: "Rafael Uribe Uribe", 19: "Ciudad Bolívar"}
+# Las cifras son de Bogotá urbana, como las fichas de localidad de la SDP y los anexos del DANE.
+# Sumapaz y la zona rural de las demás localidades no están incluidas.
+TERRITORIOS = ["Bogotá"] + sorted(LOCALIDADES.values())
+
+UNIDADES = {"porcentaje": "Porcentaje (0 a 100)", "media": "Promedio (0 a 10)", "personas": "Número de personas"}
+
+
+def ind(clave, hoja, nombre, medida, quienes, tema, tabla_loc, tabla_bog, indicador, categoria="", grupo_loc=None,
+        grupo_bog=None, indicador_bog=None, categoria_bog=None, conteo=None):
+    """Una entrada del catálogo. conteo='universo' toma el universo de la cifra (población en edad de trabajar)."""
+    return {"clave": clave, "hoja": hoja, "nombre": nombre, "medida": medida, "quienes": quienes,
+            "origen": {"tema": tema, "conteo": conteo,
+                       "localidades": [tabla_loc, indicador, categoria, grupo_loc],
+                       "bogota": [tabla_bog, indicador_bog or indicador,
+                                  categoria if categoria_bog is None else categoria_bog, grupo_bog]}}
+
+
+C, E, S, P = HOJAS
+CATALOGO = [
+    # Características de los jóvenes
+    ind("jovenes", C, "Jóvenes en la población", "porcentaje", "Personas de 14 a 28 años, sobre toda la población",
+        "Características generales", "Localidad", "Población", "Jóvenes", "", "Total", "Total",
+        indicador_bog="Jóvenes de 14 a 28 años"),
+    ind("mujeres", C, "Mujeres jóvenes", "porcentaje", "Sobre los jóvenes de 14 a 28 años", "Características generales",
+        "Sexo por localidad", "Sexo", "Jóvenes", "Mujeres", "Total", "Total"),
+    ind("edad_14_17", C, "Jóvenes de 14 a 17 años", "porcentaje", "Sobre los jóvenes de 14 a 28 años",
+        "Características generales", "Edad por localidad", "Edad", "Jóvenes", "14 a 17 años", "Total", "Total"),
+    ind("edad_18_22", C, "Jóvenes de 18 a 22 años", "porcentaje", "Sobre los jóvenes de 14 a 28 años",
+        "Características generales", "Edad por localidad", "Edad", "Jóvenes", "18 a 22 años", "Total", "Total"),
+    ind("edad_23_28", C, "Jóvenes de 23 a 28 años", "porcentaje", "Sobre los jóvenes de 14 a 28 años",
+        "Características generales", "Edad por localidad", "Edad", "Jóvenes", "23 a 28 años", "Total", "Total"),
+    ind("pobreza_monetaria", C, "Pobreza monetaria", "porcentaje", "Jóvenes de 14 a 28 años en hogares pobres",
+        "Pobreza", "Por localidad", "Por grupo", "Pobreza monetaria", "", J14, J14),
+    ind("pobreza_multidimensional", C, "Pobreza multidimensional", "porcentaje", "Jóvenes de 14 a 28 años en hogares pobres",
+        "Pobreza", "Por localidad", "Por grupo", "Pobreza multidimensional", "", J14, J14),
+
+    # Educación y empleo
+    ind("estudia", E, "Estudia actualmente", "porcentaje", "Jóvenes de 14 a 28 años", "Nivel educativo", "Por localidad",
+        "Asistencia", "Estudia actualmente", "", J14, J14),
+    ind("nivel_secundaria", E, "Nivel educativo: hasta básica secundaria", "porcentaje", "Jóvenes de 18 a 28 años",
+        "Nivel educativo", "Por localidad", "Nivel resumido", "Nivel educativo", "Hasta básica secundaria", "18 a 28 años", "18 a 28 años"),
+    ind("nivel_media", E, "Nivel educativo: media", "porcentaje", "Jóvenes de 18 a 28 años",
+        "Nivel educativo", "Por localidad", "Nivel resumido", "Nivel educativo", "Media", "18 a 28 años", "18 a 28 años"),
+    ind("nivel_tecnico", E, "Nivel educativo: técnico o tecnológico", "porcentaje", "Jóvenes de 18 a 28 años",
+        "Nivel educativo", "Por localidad", "Nivel resumido", "Nivel educativo", "Técnico o tecnológico", "18 a 28 años", "18 a 28 años"),
+    ind("nivel_universitario", E, "Nivel educativo: universitario o posgrado", "porcentaje", "Jóvenes de 18 a 28 años",
+        "Nivel educativo", "Por localidad", "Nivel resumido", "Nivel educativo", "Universitario o posgrado", "18 a 28 años", "18 a 28 años"),
+    ind("nivel_superior", E, "Con educación superior", "porcentaje", "Jóvenes de 18 a 28 años (técnico, tecnológico, universitario o posgrado)",
+        "Nivel educativo", "Por localidad", "Nivel resumido", "Nivel educativo", "Educación superior", "18 a 28 años", "18 a 28 años"),
+    ind("pet", E, "Jóvenes en edad de trabajar", "personas", "Jóvenes de 15 a 28 años", "Mercado laboral", "Por localidad",
+        "Indicadores", "Tasa de participación", "", J15, J15, conteo="universo"),
+    ind("participacion_laboral", E, "Tasa de participación", "porcentaje",
+        "Sobre los jóvenes en edad de trabajar; Personas es la fuerza de trabajo", "Mercado laboral", "Por localidad",
+        "Indicadores", "Tasa de participación", "", J15, J15),
+    ind("ocupacion", E, "Tasa de ocupación", "porcentaje", "Sobre los jóvenes en edad de trabajar; Personas son los ocupados",
+        "Mercado laboral", "Por localidad", "Indicadores", "Tasa de ocupación", "", J15, J15),
+    ind("desempleo", E, "Tasa de desempleo", "porcentaje", "Sobre la fuerza de trabajo; Personas son los desocupados",
+        "Mercado laboral", "Por localidad", "Indicadores", "Tasa de desempleo", "", J15, J15),
+    ind("informalidad", E, "Informalidad", "porcentaje", "Sobre los ocupados de 15 a 28 años", "Mercado laboral",
+        "Por localidad", "Indicadores", "Ocupados informales", "", J15, J15),
+    ind("no_estudia_no_trabaja", E, "No estudia y no se encuentra ocupado", "porcentaje", "Jóvenes de 15 a 28 años, incluye a quienes buscan empleo",
+        "No estudia y no se encuentra ocupado", "Por localidad", "Por grupo", "No estudia y no se encuentra ocupado", "", "15 a 28 años", "15 a 28 años"),
+
+    # Salud
+    ind("diagnostico", S, "Diagnóstico de enfermedad mental o del comportamiento", "porcentaje",
+        "Jóvenes de 15 a 28 años con diagnóstico que hoy les causa malestar o exige tratamiento", "Salud mental",
+        "Por localidad", "Diagnóstico", "Le han diagnosticado una enfermedad mental o del comportamiento", "", J15, J15),
+    ind("satisfaccion", S, "Satisfacción con la vida", "media", "Jóvenes de 15 a 28 años", "Salud mental", "Por localidad",
+        "Escalas", "Satisfacción con la vida (0 a 10)", "", J15, J15),
+    ind("felicidad", S, "Qué tan feliz se sintió ayer", "media", "Jóvenes de 15 a 28 años", "Salud mental", "Por localidad",
+        "Escalas", "Qué tan feliz se sintió ayer (0 a 10)", "", J15, J15),
+    ind("preocupacion", S, "Qué tan preocupado se sintió ayer", "media", "Jóvenes de 15 a 28 años", "Salud mental",
+        "Por localidad", "Escalas", "Qué tan preocupado se sintió ayer (0 a 10)", "", J15, J15),
+] + [
+    ind(clave, S, f"Ansiedad (GAD-7): {cat.lower()}", "porcentaje", "Jóvenes de 15 a 28 años", "Salud mental",
+        "GAD-7 por localidad", "GAD-7", "Síntomas de ansiedad (GAD-7)", cat, J15, J15)
+    for clave, cat in (("gad_sin", "Sin síntomas"), ("gad_leves", "Síntomas leves"), ("gad_moderados", "Síntomas moderados"),
+                       ("gad_severos", "Síntomas severos"), ("gad_moderados_severos", "Moderados o severos"))
+] + [
+    ind("hogar_spa", S, "Hogar donde el consumo de SPA es un problema", "porcentaje", "Jóvenes de 14 a 28 años; pregunta del hogar",
+        "SPA", "Hogar por localidad", "Hogar", "Vive en un hogar que declara como problema el consumo de SPA", "", J14, J14),
+    ind("hogar_alcohol", S, "Hogar donde el consumo de alcohol es un problema", "porcentaje", "Jóvenes de 14 a 28 años; pregunta del hogar",
+        "SPA", "Hogar por localidad", "Hogar", "Vive en un hogar que declara como problema el consumo de alcohol", "", J14, J14),
+    ind("cigarrillo", S, "Fumó cigarrillo en los últimos 30 días", "porcentaje", "Jóvenes de 14 a 28 años", "SPA",
+        "Cigarrillo por localidad", "Cigarrillo", "Fumó cigarrillo en los últimos 30 días", "", J14, J14),
+    ind("cigarrillo_diario", S, "Fumó todos los días", "porcentaje", "Jóvenes de 14 a 28 años", "SPA",
+        "Cigarrillo por localidad", "Cigarrillo", "Fumó todos los días", "", J14, J14),
+
+    # Participación
+    ind("ha_participado", P, "Ha participado en espacios promovidos por la administración", "porcentaje", "Jóvenes de 14 a 28 años",
+        "Participación", "NPCJP13_1 por localidad", "NPCJP13_1", "Ha participado en espacios promovidos por la administración", "", J14, J14),
+] + [
+    ind(f"opinion_{codigo[-1]}", P, f"De acuerdo: {texto[0].lower()}{texto[1:]}", "porcentaje",
+        "Jóvenes de 14 a 28 años que responden 4 o 5 en una escala de 1 a 5", "Participación", f"{codigo} por localidad",
+        codigo, texto, "De acuerdo (4 y 5)", J14, J14)
+    for codigo, texto in (("NPCJP12_1", "La gente se queja de los problemas de la ciudad, pero no participa en su solución"),
+                          ("NPCJP12_2", "Las opiniones de la ciudadanía son más escuchadas hoy que antes"),
+                          ("NPCJP12_3", "La única posibilidad de influir en las políticas es siendo amigo de un político"),
+                          ("NPCJP12_4", "Hay muchos espacios de participación, pero es difícil incidir en las decisiones"))
+] + [
+    ind(f"razon_{k}", P, f"No participa: {cat[0].lower()}{cat[1:]}", "porcentaje",
+        "Jóvenes de 14 a 28 años que no han participado; razón principal", "Participación", "NPCJP13A_1 por localidad",
+        "NPCJP13A_1", "Razón principal para no participar", cat, J14, J14)
+    for k, cat in enumerate(("Porque no los conoce", "Por falta de tiempo", "No le interesa o no le ve utilidad",
+                             "Porque no sabe cómo participar", "Implican muchos trámites y procedimientos", "Otra razón",
+                             "Porque no le genera confianza", "Por falta de condiciones de seguridad",
+                             "Es difícil llegar o conectarse"), start=1)
+]
+
+# Embarazo: solo Bogotá, porque por localidad hay muy pocos casos en la muestra.
+EMBARAZO = [("Ha estado embarazada, 15 a 19 años", "Ha estado embarazada", "15 a 19 años"),
+            ("Ha estado embarazada, 14 a 17 años", "Ha estado embarazada", "14 a 17 años"),
+            ("Está embarazada actualmente, 15 a 19 años", "Está embarazada actualmente", "15 a 19 años")]
+
+POR_NOMBRE = {(i["hoja"], i["nombre"]): i for i in CATALOGO}
+POR_CLAVE = {i["clave"]: i for i in CATALOGO}
+assert len(POR_NOMBRE) == len(CATALOGO) == len(POR_CLAVE), "Hay nombres o claves repetidos en el catálogo"
