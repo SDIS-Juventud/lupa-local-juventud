@@ -126,9 +126,7 @@
     var marca = el("a", { clase: "marca", href: "index.html", "data-con-localidad": "" }, [
       el("span", { clase: "marca-lima", texto: "Lupa local" }), el("span", { clase: "marca-marino", texto: "de juventud" })
     ]);
-    return el("header", { clase: "encabezado" }, [el("div", { clase: "contenedor" }, [
-      marca, el("div", { clase: "marca-sub", texto: "Encuesta Multipropósito" }), nav
-    ])]);
+    return el("header", { clase: "encabezado" }, [el("div", { clase: "contenedor" }, [marca, nav])]);
   }
 
   function selectorLocalidad() {
@@ -344,6 +342,14 @@
     return b;
   }
 
+  // En el celular los botones de sección van en una fila que se desliza. Al abrir la página la fila se mueve hasta
+  // el botón de la sección abierta, para que se vea sin tener que deslizar. En pantallas anchas no cambia nada.
+  function mostrarSeccionAbierta() {
+    var nav = document.querySelector(".navegacion");
+    var abierta = nav && nav.querySelector('[aria-current="page"]');
+    if (abierta) nav.scrollLeft = abierta.offsetLeft - nav.offsetLeft - (nav.clientWidth - abierta.offsetWidth) / 2;
+  }
+
   // Arma la página: encabezado, fila de localidad y año, contenido y cierre.
   function iniciar(seccion, titulo, dibujar) {
     inicial();
@@ -363,6 +369,9 @@
     piezas.forEach(function (p) { document.body.appendChild(p); });
     estado.redibujar = function () { main.innerHTML = ""; dibujar(main, estado.loc, estado.anio); actualizarEnlaces(); };
     estado.redibujar();
+    // Se repite cuando termina de cargar, porque los botones cambian un poco de ancho al llegar las fuentes.
+    mostrarSeccionAbierta();
+    window.addEventListener("load", mostrarSeccionAbierta);
   }
 
   window.Lupa = {
