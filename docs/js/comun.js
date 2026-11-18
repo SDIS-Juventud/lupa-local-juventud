@@ -120,11 +120,15 @@
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/>' +
       '<path d="M5.5 10v10h5v-6h3v6h5V10"/></svg>';
     nav.appendChild(casa);
+    // Banda con el nombre del tablero, en el lenguaje de la portada de Comunicaciones: «Lupa local» en un bloque
+    // verde lima y «de juventud» en verde lima sobre el azul marino. Debajo, sobre blanco, los botones de sección.
     var marca = el("a", { clase: "marca", href: "index.html", "data-con-localidad": "" }, [
-      el("div", { clase: "marca-titulo", texto: "Lupa local de juventud" }),
-      el("div", { clase: "marca-sub", texto: "Encuesta Multipropósito" })
+      el("span", { clase: "marca-bloque", texto: "Lupa local" }), el("span", { texto: "de juventud" })
     ]);
-    return el("header", { clase: "encabezado" }, [el("div", { clase: "contenedor" }, [marca, nav])]);
+    var banda = el("div", { clase: "encabezado-banda" }, [el("div", { clase: "contenedor" }, [
+      marca, el("div", { clase: "marca-sub", texto: "Encuesta Multipropósito" })
+    ])]);
+    return el("header", { clase: "encabezado" }, [banda, el("div", { clase: "contenedor" }, [nav])]);
   }
 
   function selectorLocalidad() {

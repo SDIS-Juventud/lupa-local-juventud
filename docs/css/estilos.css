@@ -15,7 +15,7 @@
   --sombra: 0 2px 8px rgba(0, 0, 0, 0.06);
   --ancho-marco: 1920px;     /* tope de la portada y de la banda de cierre: ocupan todo el ancho de la pantalla hasta aquí */
   --lima: #d7f44b;           /* verde lima de la portada de Comunicaciones: texto del rótulo «Selecciona la localidad» */
-  --boton: #eceaf0;         /* gris de los botones de sección del inicio, para que se distingan del fondo blanco */
+  --boton: #eceaf0;         /* gris de los botones de sección, en el inicio y en el encabezado, para que se distingan del fondo blanco */
   --marino: #1e1d57;         /* azul marino de la portada de Comunicaciones: botones al estilo de la Lupa anterior */
 
   /* Rosa claro: rosa coral con 28 % de blanco, para la primera etapa (14 a 17 años) de la barra por edad.
@@ -55,22 +55,25 @@ a { color: inherit; }
 
 .contenedor { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 
-/* Encabezado */
-.encabezado { padding: 22px 0 14px; }
-.encabezado .contenedor { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; }
-.marca { text-decoration: none; display: block; }
-.marca-titulo { font-family: "Anton", sans-serif; font-size: 34px; line-height: 1; letter-spacing: 0.01em; color: var(--morado); text-transform: uppercase; }
-.marca-sub { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 14px; text-transform: uppercase; color: var(--texto-2); margin-top: 4px; }
+/* Encabezado de las secciones: una banda azul marino con el nombre del tablero, en el lenguaje de la portada de
+   Comunicaciones. Es un color plano, así que ocupa todo el ancho de la pantalla, como la fila de la localidad. */
+.encabezado { padding: 0 0 14px; }
+.encabezado-banda { margin: 0 0 18px; padding: 14px 0; background: var(--marino); }
+.encabezado .contenedor { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 28px; }
+.marca { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; text-decoration: none; font-family: "Anton", sans-serif;
+  font-size: 32px; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; color: var(--lima); }
+.marca-bloque { background: var(--lima); color: var(--marino); padding: 5px 10px 6px; border-radius: 4px; }
+.marca-sub { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 15px; text-transform: uppercase; color: var(--blanco); }
 
-/* Botones al estilo de la Lupa anterior: fondo blanco, texto marino y sombra
-   plana marino. La casita lleva al inicio. */
+/* Botones de sección, como los del inicio: fondo gris claro, texto marino y sombra plana marino.
+   La casita lleva al inicio. */
 .navegacion { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 4px 4px 0; }
 .navegacion a {
   display: flex; align-items: center; font-family: "Figtree", sans-serif; font-weight: 600; font-size: 14px;
-  text-decoration: none; padding: 8px 14px; border-radius: 12px; background: var(--blanco); color: var(--marino);
-  box-shadow: 3px 3px 0 var(--marino); transition: background 0.15s;
+  text-decoration: none; padding: 8px 14px; border-radius: 12px; background: var(--boton); color: var(--marino);
+  box-shadow: 3px 3px 0 var(--marino); transition: transform 0.15s, box-shadow 0.15s;
 }
-.navegacion a:hover { background: var(--fondo-apoyo); }
+.navegacion a:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--marino); }
 .navegacion a.casita { padding: 6px 10px; }
 .navegacion a.casita svg { display: block; }
 .navegacion a[aria-current="page"] { color: var(--blanco); }
@@ -243,7 +246,8 @@ body[data-seccion="inicio"] main { padding-top: 10px; }
 
 @media (max-width: 760px) {
   .contenedor { padding: 0 16px; }
-  .marca-titulo { font-size: 28px; }
+  .marca { font-size: 26px; }
+  .marca-sub { font-size: 13px; }
   .acceso { min-height: 64px; font-size: 18px; }
   .portada h1 { font-size: 44px; }
   .portada-rejilla { grid-template-columns: 1fr; }
