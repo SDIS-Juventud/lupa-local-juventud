@@ -13,7 +13,9 @@
   --neutral: #bbb4ae;        /* neutral del semáforo */
   --blanco: #ffffff;
   --sombra: 0 2px 8px rgba(0, 0, 0, 0.06);
-  --ancho-marco: 1306px;     /* ancho de la portada de Comunicaciones; la banda de cierre usa el mismo */
+  --ancho-marco: 1920px;     /* tope de la portada y de la banda de cierre: ocupan todo el ancho de la pantalla hasta aquí */
+  --lima: #d7f44b;           /* verde lima de la portada de Comunicaciones: texto del rótulo «Selecciona la localidad» */
+  --boton: #eceaf0;         /* gris de los botones de sección del inicio, para que se distingan del fondo blanco */
   --marino: #1e1d57;         /* azul marino de la portada de Comunicaciones: botones al estilo de la Lupa anterior */
 
   /* Rosa claro: rosa coral con 28 % de blanco, para la primera etapa (14 a 17 años) de la barra por edad.
@@ -116,13 +118,26 @@ main.contenedor { padding-top: 26px; padding-bottom: 40px; }
 .tarjeta-titulo { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 15px; text-transform: uppercase; color: var(--texto-2); margin: 0 0 6px; line-height: 1.25; }
 .tarjeta-cifra { font-family: "Anton", sans-serif; font-size: 40px; line-height: 1.05; margin: 0; color: var(--acento-osc); }
 .tarjeta-cifra.sin-dato { font-family: "Figtree", sans-serif; font-size: 20px; font-weight: 600; color: var(--texto-2); padding: 10px 0 6px; }
-.tarjeta-detalle { margin: 2px 0 0; font-weight: 600; font-size: 14px; }
-.comparacion { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 12px 0 0; padding: 0; font-size: 13px; }
-.comparacion div { display: flex; gap: 6px; }
-.comparacion dt { color: var(--texto-2); }
-.comparacion dd { margin: 0; font-weight: 600; }
 
 .tarjeta-grande .tarjeta-cifra { font-size: 56px; }
+
+/* Apertura de una sección: a un lado las cifras que describen a los jóvenes y al otro el mapa, sin cajas. */
+.apertura { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px 56px; align-items: start; }
+.apertura .ficha { padding-top: 10px; }
+.apertura .grafico .tarjeta-titulo { text-align: center; }
+
+/* Ficha: las mismas tarjetas, en fila y sin caja. A la izquierda va el nombre completo de la cifra y a la
+   derecha la cifra, sin más texto. Sirve cuando el nombre es una frase, que en una tarjeta pequeña no se
+   alcanza a leer. */
+.ficha { display: grid; gap: 32px; }
+.ficha .tarjeta { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: center;
+  background: none; box-shadow: none; border-radius: 0; padding: 0; }
+.ficha .tarjeta-titulo { grid-column: 1; font-family: "Figtree", sans-serif; font-weight: 600; font-size: 16px; line-height: 1.35;
+  text-transform: none; color: var(--texto); margin: 0; }
+.ficha .tarjeta-cifra { grid-column: 2; grid-row: 1; text-align: right; white-space: nowrap; }
+
+/* Gráficos y mapa: van directo sobre la página. La tarjeta con caja queda para una cifra destacada. */
+.grafico .tarjeta-titulo { margin-bottom: 10px; }
 
 /* Rankings: todas las localidades, la escogida resaltada */
 .ranking-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
@@ -130,7 +145,7 @@ main.contenedor { padding-top: 26px; padding-bottom: 40px; }
   font-family: "Figtree", sans-serif; font-size: 14px; font-weight: 600; color: var(--texto); padding: 6px 30px 6px 10px;
   border: 0; border-radius: 8px; background-color: var(--fondo-apoyo); appearance: none; -webkit-appearance: none; cursor: pointer;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2383766c' stroke-width='2'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 10px center; max-width: 100%;
+  background-repeat: no-repeat; background-position: right 10px center; max-width: 100%; text-overflow: ellipsis;
 }
 .ranking { list-style: none; margin: 0; padding: 0; position: relative; }
 .ranking li { display: grid; grid-template-columns: 170px 1fr 70px; align-items: center; gap: 10px; padding: 2px 4px; border-radius: 6px; cursor: pointer; }
@@ -189,23 +204,28 @@ main.contenedor { padding-top: 26px; padding-bottom: 40px; }
 .mapa path.activa { fill: var(--acento-osc); }
 .mapa .nota-mapa { font-size: 13px; color: var(--texto-2); margin: 8px 0 0; text-align: center; }
 
-/* Inicio: la portada de Comunicaciones, tal cual. No se agranda más de su tamaño original para que no se vea
-   borrosa; en pantallas más anchas queda centrada. */
+/* Inicio: la portada de Comunicaciones, tal cual, a todo el ancho de la pantalla. La imagen mide 1.306 px de
+   ancho, así que en pantallas más anchas se agranda y pierde algo de nitidez. */
 .portada-banner { max-width: var(--ancho-marco); margin: 0 auto; }
 .portada-banner img { display: block; width: 100%; height: auto; }
 
 .portada { padding: 6px 0 10px; }
-.portada-pregunta { font-family: "Anton", sans-serif; font-weight: 400; font-size: 34px; line-height: 1.1; margin: 0; color: var(--morado); text-transform: uppercase; }
+/* Rótulo del selector, como en la portada de Comunicaciones: fondo marino y texto verde lima. */
+.portada-pregunta { display: inline-block; font-family: "Antonio", sans-serif; font-weight: 700; font-size: 28px; line-height: 1.15; margin: 0;
+  padding: 5px 16px 7px; border-radius: 6px; background: var(--marino); color: var(--lima); }
 body[data-seccion="inicio"] main { padding-top: 10px; }
 .portada h1 { font-family: "Anton", sans-serif; font-weight: 400; font-size: 64px; line-height: 1; margin: 0; color: var(--morado); text-transform: uppercase; }
 .portada .antetitulo { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 18px; text-transform: uppercase; color: var(--rosa-osc); margin: 0 0 8px; }
 .portada p.texto { font-size: 17px; max-width: 640px; margin: 14px 0 0; }
-.portada-rejilla { display: grid; grid-template-columns: 1.25fr 1fr; gap: 28px; align-items: center; }
+.portada-rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; }
+/* En el inicio el mapa va más grande y pegado al borde derecho. */
+.portada .mapa svg { width: auto; max-width: 100%; height: 520px; max-height: none; margin: 0 0 0 auto; }
+.portada .mapa .nota-mapa { text-align: right; }
 .secciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-/* Botones de sección del inicio, tal cual los de la Lupa anterior: solo el nombre, texto marino y sombra
-   plana marino. */
+/* Botones de sección del inicio, tal cual los de la Lupa anterior: solo el nombre, fondo gris claro, texto
+   marino y sombra plana marino. */
 .acceso { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 96px; text-decoration: none;
-  background: var(--blanco); color: var(--marino); border-radius: 18px; box-shadow: 6px 6px 0 var(--marino); padding: 16px 22px;
+  background: var(--boton); color: var(--marino); border-radius: 18px; box-shadow: 6px 6px 0 var(--marino); padding: 16px 22px;
   font-family: "Figtree", sans-serif; font-weight: 600; font-size: 19px; line-height: 1.3; transition: transform 0.15s, box-shadow 0.15s; }
 .acceso:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--marino); }
 
@@ -227,6 +247,8 @@ body[data-seccion="inicio"] main { padding-top: 10px; }
   .acceso { min-height: 64px; font-size: 18px; }
   .portada h1 { font-size: 44px; }
   .portada-rejilla { grid-template-columns: 1fr; }
+  .portada .mapa svg { width: 100%; height: auto; max-height: 360px; margin: 0 auto; }
+  .portada .mapa .nota-mapa { text-align: center; }
   .seccion-titulo { font-size: 24px; }
   .selector { width: 100%; }
   .selector select { flex: 1; min-width: 0; }
@@ -234,6 +256,12 @@ body[data-seccion="inicio"] main { padding-top: 10px; }
   .rejilla-2 { grid-template-columns: 1fr; }
   .apilada-fila { grid-template-columns: 1fr; gap: 4px; }
   .tarjeta-grande .tarjeta-cifra { font-size: 46px; }
+  .apertura { grid-template-columns: 1fr; }
+  .ficha { gap: 18px; }
+  .ficha .tarjeta { column-gap: 14px; }
+  .ficha .tarjeta-titulo { font-size: 15px; }
+  .ficha .tarjeta-cifra { font-size: 32px; }
+  .ficha .tarjeta-grande .tarjeta-cifra { font-size: 42px; }
   .arbol .nivel-fuerza { grid-template-columns: 1fr; }
   .arbol .sub { margin-left: 10px; }
   /* Navegación en una sola fila que se desliza, en vez de cuatro filas de botones. */

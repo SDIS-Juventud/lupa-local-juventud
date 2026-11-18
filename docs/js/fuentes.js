@@ -6,7 +6,7 @@ Lupa.iniciar("fuentes", "Fuentes y notas", function (main) {
   function h(t) { return el("h2", { texto: t }); }
   main.appendChild(el("div", { clase: "texto-fuentes" }, [
     h("Fuente"),
-    p("Elaboración propia con los microdatos de la Encuesta Multipropósito 2021 y 2025, que publica la Secretaría Distrital de Planeación. Las cifras son estimaciones de una encuesta por muestreo, expandidas con los factores de la encuesta."),
+    p("Elaboración propia con los microdatos de la Encuesta Multipropósito 2021 y 2025, que publica la Secretaría Distrital de Planeación. Datos expandidos con proyecciones de población con base en el Censo Nacional de Población y Vivienda (CNPV) 2018. Las cifras son estimaciones de una encuesta por muestreo."),
     p("Este tablero no considera los coeficientes de variación. «Sin dato» indica que la encuesta no tiene esa cifra para ese año."),
     h("Quiénes son jóvenes"),
     p("Joven es toda persona de 14 a 28 años (Ley 1622 de 2013 y Ley 1885 de 2018). Las etapas son las de la Política Pública Distrital de Juventud: 14 a 17, 18 a 22 y 23 a 28 años."),

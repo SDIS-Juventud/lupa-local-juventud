@@ -4,8 +4,8 @@ Lupa.iniciar("inicio", null, function (main, loc) {
   var L = Lupa, el = L.el;
 
   var texto = el("div", {}, [
-    el("h2", { clase: "portada-pregunta", texto: "Escoja una localidad" }),
-    el("p", { clase: "texto", texto: "Y entre a la sección que quiera ver. La localidad se mantiene en todas las secciones." }),
+    el("h2", { clase: "portada-pregunta", texto: "Selecciona la localidad:" }),
+    el("p", { clase: "texto", texto: "Y entra a la sección que quieras ver. La localidad se mantiene en todas las secciones." }),
     el("div", { style: "margin-top:18px" }, [L.selectorLocalidad()])
   ]);
   main.appendChild(el("section", { clase: "portada" }, [el("div", { clase: "portada-rejilla" }, [texto, L.mapa()])]));
@@ -20,7 +20,7 @@ Lupa.iniciar("inicio", null, function (main, loc) {
   main.appendChild(el("section", { clase: "bloque" }, [rej]));
 });
 
-// Portada que diseñó Comunicaciones, tal cual (programas/4_preparar_portada.py solo le quita el borde blanco
+// Portada que diseñó Comunicaciones, tal cual (programas/preparar_portada.py solo le quita el borde blanco
 // de la captura). No cambia con la localidad, así que se pone una sola vez.
 (function () {
   "use strict";

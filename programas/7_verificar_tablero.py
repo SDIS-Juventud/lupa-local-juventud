@@ -1,20 +1,19 @@
-"""Verifica que el tablero muestre las mismas cifras de la Encuesta Multipropósito que calculó Stata.
+"""Verifica que el tablero muestre las mismas cifras de la Encuesta Multipropósito que calculó el programa 4.
 
-Qué hace: lee los CSV de SDIS/Multipropósito/resultados/stata por su cuenta, sin pasar por el módulo que usó
-    1_crear_excel_cifras.py, y compara cada cifra de data/datos.js (lo que de verdad se ve en el tablero):
+Qué hace: lee resultados/estimaciones.csv por su cuenta, sin pasar por la lectura que hace
+    5_crear_excel_cifras.py, y compara cada cifra de docs/data/datos.js (lo que de verdad se ve en el tablero):
     valor y personas de cada indicador, territorio y año, embarazo en Bogotá y pobreza por UTIEM. También
     recalcula lo derivado (parte de los jóvenes de Bogotá y fuera de la fuerza de trabajo) y revisa que las
     partes sumen el todo.
-Por qué existe: las cifras pasan de Stata al Excel y del Excel al tablero. Si alguien edita el Excel
+Por qué existe: las cifras pasan del programa 4 al Excel y del Excel al tablero. Si alguien edita el Excel
     y cambia una cifra de 2021 o 2025, este programa lo detecta. Las cifras de años que no son de la
     Multipropósito (por ejemplo un año nuevo de otra fuente) no se pueden comparar aquí y solo se cuentan.
-Cómo se ejecuta: python programas/3_verificar_contra_multiproposito.py, desde cualquier carpeta, después de
-    2_excel_a_tablero.py. Termina con error si encuentra una diferencia. Con --datos se revisa otro datos.js,
+Cómo se ejecuta: python programas/7_verificar_tablero.py, desde cualquier carpeta, después de
+    6_excel_a_tablero.py. Termina con error si encuentra una diferencia. Con --datos se revisa otro datos.js,
     por ejemplo uno de prueba.
 """
 
 import argparse
-import glob
 import json
 import os
 import re
@@ -25,24 +24,20 @@ import pandas as pd
 sys.stdout.reconfigure(encoding="utf-8")
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
-MULTI = os.path.join(os.path.dirname(RAIZ), "Multipropósito")
-sys.path.insert(0, os.path.join(MULTI, "programas"))
 sys.path.insert(0, AQUI)
 from nombres_territorio import corregir_nombres  # noqa: E402  (solo corrige nombres de territorios)
 from catalogo_indicadores import CATALOGO, EMBARAZO, J14, TERRITORIOS  # noqa: E402
 
 ANIOS_MULTI = (2021, 2025)
-argumentos = argparse.ArgumentParser(description="Compara el tablero con los resultados de Stata.")
-argumentos.add_argument("--datos", default=os.path.join(RAIZ, "data", "datos.js"))
+argumentos = argparse.ArgumentParser(description="Compara el tablero con las cifras calculadas.")
+argumentos.add_argument("--datos", default=os.path.join(RAIZ, "docs", "data", "datos.js"))
 
 with open(argumentos.parse_args().datos, encoding="utf-8") as f:
     texto = f.read()
 datos = json.loads(texto[texto.index("{"):texto.rindex("}") + 1])
 
-rutas = sorted(glob.glob(os.path.join(MULTI, "resultados", "stata", "estimaciones_*.csv")))
-assert rutas, "No se encontraron los resultados de Stata"
-crudo = pd.concat([pd.read_csv(r, encoding="utf-8", keep_default_na=False, na_values=[""], dtype={"categoria": str})
-                   for r in rutas], ignore_index=True)
+crudo = pd.read_csv(os.path.join(RAIZ, "resultados", "estimaciones.csv"), encoding="utf-8", keep_default_na=False,
+                    na_values=[""], dtype={"categoria": str})
 for c in ("categoria", "grupo", "territorio"):
     crudo[c] = crudo[c].fillna("").map(lambda t: re.sub(r"\s+", " ", str(t)).strip())
 crudo = corregir_nombres(crudo)
@@ -55,7 +50,7 @@ def buscar(tema, tabla, indicador, categoria, grupo, territorio, anio):
     f = crudo[(crudo["tema"] == tema) & (crudo["tabla"] == tabla) & (crudo["indicador"] == indicador) &
               (crudo["categoria"] == categoria) & (crudo["grupo"] == grupo) & (crudo["territorio"] == territorio) &
               (crudo["anio"] == anio)]
-    assert len(f) <= 1, f"Stata trae {len(f)} filas para {tema} | {tabla} | {indicador} | {territorio} | {anio}"
+    assert len(f) <= 1, f"Hay {len(f)} filas calculadas para {tema} | {tabla} | {indicador} | {territorio} | {anio}"
     if len(f) == 0 or pd.isna(f.iloc[0]["n_universo"]):
         return None  # la pregunta no existe ese año (participación y GAD-7 en 2021)
     return f.iloc[0]
@@ -85,7 +80,7 @@ def comparar(etiqueta, visto, debe):
     global revisadas
     revisadas += 1
     if not igual(visto, debe):
-        diferencias.append(f"{etiqueta}: el tablero muestra {visto} y en Stata es {debe}")
+        diferencias.append(f"{etiqueta}: el tablero muestra {visto} y el cálculo da {debe}")
 
 
 # 1. Indicadores de las cuatro secciones
@@ -141,9 +136,9 @@ for (nombre, indicador, grupo), e in zip(EMBARAZO, datos["embarazo"]):
         comparar(f"{nombre} | {anio} (personas)", e["t"].get(str(anio)), t)
 
 # 4. Pobreza por UTIEM (solo 2025)
-utiem_stata = crudo[(crudo["tema"] == "Pobreza") & (crudo["tabla"] == "Por UTIEM") & (crudo["grupo"] == J14) &
+utiem_calculo = crudo[(crudo["tema"] == "Pobreza") & (crudo["tabla"] == "Por UTIEM") & (crudo["grupo"] == J14) &
                     (crudo["anio"] == 2025)]
-por_nombre = {(re.sub(r"^\d+\s+", "", r["territorio"]), r["indicador"]): r for _, r in utiem_stata.iterrows()}
+por_nombre = {(re.sub(r"^\d+\s+", "", r["territorio"]), r["indicador"]): r for _, r in utiem_calculo.iterrows()}
 vistas = set()
 for loc, lista in datos["utiem"].items():
     for u in lista:
@@ -194,7 +189,7 @@ for anio in ANIOS_MULTI:
     cuadra(f"no estudia y no se encuentra ocupado por localidad {anio}",
            sum(val("no_estudia_no_trabaja", t, anio, "t") for t in locs), val("no_estudia_no_trabaja", "Bogotá", anio, "t"), 10)
 
-print(f"Cifras comparadas con Stata: {revisadas} | sumas revisadas: {sumas} | diferencias: {len(diferencias)}")
+print(f"Cifras comparadas con el cálculo: {revisadas} | sumas revisadas: {sumas} | diferencias: {len(diferencias)}")
 if otras_fuentes:
     print(f"Cifras de años que no son de la Multipropósito (no se comparan aquí): {otras_fuentes}")
 for d in diferencias[:40]:
@@ -203,4 +198,4 @@ if len(diferencias) > 40:
     print(f"  ... y {len(diferencias) - 40} más")
 if diferencias:
     sys.exit("Hay diferencias: revisar el Excel antes de mostrar el tablero.")
-print("El tablero coincide con los resultados de Stata.")
+print("El tablero coincide con las cifras calculadas.")

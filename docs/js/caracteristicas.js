@@ -3,15 +3,29 @@ Lupa.iniciar("caracteristicas", "Características de los jóvenes", function (ma
   "use strict";
   var L = Lupa, el = L.el, D = L.D;
 
-  // Cuántos son y dónde está la localidad
-  var tarjetas = el("div", { clase: "rejilla" }, [
-    L.tarjeta("jovenes", { titulo: "Jóvenes de 14 a 28 años", principal: "personas", grande: true }),
-    L.tarjeta("jovenes", { titulo: "Parte de la población que es joven", personas: false }),
-    loc === "Bogotá" ? null : L.tarjeta("parte_bogota", { titulo: "Parte de los jóvenes de Bogotá", personas: false, sinBogota: true }),
-    L.tarjeta("mujeres", { titulo: "Mujeres jóvenes", unidad: "mujeres" })
+  // Nombres de las cifras con la redacción de la Lupa anterior, que dice sobre qué total se calcula cada
+  // porcentaje. Se usan arriba y en la comparación entre localidades, para que una cifra tenga un solo nombre.
+  var donde = loc === "Bogotá" ? "Bogotá" : "la localidad";
+  var NOMBRES = {
+    jovenes: "% de población joven con respecto al total de la población de ",
+    parte_bogota: "% de población joven con respecto al total de jóvenes de Bogotá",
+    mujeres: "% de mujeres con respecto al total de jóvenes de ",
+    edad_14_17: "% de jóvenes de 14 a 17 años con respecto al total de jóvenes de "
+  };
+
+  // Cuántos son y dónde está la localidad. Las cifras van en fila y sin caja, con el nombre completo de cada una,
+  // como en la Lupa anterior.
+  var ficha = el("div", { clase: "ficha" }, [
+    L.tarjeta("jovenes", { titulo: "Jóvenes en " + donde + ", " + anio, principal: "personas", grande: true }),
+    L.tarjeta("jovenes", { titulo: NOMBRES.jovenes + donde }),
+    loc === "Bogotá" ? null : L.tarjeta("parte_bogota", { titulo: NOMBRES.parte_bogota }),
+    L.tarjeta("mujeres", { titulo: NOMBRES.mujeres + donde })
   ]);
-  var mapa = el("article", { clase: "tarjeta" }, [el("h3", { clase: "tarjeta-titulo", texto: "Ubicación" }), L.mapa()]);
-  main.appendChild(L.bloque("Cuántos son", null, [el("div", { clase: "rejilla-2" }, [tarjetas, mapa])]));
+  var mapa = el("article", { clase: "grafico" }, [
+    el("h3", { clase: "tarjeta-titulo", texto: loc === "Bogotá" ? "Localidades de Bogotá" : "Ubicación de la localidad: " + loc }),
+    L.mapa(false)
+  ]);
+  main.appendChild(L.bloque("Cuántos son", null, [el("div", { clase: "apertura" }, [ficha, mapa])]));
 
   // Por edad, con las etapas de la Política Pública Distrital de Juventud
   var etapas = [
@@ -19,16 +33,16 @@ Lupa.iniciar("caracteristicas", "Características de los jóvenes", function (ma
     { clave: "edad_18_22", nombre: "18 a 22 años", color: "#f4676e", textoOscuro: true },
     { clave: "edad_23_28", nombre: "23 a 28 años", color: "#c35258" }
   ];
-  main.appendChild(L.bloque("Por edad", "Parte de los jóvenes en cada etapa.", [el("article", { clase: "tarjeta" }, [L.apilada(etapas)])]));
+  main.appendChild(L.bloque("Por edad", "Parte de los jóvenes en cada etapa.", [el("article", { clase: "grafico" }, [L.apilada(etapas)])]));
 
   // Pobreza
   main.appendChild(L.bloque("Pobreza", "Jóvenes en hogares en pobreza monetaria o multidimensional.", [el("div", { clase: "rejilla" }, [
-    L.tarjeta("pobreza_monetaria", { unidad: "jóvenes en pobreza" }),
-    L.tarjeta("pobreza_multidimensional", { unidad: "jóvenes en pobreza" })
+    L.tarjeta("pobreza_monetaria"),
+    L.tarjeta("pobreza_multidimensional")
   ])]));
 
   // UTIEM de la localidad
-  var utiem = el("article", { clase: "tarjeta" }, [el("h3", { clase: "tarjeta-titulo", texto: "Pobreza monetaria juvenil por UTIEM, " + anio })]);
+  var utiem = el("article", { clase: "grafico" }, [el("h3", { clase: "tarjeta-titulo", texto: "Pobreza monetaria juvenil por UTIEM, " + anio })]);
   var conAnio = function (u) { return u.monetaria && Object.prototype.hasOwnProperty.call(u.monetaria, anio); };
   var todas = [];
   Object.keys(D.utiem).forEach(function (l) { D.utiem[l].forEach(function (u) { todas.push(u); }); });
@@ -57,10 +71,10 @@ Lupa.iniciar("caracteristicas", "Características de los jóvenes", function (ma
   main.appendChild(L.bloque("Dentro de la localidad", "Las UTIEM son grupos de UPZ. La línea marca la cifra de Bogotá.", [utiem]));
 
   // Todas las localidades
-  var rk = el("article", { clase: "tarjeta" });
+  var rk = el("article", { clase: "grafico" });
   L.ranking(rk, [
-    ["jovenes", "Parte de la población que es joven"], ["mujeres", "Mujeres jóvenes"],
-    ["edad_14_17", "Parte de los jóvenes de 14 a 17 años"],
+    ["jovenes", NOMBRES.jovenes + "la localidad"], ["mujeres", NOMBRES.mujeres + "la localidad"],
+    ["edad_14_17", NOMBRES.edad_14_17 + "la localidad"],
     ["pobreza_monetaria", "Pobreza monetaria"], ["pobreza_multidimensional", "Pobreza multidimensional"]
   ], "pobreza_monetaria");
   main.appendChild(L.bloque("Comparación entre localidades", "Haga clic en una localidad para verla.", [rk]));

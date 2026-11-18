@@ -19,7 +19,7 @@ Lupa.iniciar("salud", "Salud integral y autocuidado", function (main, loc, anio)
   ];
   main.appendChild(L.bloque("Salud mental",
     "De 15 a 28 años. El diagnóstico cuenta a quien tiene una enfermedad mental o del comportamiento diagnosticada que hoy le causa malestar o le exige medicamentos o tratamiento.",
-    [mental, el("article", { clase: "tarjeta", style: "margin-top:16px" }, [
+    [mental, el("article", { clase: "grafico", style: "margin-top:16px" }, [
       el("h3", { clase: "tarjeta-titulo", texto: "Síntomas de ansiedad (escala GAD-7)" }), L.apilada(ansiedad)
     ])]));
 
@@ -35,20 +35,19 @@ Lupa.iniciar("salud", "Salud integral y autocuidado", function (main, loc, anio)
   // Embarazo: solo Bogotá
   var emb = el("div", { clase: "rejilla" });
   D.embarazo.forEach(function (e) {
-    var v = e.v[anio], t = e.t[anio];
+    var v = e.v[anio];
     var hijos = [el("h3", { clase: "tarjeta-titulo", texto: e.nombre })];
     if (v === undefined) {
       hijos.push(el("p", { clase: "tarjeta-cifra sin-dato", texto: "Sin dato de " + anio }));
     } else {
       hijos.push(el("p", { clase: "tarjeta-cifra" + (v === null ? " sin-dato" : ""), texto: v === null ? "Sin dato" : L.decimal(v, 1) + " %" }));
-      if (t !== null && t !== undefined) hijos.push(el("p", { clase: "tarjeta-detalle", texto: L.miles(t) + " mujeres" }));
     }
     emb.appendChild(el("article", { clase: "tarjeta" }, hijos));
   });
   main.appendChild(L.bloque("Embarazo adolescente en Bogotá",
     "Solo para Bogotá, porque por localidad hay muy pocos casos en la muestra. Sobre el total de mujeres de cada edad.", [emb]));
 
-  var rk = el("article", { clase: "tarjeta" });
+  var rk = el("article", { clase: "grafico" });
   L.ranking(rk, [
     ["diagnostico", "Diagnóstico de enfermedad mental"], ["satisfaccion", "Satisfacción con la vida (0 a 10)"],
     ["gad_moderados_severos", "Ansiedad moderada o severa"],

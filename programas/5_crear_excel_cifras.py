@@ -1,4 +1,4 @@
-"""Crea el Excel de cifras de la Lupa con los resultados de la Encuesta Multipropósito 2021 y 2025.
+"""Crea el Excel de cifras de la Lupa con las cifras de la Encuesta Multipropósito 2021 y 2025 que calcula el programa 4.
 
 Qué hace: escribe insumos/cifras-lupa.xlsx, con una hoja por sección del tablero y una fila por cifra
     (Indicador, Territorio, Año, Valor, Personas, Fuente, Nota). Agrega la hoja Léeme con las instrucciones,
@@ -6,35 +6,57 @@ Qué hace: escribe insumos/cifras-lupa.xlsx, con una hoja por sección del table
     desplegables.
 Por qué existe: el tablero sale de ese Excel, para que cualquiera pueda agregar un año
     nuevo sin tocar código. Este programa solo arma la primera versión.
-Cómo se ejecuta: python programas/1_crear_excel_cifras.py, desde cualquier carpeta. Si el Excel ya existe no lo
+Cómo se ejecuta: python programas/5_crear_excel_cifras.py, desde cualquier carpeta. Si el Excel ya existe no lo
     toca, porque pudo haberse completado a mano; con --reemplazar guarda primero una copia en historico/.
-Datos de personas: para saber en qué localidad está cada UTIEM lee de la base armonizada de 2025 solo la
+Datos de personas: para saber en qué localidad está cada UTIEM lee de la base de 2025 del programa 3 solo la
     localidad y la UTIEM, y solo cuenta registros.
 """
 
 import os
+import re
 import shutil
 import sys
 from datetime import date
 
+import numpy as np
 import pandas as pd
 import xlsxwriter
 
 sys.stdout.reconfigure(encoding="utf-8")
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
-MULTI = os.path.join(os.path.dirname(RAIZ), "Multipropósito")
-sys.path.insert(0, os.path.join(MULTI, "programas"))
 sys.path.insert(0, AQUI)
-from tablas_comparativas import cargar_ancho  # noqa: E402
+from nombres_territorio import corregir_nombres  # noqa: E402
 from catalogo_indicadores import (CATALOGO, EMBARAZO, HOJAS, J14, LOCALIDADES, TERRITORIOS,  # noqa: E402
                                   UNIDADES)
 
 SALIDA = os.path.join(RAIZ, "insumos", "cifras-lupa.xlsx")
-BASE_2025 = os.path.join(MULTI, "intermedias", "base_python_2025.parquet")
+ESTIMACIONES = os.path.join(RAIZ, "resultados", "estimaciones.csv")
+BASE_2025 = os.path.join(RAIZ, "intermedias", "base_2025.parquet")
 FUENTE = {2021: "Encuesta Multipropósito 2021", 2025: "Encuesta Multipropósito 2025"}
 SIN_DATO = "Sin dato en la encuesta"
 COLUMNAS = ["Indicador", "Territorio", "Año", "Valor", "Personas", "Fuente", "Nota"]
+
+
+def cargar_estimaciones():
+    """Lee las cifras del programa 4 y deja una fila por cifra, con los dos años en columnas."""
+    d = pd.read_csv(ESTIMACIONES, encoding="utf-8", keep_default_na=False, na_values=[""], dtype={"categoria": str})
+    for c in ("categoria", "grupo", "territorio"):
+        d[c] = d[c].fillna("").map(lambda t: re.sub(r"\s+", " ", str(t)).strip())
+    d = corregir_nombres(d)
+    # Embarazo de 10 a 14 años no se muestra.
+    reservado = (d["tema"] == "Embarazo") & (d["grupo"] == "10 a 14 años")
+    d.loc[reservado, ["n_casos", "total", "valor"]] = np.nan
+    llave = ["tema", "tabla", "indicador", "categoria", "grupo", "territorio", "medida"]
+    ancho = d.pivot(index=llave, columns="anio", values=["valor", "total", "universo", "n_universo"])
+    ancho.columns = [f"{c}_{a}" for c, a in ancho.columns]
+    ancho = ancho.reset_index()
+    # Los promedios van con dos decimales y los porcentajes con uno.
+    decimales = np.where(ancho["medida"] == "media", 2, 1)
+    for a in (2021, 2025):
+        ancho[f"v{a}"] = [round(x, n) if pd.notna(x) else np.nan for x, n in zip(ancho[f"valor_{a}"], decimales)]
+        ancho[f"t{a}"] = ancho[f"total_{a}"].round(0)
+    return ancho
 
 
 def numero(x, decimales):
@@ -119,12 +141,12 @@ LEEME = [
     ("1. Copie las filas de un año que ya esté, péguelas al final de la misma hoja y cambie Año, Valor, Personas y Fuente.", ""),
     ("2. Use los nombres de Indicador y Territorio tal como salen en la lista desplegable. Un nombre distinto no se reconoce.", ""),
     ("3. Escriba los números sin puntos de miles. Los decimales con coma, como los muestra Excel.", ""),
-    ("4. Guarde y corra: python programas/2_excel_a_tablero.py. El programa revisa el archivo, avisa en qué fila hay un problema y actualiza el tablero.", ""),
+    ("4. Guarde y corra: python programas/6_excel_a_tablero.py. El programa revisa el archivo, avisa en qué fila hay un problema y actualiza el tablero.", ""),
     ("", ""),
     ("Lo que el tablero calcula solo", "subtitulo"),
     ("La parte de los jóvenes de Bogotá que vive en cada localidad (jóvenes de la localidad sobre jóvenes de Bogotá) y los jóvenes fuera de la fuerza de trabajo (en edad de trabajar menos fuerza de trabajo). No hace falta escribirlos.", ""),
     ("", ""),
-    (f"Primera versión creada el {date.today().strftime('%d-%m-%Y')} con los resultados de la Encuesta Multipropósito 2021 y 2025.", "nota"),
+    (f"Primera versión creada el {date.today().strftime('%d-%m-%Y')} con las cifras de la Encuesta Multipropósito 2021 y 2025.", "nota"),
 ]
 
 
@@ -213,14 +235,14 @@ def main():
     if os.path.exists(SALIDA):
         if "--reemplazar" not in sys.argv:
             print("El Excel ya existe y no se tocó:", SALIDA)
-            print("Si de verdad se quiere rehacer desde la Multipropósito, correr con --reemplazar (guarda una copia antes).")
+            print("Si de verdad se quiere rehacer desde las cifras del programa 4, correr con --reemplazar (guarda una copia antes).")
             return
         n = 1
         while os.path.exists(os.path.join(RAIZ, "historico", f"cifras-lupa_v{n}.xlsx")):
             n += 1
         shutil.copy2(SALIDA, os.path.join(RAIZ, "historico", f"cifras-lupa_v{n}.xlsx"))
         print(f"Copia guardada: historico/cifras-lupa_v{n}.xlsx")
-    d = cargar_ancho()
+    d = cargar_estimaciones()
     hojas, embarazo, utiem = filas_indicadores(d), filas_embarazo(d), filas_utiem(d)
     os.makedirs(os.path.dirname(SALIDA), exist_ok=True)
     escribir(hojas, embarazo, utiem)

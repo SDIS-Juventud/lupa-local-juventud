@@ -157,6 +157,7 @@
     if (seccion === "fuentes") return [el("footer", { clase: "cierre" }, [img])];
     var notas = el("div", { clase: "contenedor notas" }, [
       el("p", { texto: "Fuente: elaboración propia con los microdatos de la Encuesta Multipropósito. " +
+        "Datos expandidos con proyecciones de población con base en el CNPV 2018. " +
         "Las cifras son estimaciones de una encuesta por muestreo; este tablero no considera los coeficientes de variación. " +
         "«Sin dato» indica que la encuesta no tiene esa cifra para ese año." }),
       el("p", {}, [el("a", { href: "fuentes.html", "data-con-localidad": "", texto: "Fuentes y notas" })])
@@ -170,7 +171,9 @@
     return "No hay datos de " + estado.anio + " para este indicador. Hay datos de " + anios.join(" y ") + ".";
   }
 
-  // Tarjeta de un indicador en el año escogido: valor, personas y el dato de Bogotá.
+  // Tarjeta de un indicador en el año escogido: solo el nombre y la cifra.
+  // opciones: titulo (el nombre que se muestra), principal: "personas" (muestra el número de personas en vez del
+  // porcentaje) y grande (la cifra va más grande).
   function tarjeta(clave, opciones) {
     opciones = opciones || {};
     var ind = D.indicadores[clave], loc = estado.loc;
@@ -181,15 +184,6 @@
     }
     var principal = opciones.principal === "personas" ? (personas(clave, loc) === null ? null : miles(personas(clave, loc))) : valor(clave, loc);
     hijos.push(el("p", { clase: "tarjeta-cifra" + (principal ? "" : " sin-dato"), texto: principal || "Sin dato" }));
-    if (opciones.detalle) hijos.push(el("p", { clase: "tarjeta-detalle", texto: opciones.detalle }));
-    if (opciones.principal !== "personas" && opciones.personas !== false && ind.medida === "porcentaje" &&
-        personas(clave, loc) !== null && principal) {
-      hijos.push(el("p", { clase: "tarjeta-detalle", texto: miles(personas(clave, loc)) + " " + (opciones.unidad || "jóvenes") }));
-    }
-    if (loc !== "Bogotá" && !opciones.sinBogota && opciones.principal !== "personas" && valor(clave, "Bogotá")) {
-      hijos.push(el("dl", { clase: "comparacion" }, [el("div", {}, [el("dt", { texto: "Bogotá" }), el("dd", { texto: valor(clave, "Bogotá") })])]));
-    }
-    if (opciones.nota) hijos.push(el("p", { clase: "bloque-bajada", texto: opciones.nota }));
     return el("article", { clase: "tarjeta" + (opciones.grande ? " tarjeta-grande" : "") }, hijos);
   }
 
@@ -313,8 +307,9 @@
     return lista;
   }
 
-  // Mapa de las 19 localidades urbanas.
-  function mapa() {
+  // Mapa de las 19 localidades urbanas. Con conNombre en false no escribe el nombre de la localidad debajo,
+  // para cuando ya va en el título.
+  function mapa(conNombre) {
     var loc = estado.loc;
     var vista = D.mapa.bogota;
     var ns = "http://www.w3.org/2000/svg";
@@ -333,8 +328,8 @@
       svg.appendChild(p);
     });
     var cont = el("div", { clase: "mapa" }, [svg]);
-    var nota = loc === "Bogotá" ? "Haga clic en una localidad para verla." : loc;
-    cont.appendChild(el("p", { clase: "nota-mapa", texto: nota }));
+    var nota = loc === "Bogotá" ? "Haga clic en una localidad para verla." : (conNombre === false ? null : loc);
+    if (nota) cont.appendChild(el("p", { clase: "nota-mapa", texto: nota }));
     return cont;
   }
 

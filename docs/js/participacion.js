@@ -26,7 +26,7 @@ Lupa.iniciar("participacion", "Participación", function (main, loc, anio) {
   }
 
   main.appendChild(L.bloque("Qué opinan", "Parte de los jóvenes que está de acuerdo con cada frase (4 y 5 en una escala de 1 a 5).", [
-    el("article", { clase: "tarjeta" }, [L.barras(items(["opinion_1", "opinion_2", "opinion_3", "opinion_4"], /^De acuerdo: /)), lineaBogota()])
+    el("article", { clase: "grafico" }, [L.barras(items(["opinion_1", "opinion_2", "opinion_3", "opinion_4"], /^De acuerdo: /)), lineaBogota()])
   ]));
 
   // De mayor a menor en la localidad escogida, con "Otra razón" al final y las que no tienen dato después.
@@ -38,10 +38,10 @@ Lupa.iniciar("participacion", "Participación", function (main, loc, anio) {
     return (vb === null ? -1 : vb) - (va === null ? -1 : va);
   });
   main.appendChild(L.bloque("Por qué no participan", "Razón principal para no participar, entre quienes no han participado, de la más a la menos mencionada.", [
-    el("article", { clase: "tarjeta" }, [L.barras(items(razones, /^No participa: /)), lineaBogota()])
+    el("article", { clase: "grafico" }, [L.barras(items(razones, /^No participa: /)), lineaBogota()])
   ]));
 
-  var rk = el("article", { clase: "tarjeta" });
+  var rk = el("article", { clase: "grafico" });
   L.ranking(rk, [
     ["ha_participado", "Ha participado en espacios de la administración"],
     ["opinion_1", "De acuerdo: la gente se queja pero no participa"],

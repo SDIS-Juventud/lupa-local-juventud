@@ -1,10 +1,10 @@
 """Prepara la portada de la Lupa, el banner que diseñó Comunicaciones.
 
 Qué hace: toma originales/portada-lupa-comunicaciones.png, le quita las columnas blancas de los bordes
-    (vienen de la captura) y la guarda en img/portada-lupa.jpg, más liviana para la web.
+    (vienen de la captura) y la guarda en docs/img/portada-lupa.jpg, más liviana para la web.
 Por qué existe: se usa la portada de Comunicaciones tal cual, porque es sencilla y es del
     equipo que la diseñó. El banner no se modifica; solo se recorta el borde blanco de la captura.
-Cómo se ejecuta: python programas/4_preparar_portada.py, desde cualquier carpeta. Si Comunicaciones manda
+Cómo se ejecuta: python programas/preparar_portada.py, desde cualquier carpeta. Si Comunicaciones manda
     el archivo original, se reemplaza el de originales/ con el mismo nombre y se vuelve a correr.
 """
 
@@ -15,7 +15,7 @@ from PIL import Image
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
 ENTRADA = os.path.join(RAIZ, "originales", "portada-lupa-comunicaciones.png")
-SALIDA = os.path.join(RAIZ, "img", "portada-lupa.jpg")
+SALIDA = os.path.join(RAIZ, "docs", "img", "portada-lupa.jpg")
 
 im = Image.open(ENTRADA).convert("RGB")
 ancho, alto = im.size

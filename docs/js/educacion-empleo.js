@@ -16,7 +16,7 @@ Lupa.iniciar("educacion", "Educación y mercado laboral", function (main, loc) {
       L.tarjeta("estudia", { titulo: "Estudia actualmente (14 a 28 años)" }),
       L.tarjeta("nivel_superior", { titulo: "Con educación superior (18 a 28 años)" })
     ]),
-    el("article", { clase: "tarjeta", style: "margin-top:16px" }, [L.apilada(niveles)])
+    el("article", { clase: "grafico", style: "margin-top:16px" }, [L.apilada(niveles)])
   ]));
 
   // Mercado laboral, de 15 a 28 años. Fuerza de trabajo, ocupados y desocupados son las personas de cada tasa.
@@ -34,14 +34,14 @@ Lupa.iniciar("educacion", "Educación y mercado laboral", function (main, loc) {
     ])
   ]);
   var tasas = el("div", { clase: "rejilla" }, [
-    L.tarjeta("participacion_laboral", { personas: false }),
-    L.tarjeta("ocupacion", { personas: false }),
-    L.tarjeta("desempleo", { personas: false }),
-    L.tarjeta("informalidad", { personas: false })
+    L.tarjeta("participacion_laboral"),
+    L.tarjeta("ocupacion"),
+    L.tarjeta("desempleo"),
+    L.tarjeta("informalidad")
   ]);
   var laboral = L.bloque("Mercado laboral",
     "De 15 a 28 años. La fuerza de trabajo son los ocupados y los desocupados. Participación y ocupación se calculan sobre la población en edad de trabajar, desempleo sobre la fuerza de trabajo e informalidad sobre los ocupados.",
-    [el("article", { clase: "tarjeta" }, [arbol]), el("div", { style: "height:16px" }), tasas]);
+    [el("article", { clase: "grafico" }, [arbol]), el("div", { style: "height:16px" }), tasas]);
   laboral.style.setProperty("--acento-osc", "var(--morado)");
   main.appendChild(laboral);
 
@@ -54,7 +54,7 @@ Lupa.iniciar("educacion", "Educación y mercado laboral", function (main, loc) {
 
   // En el orden de la página; los indicadores laborales van en morado, como en el resto de la página.
   var M = "#663a93";
-  var rk = el("article", { clase: "tarjeta" });
+  var rk = el("article", { clase: "grafico" });
   L.ranking(rk, [
     ["estudia", "Estudia actualmente"], ["nivel_superior", "Con educación superior"],
     ["participacion_laboral", "Tasa de participación", M], ["ocupacion", "Tasa de ocupación", M],

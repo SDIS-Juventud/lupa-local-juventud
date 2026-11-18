@@ -1,13 +1,13 @@
 """Pasa las cifras del Excel al tablero Lupa local de juventud.
 
 Qué hace: lee insumos/cifras-lupa.xlsx, revisa cada fila (nombres de indicador y territorio, año, números en
-    rango, filas repetidas y que las partes sumen el todo), calcula lo derivado y escribe data/datos.js. También
+    rango, filas repetidas y que las partes sumen el todo), calcula lo derivado y escribe docs/data/datos.js. También
     arma el mapa de localidades a partir de originales/localidades.geojson.
 Por qué existe: el tablero solo muestra lo que está en el Excel. Si alguien agrega un año, este
     programa revisa lo que se escribió antes de que llegue al tablero.
-Cómo se ejecuta: python programas/2_excel_a_tablero.py, desde cualquier carpeta. Si encuentra un problema dice
+Cómo se ejecuta: python programas/6_excel_a_tablero.py, desde cualquier carpeta. Si encuentra un problema dice
     en qué hoja y fila está, y no cambia el tablero. Para probar con una copia del Excel sin tocar el tablero:
-    python programas/2_excel_a_tablero.py --excel copia.xlsx --salida prueba/datos.js
+    python programas/6_excel_a_tablero.py --excel copia.xlsx --salida prueba/datos.js
 Lo que calcula: la parte de los jóvenes de Bogotá en cada territorio (jóvenes del territorio sobre jóvenes de
     Bogotá) y los jóvenes fuera de la fuerza de trabajo (en edad de trabajar menos fuerza de trabajo).
 """
@@ -30,7 +30,7 @@ from catalogo_indicadores import CATALOGO, EMBARAZO, HOJAS, LOCALIDADES, POR_NOM
 
 argumentos = argparse.ArgumentParser(description="Pasa las cifras del Excel al tablero.")
 argumentos.add_argument("--excel", default=os.path.join(RAIZ, "insumos", "cifras-lupa.xlsx"))
-argumentos.add_argument("--salida", default=os.path.join(RAIZ, "data", "datos.js"))
+argumentos.add_argument("--salida", default=os.path.join(RAIZ, "docs", "data", "datos.js"))
 ARG = argumentos.parse_args()
 EXCEL, SALIDA = ARG.excel, ARG.salida
 GEOJSON = os.path.join(RAIZ, "originales", "localidades.geojson")
@@ -277,7 +277,7 @@ def main():
     os.makedirs(os.path.dirname(SALIDA), exist_ok=True)
     texto = json.dumps(datos, ensure_ascii=False, separators=(",", ":"))
     with open(SALIDA, "w", encoding="utf-8") as f:
-        f.write("// Archivo generado por programas/2_excel_a_tablero.py a partir de insumos/cifras-lupa.xlsx. No se edita a mano.\n")
+        f.write("// Archivo generado por programas/6_excel_a_tablero.py a partir de insumos/cifras-lupa.xlsx. No se edita a mano.\n")
         f.write("window.LUPA = " + texto + ";\n")
     cifras = sum(1 for i in indicadores.values() for t in i["v"].values() for v in t.values())
     print(f"Tablero actualizado: {SALIDA} | años: {', '.join(map(str, anios))} | indicadores: {len(indicadores)} | "

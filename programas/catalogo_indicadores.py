@@ -4,7 +4,7 @@ Qué es: la lista única de indicadores, con el nombre que se ve en el Excel y e
     donde va, la unidad, a quiénes cubre y de dónde sale en los resultados de la Encuesta Multipropósito.
 Por qué existe: los tres programas usan los mismos nombres. Si un nombre cambia aquí, cambia en el Excel
     nuevo, en la validación y en el tablero; así no quedan nombres distintos para la misma cifra.
-Cómo se usa: lo importan 1_crear_excel_cifras.py, 2_excel_a_tablero.py y 3_verificar_contra_multiproposito.py.
+Cómo se usa: lo importan 5_crear_excel_cifras.py, 6_excel_a_tablero.py y 7_verificar_tablero.py.
     No se ejecuta solo. Para agregar un indicador nuevo hay que agregarlo aquí y en el js/ de su sección.
 """
 
