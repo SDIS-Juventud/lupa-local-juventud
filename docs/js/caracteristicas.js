@@ -68,7 +68,7 @@ Lupa.iniciar("caracteristicas", "Características de los jóvenes", function (ma
       return { nombre: u.nombre, v: v, texto: v === null ? null : L.decimal(v, 1) + " %", ref: bog, nota: nota };
     })));
   }
-  main.appendChild(L.bloque("Dentro de la localidad", "Las UTIEM son grupos de UPZ. La línea marca la cifra de Bogotá.", [utiem]));
+  main.appendChild(L.bloque(loc === "Bogotá" ? "Dentro de Bogotá" : "Dentro de la localidad", "Las UTIEM son grupos de UPZ. La línea marca la cifra de Bogotá.", [utiem]));
 
   // Todas las localidades
   var rk = el("article", { clase: "grafico" });

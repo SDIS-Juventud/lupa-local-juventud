@@ -17,6 +17,7 @@
   --lima: #d7f44b;           /* verde lima de la portada de Comunicaciones: texto del rótulo «Selecciona la localidad» */
   --boton: #eceaf0;         /* gris de los botones de sección, en el inicio y en el encabezado, para que se distingan del fondo blanco */
   --marino: #1e1d57;         /* azul marino de la portada de Comunicaciones: botones al estilo de la Lupa anterior */
+  --rosa-portada: #c32f3f;   /* rosa del fondo de la portada de Comunicaciones: fondo del encabezado de las secciones */
 
   /* Rosa claro: rosa coral con 28 % de blanco, para la primera etapa (14 a 17 años) de la barra por edad.
      Verde más oscuro: verde oscuro ×0,657, para el cuarto nivel educativo; el verde más claro no se veía
@@ -55,19 +56,24 @@ a { color: inherit; }
 
 .contenedor { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 
-/* Encabezado de las secciones: una banda azul marino con el nombre del tablero, en el lenguaje de la portada de
-   Comunicaciones. Es un color plano, así que ocupa todo el ancho de la pantalla, como la fila de la localidad. */
-.encabezado { padding: 0 0 14px; }
-.encabezado-banda { margin: 0 0 18px; padding: 14px 0; background: var(--marino); }
-.encabezado .contenedor { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 28px; }
-.marca { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; text-decoration: none; font-family: "Anton", sans-serif;
-  font-size: 32px; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; color: var(--lima); }
-.marca-bloque { background: var(--lima); color: var(--marino); padding: 5px 10px 6px; border-radius: 4px; }
-.marca-sub { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 15px; text-transform: uppercase; color: var(--blanco); }
+/* Encabezado de las secciones: una banda con el fondo rosa de la portada de Comunicaciones, que cubre el nombre
+   del tablero y los botones de sección. El rosa es un color plano y las formas son un dibujo en vector, así que la
+   banda ocupa todo el ancho de la pantalla sin perder nitidez. */
+.encabezado { padding: 14px 0 16px; background: var(--rosa-portada) url("../img/fondo-encabezado.svg") left center / auto 100% repeat-x; }
+.encabezado .contenedor { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; }
+/* El nombre va como en la portada: «Lupa local» en un bloque verde lima y «de juventud» en un bloque marino. */
+.marca { display: flex; flex-wrap: wrap; text-decoration: none; font-family: "Anton", sans-serif; font-size: 32px; line-height: 1;
+  letter-spacing: 0.01em; text-transform: uppercase; }
+.marca span { padding: 5px 11px 6px; }
+.marca-lima { background: var(--lima); color: var(--marino); }
+.marca-marino { background: var(--marino); color: var(--lima); }
+.marca-sub { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 15px; text-transform: uppercase; background: var(--boton);
+  color: var(--marino); padding: 3px 10px 4px; }
 
-/* Botones de sección, como los del inicio: fondo gris claro, texto marino y sombra plana marino.
-   La casita lleva al inicio. */
-.navegacion { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 4px 4px 0; }
+/* Botones de sección, como los del inicio: fondo gris claro, texto marino y sombra plana marino. El de la sección
+   abierta va en marino con texto verde lima, porque un botón en el color de la sección no se distingue sobre el
+   rosa. La casita lleva al inicio. */
+.navegacion { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; padding: 0 4px 4px 0; }
 .navegacion a {
   display: flex; align-items: center; font-family: "Figtree", sans-serif; font-weight: 600; font-size: 14px;
   text-decoration: none; padding: 8px 14px; border-radius: 12px; background: var(--boton); color: var(--marino);
@@ -76,12 +82,7 @@ a { color: inherit; }
 .navegacion a:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--marino); }
 .navegacion a.casita { padding: 6px 10px; }
 .navegacion a.casita svg { display: block; }
-.navegacion a[aria-current="page"] { color: var(--blanco); }
-.navegacion a[data-sec="caracteristicas"][aria-current="page"] { background: var(--rosa-osc); }
-.navegacion a[data-sec="educacion"][aria-current="page"] { background: var(--verde-osc); }
-.navegacion a[data-sec="salud"][aria-current="page"] { background: var(--teal-osc); }
-.navegacion a[data-sec="participacion"][aria-current="page"] { background: var(--cielo-osc); }
-.navegacion a[data-sec="fuentes"][aria-current="page"] { background: var(--morado); }
+.navegacion a[aria-current="page"] { background: var(--marino); color: var(--lima); }
 
 /* Fila de la localidad: el único filtro, arriba de todo lo que cambia con él */
 .filtro { background: var(--fondo-apoyo); }
@@ -123,6 +124,9 @@ main.contenedor { padding-top: 26px; padding-bottom: 40px; }
 .tarjeta-cifra.sin-dato { font-family: "Figtree", sans-serif; font-size: 20px; font-weight: 600; color: var(--texto-2); padding: 10px 0 6px; }
 
 .tarjeta-grande .tarjeta-cifra { font-size: 56px; }
+/* En una fila de tarjetas las cifras quedan a la misma altura, aunque un título ocupe una línea y otro dos. */
+.rejilla .tarjeta { display: flex; flex-direction: column; }
+.rejilla .tarjeta-cifra { margin-top: auto; }
 
 /* Apertura de una sección: a un lado las cifras que describen a los jóvenes y al otro el mapa, sin cajas. */
 .apertura { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px 56px; align-items: start; }

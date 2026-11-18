@@ -15,9 +15,11 @@ Lupa.iniciar("participacion", "Participación", function (main, loc, anio) {
     el("div", { clase: "rejilla" }, [L.tarjeta("ha_participado", { grande: true })])
   ]));
 
+  // Cada frase va sin el prefijo del indicador («De acuerdo: », «No participa: ») y con mayúscula inicial.
   function items(claves, quitar) {
     return claves.map(function (k) {
-      return { nombre: D.indicadores[k].nombre.replace(quitar, ""), v: L.numero(k, loc), texto: L.valor(k, loc),
+      var frase = D.indicadores[k].nombre.replace(quitar, "");
+      return { nombre: frase.charAt(0).toUpperCase() + frase.slice(1), v: L.numero(k, loc), texto: L.valor(k, loc),
                ref: loc === "Bogotá" ? null : L.numero(k, "Bogotá") };
     });
   }
