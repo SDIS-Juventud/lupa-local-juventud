@@ -17,7 +17,8 @@
   --lima: #d7f44b;           /* verde lima de la portada de Comunicaciones: texto del rótulo «Selecciona la localidad» */
   --boton: #eceaf0;         /* gris de los botones de sección, en el inicio y en el encabezado, para que se distingan del fondo blanco */
   --marino: #1e1d57;         /* azul marino de la portada de Comunicaciones: botones al estilo de la Lupa anterior */
-  --rosa-portada: #c32f3f;   /* rosa del fondo de la portada de Comunicaciones: fondo del encabezado de las secciones */
+  --encabezado: #262626;     /* gris del encabezado de las secciones: el de la banda de cierre (#3a3a3a), más oscuro.
+                                Es el mismo de programas/preparar_encabezado.py, que hace el borde rasgado. */
 
   /* Rosa claro: rosa coral con 28 % de blanco, para la primera etapa (14 a 17 años) de la barra por edad.
      Verde más oscuro: verde oscuro ×0,657, para el cuarto nivel educativo; el verde más claro no se veía
@@ -56,28 +57,36 @@ a { color: inherit; }
 
 .contenedor { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 
-/* Encabezado de las secciones: una banda con el fondo rosa de la portada de Comunicaciones, que cubre el nombre
-   del tablero y los botones de sección. El rosa es un color plano y las formas son un dibujo en vector, así que la
-   banda ocupa todo el ancho de la pantalla sin perder nitidez. */
-.encabezado { padding: 14px 0 16px; background: var(--rosa-portada) url("../img/fondo-encabezado.svg") left center / auto 100% repeat-x; }
-.encabezado .contenedor { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; }
-/* El nombre va como en la portada: «Lupa local» en un bloque verde lima y «de juventud» en un bloque marino. */
-.marca { display: flex; flex-wrap: wrap; text-decoration: none; font-family: "Anton", sans-serif; font-size: 32px; line-height: 1;
+/* Encabezado de las secciones: una banda gris oscuro, de la familia de la banda de cierre y un poco más oscura,
+   que cubre el nombre del tablero y los botones de sección. Ocupa todo el ancho de la pantalla. */
+.encabezado { position: relative; padding: 14px 0 16px; background: var(--encabezado); }
+/* Borde rasgado: el mismo de la banda de cierre, volteado y en el gris del encabezado. Cuelga por debajo de la
+   banda, sobre la fila de la localidad, y su alto crece con el ancho de la pantalla (la imagen mide 4.400 × 70). */
+.encabezado::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 2px); aspect-ratio: 440 / 7;
+  background: url("../img/borde-encabezado.png") center top / 100% 100% no-repeat; pointer-events: none; }
+/* La fila de la localidad deja espacio arriba para ese borde. */
+.encabezado + .filtro .contenedor { padding-top: calc(14px + 1.5vw); }
+.encabezado .contenedor { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 28px; }
+/* El nombre va como en la portada de Comunicaciones: «Lupa local» en un bloque verde lima y «de juventud» en un
+   bloque marino más alto, que queda un poco por debajo del primero. Los bloques no son rectángulos exactos:
+   llevan las esquinas corridas, como recortados a mano. */
+.marca { display: flex; align-items: center; text-decoration: none; font-family: "Anton", sans-serif; font-size: 32px; line-height: 1;
   letter-spacing: 0.01em; text-transform: uppercase; }
-.marca span { padding: 5px 11px 6px; }
-.marca-lima { background: var(--lima); color: var(--marino); }
-.marca-marino { background: var(--marino); color: var(--lima); }
+.marca-lima { position: relative; z-index: 1; background: var(--lima); color: var(--marino); padding: 9px 16px 10px 14px;
+  clip-path: polygon(0 13%, 100% 0, 98% 100%, 2% 91%); }
+.marca-marino { background: var(--marino); color: var(--lima); padding: 14px 26px 14px 24px; margin-left: -12px;
+  clip-path: polygon(2% 9%, 96% 0, 100% 93%, 0 100%); }
 
-/* Botones de sección, como los del inicio: fondo gris claro, texto marino y sombra plana marino. El de la sección
-   abierta va en marino con texto verde lima, porque un botón en el color de la sección no se distingue sobre el
-   rosa. La casita lleva al inicio. */
+/* Botones de sección: el mismo gris claro y texto marino de los del inicio. La sombra plana va en verde lima,
+   porque la sombra marino del inicio no se ve sobre el gris oscuro. El de la sección abierta va en marino con
+   texto verde lima. La casita lleva al inicio. */
 .navegacion { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; padding: 0 4px 4px 0; }
 .navegacion a {
   display: flex; align-items: center; font-family: "Figtree", sans-serif; font-weight: 600; font-size: 14px;
   text-decoration: none; padding: 8px 14px; border-radius: 12px; background: var(--boton); color: var(--marino);
-  box-shadow: 3px 3px 0 var(--marino); transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: 3px 3px 0 var(--lima); transition: transform 0.15s, box-shadow 0.15s;
 }
-.navegacion a:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--marino); }
+.navegacion a:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--lima); }
 .navegacion a.casita { padding: 6px 10px; }
 .navegacion a.casita svg { display: block; }
 .navegacion a[aria-current="page"] { background: var(--marino); color: var(--lima); }
@@ -140,6 +149,10 @@ main.contenedor { padding-top: 26px; padding-bottom: 40px; }
 .ficha .tarjeta-titulo { grid-column: 1; font-family: "Figtree", sans-serif; font-weight: 600; font-size: 16px; line-height: 1.35;
   text-transform: none; color: var(--texto); margin: 0; }
 .ficha .tarjeta-cifra { grid-column: 2; grid-row: 1; text-align: right; white-space: nowrap; }
+/* Ficha en dos columnas, para los grupos de cifras de una sección. Así las cifras van sin caja y la tarjeta
+   queda solo para la cifra que se quiere destacar. */
+.ficha-doble { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 64px; }
+.ficha-doble + .grafico, .grafico + .ficha-doble { margin-top: 30px; }
 
 /* Gráficos y mapa: van directo sobre la página. La tarjeta con caja queda para una cifra destacada. */
 .grafico .tarjeta-titulo { margin-bottom: 10px; }
@@ -248,7 +261,9 @@ body[data-seccion="inicio"] main { padding-top: 10px; }
 
 @media (max-width: 760px) {
   .contenedor { padding: 0 16px; }
-  .marca { font-size: 26px; }
+  .marca { font-size: 24px; }
+  .marca-lima { padding: 7px 12px 8px 10px; }
+  .marca-marino { padding: 11px 18px 11px 18px; margin-left: -9px; }
   .acceso { min-height: 64px; font-size: 18px; }
   .portada h1 { font-size: 44px; }
   .portada-rejilla { grid-template-columns: 1fr; }
@@ -262,7 +277,7 @@ body[data-seccion="inicio"] main { padding-top: 10px; }
   .apilada-fila { grid-template-columns: 1fr; gap: 4px; }
   .tarjeta-grande .tarjeta-cifra { font-size: 46px; }
   .apertura { grid-template-columns: 1fr; }
-  .ficha { gap: 18px; }
+  .ficha, .ficha-doble { grid-template-columns: 1fr; gap: 18px; }
   .ficha .tarjeta { column-gap: 14px; }
   .ficha .tarjeta-titulo { font-size: 15px; }
   .ficha .tarjeta-cifra { font-size: 32px; }

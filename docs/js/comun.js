@@ -120,9 +120,9 @@
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/>' +
       '<path d="M5.5 10v10h5v-6h3v6h5V10"/></svg>';
     nav.appendChild(casa);
-    // El encabezado es una banda con el fondo rosa de la portada de Comunicaciones, que cubre el nombre del tablero
-    // y los botones de sección. El nombre sigue la portada: «Lupa local» en un bloque verde lima y «de juventud» en
-    // un bloque azul marino.
+    // El encabezado es una banda del mismo gris oscuro de la banda de cierre, que cubre el nombre del tablero y los
+    // botones de sección. El nombre sigue la portada de Comunicaciones: «Lupa local» en un bloque verde lima y
+    // «de juventud» en un bloque azul marino.
     var marca = el("a", { clase: "marca", href: "index.html", "data-con-localidad": "" }, [
       el("span", { clase: "marca-lima", texto: "Lupa local" }), el("span", { clase: "marca-marino", texto: "de juventud" })
     ]);

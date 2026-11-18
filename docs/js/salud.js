@@ -4,7 +4,7 @@ Lupa.iniciar("salud", "Salud integral y autocuidado", function (main, loc, anio)
   var L = Lupa, el = L.el, D = L.D;
 
   // Salud mental, de 15 a 28 años
-  var mental = el("div", { clase: "rejilla" }, [
+  var mental = el("div", { clase: "ficha ficha-doble" }, [
     L.tarjeta("diagnostico"),
     L.tarjeta("satisfaccion", { titulo: "Satisfacción con la vida, de 0 a 10" }),
     L.tarjeta("felicidad", { titulo: "Qué tan feliz se sintió ayer, de 0 a 10" }),
@@ -19,21 +19,21 @@ Lupa.iniciar("salud", "Salud integral y autocuidado", function (main, loc, anio)
   ];
   main.appendChild(L.bloque("Salud mental",
     "De 15 a 28 años. El diagnóstico cuenta a quien tiene una enfermedad mental o del comportamiento diagnosticada que hoy le causa malestar o le exige medicamentos o tratamiento.",
-    [mental, el("article", { clase: "grafico", style: "margin-top:16px" }, [
+    [mental, el("article", { clase: "grafico" }, [
       el("h3", { clase: "tarjeta-titulo", texto: "Síntomas de ansiedad (escala GAD-7)" }), L.apilada(ansiedad)
     ])]));
 
   // Consumo de sustancias
   main.appendChild(L.bloque("Consumo de sustancias",
     "De 14 a 28 años. Las preguntas de SPA y alcohol son del hogar y no dicen quién consume; la encuesta no mide el consumo individual de SPA.",
-    [el("div", { clase: "rejilla" }, [
+    [el("div", { clase: "ficha ficha-doble" }, [
       L.tarjeta("cigarrillo"), L.tarjeta("cigarrillo_diario"),
       L.tarjeta("hogar_spa", { titulo: "Vive en un hogar donde el consumo de SPA es un problema" }),
       L.tarjeta("hogar_alcohol", { titulo: "Vive en un hogar donde el consumo de alcohol es un problema" })
     ])]));
 
   // Embarazo: solo Bogotá
-  var emb = el("div", { clase: "rejilla" });
+  var emb = el("div", { clase: "ficha ficha-doble" });
   D.embarazo.forEach(function (e) {
     var v = e.v[anio];
     var hijos = [el("h3", { clase: "tarjeta-titulo", texto: e.nombre })];

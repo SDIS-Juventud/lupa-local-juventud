@@ -34,4 +34,4 @@ La hoja Léeme del Excel explica los pasos.
 
 ## Lo demás
 
-`catalogo_indicadores.py` tiene la lista de indicadores del tablero y `nombres_territorio.py` corrige los nombres de UPZ y UTIEM. `preparar_portada.py` recorta la imagen de la portada y se corre aparte.
+`catalogo_indicadores.py` tiene la lista de indicadores del tablero y `nombres_territorio.py` corrige los nombres de UPZ y UTIEM. `preparar_portada.py` recorta la imagen de la portada y `preparar_encabezado.py` hace el borde rasgado del encabezado de las secciones; los dos se corren aparte.

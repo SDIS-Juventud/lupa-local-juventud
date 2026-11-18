@@ -12,11 +12,11 @@ Lupa.iniciar("educacion", "Educación y mercado laboral", function (main, loc) {
     { clave: "nivel_universitario", nombre: "Universitario o posgrado", color: "#0d4b33" }
   ];
   main.appendChild(L.bloque("Educación", "Estudia actualmente es de 14 a 28 años. El nivel educativo es el más alto alcanzado o el que cursa, de 18 a 28 años.", [
-    el("div", { clase: "rejilla" }, [
+    el("div", { clase: "ficha ficha-doble" }, [
       L.tarjeta("estudia", { titulo: "Estudia actualmente (14 a 28 años)" }),
       L.tarjeta("nivel_superior", { titulo: "Con educación superior (18 a 28 años)" })
     ]),
-    el("article", { clase: "grafico", style: "margin-top:16px" }, [L.apilada(niveles)])
+    el("article", { clase: "grafico" }, [L.apilada(niveles)])
   ]));
 
   // Mercado laboral, de 15 a 28 años. Fuerza de trabajo, ocupados y desocupados son las personas de cada tasa.
@@ -33,7 +33,7 @@ Lupa.iniciar("educacion", "Educación y mercado laboral", function (main, loc) {
       caja("Fuera de la fuerza de trabajo", L.numero("fuera", loc))
     ])
   ]);
-  var tasas = el("div", { clase: "rejilla" }, [
+  var tasas = el("div", { clase: "ficha ficha-doble" }, [
     L.tarjeta("participacion_laboral"),
     L.tarjeta("ocupacion"),
     L.tarjeta("desempleo"),
@@ -41,7 +41,7 @@ Lupa.iniciar("educacion", "Educación y mercado laboral", function (main, loc) {
   ]);
   var laboral = L.bloque("Mercado laboral",
     "De 15 a 28 años. La fuerza de trabajo son los ocupados y los desocupados. Participación y ocupación se calculan sobre la población en edad de trabajar, desempleo sobre la fuerza de trabajo e informalidad sobre los ocupados.",
-    [el("article", { clase: "grafico" }, [arbol]), el("div", { style: "height:16px" }), tasas]);
+    [el("article", { clase: "grafico" }, [arbol]), tasas]);
   laboral.style.setProperty("--acento-osc", "var(--morado)");
   main.appendChild(laboral);
 
