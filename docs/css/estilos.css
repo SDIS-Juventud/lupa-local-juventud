@@ -17,7 +17,7 @@
   --lima: #d7f44b;           /* verde lima de la portada de Comunicaciones: texto del rótulo «Selecciona la localidad» */
   --boton: #eceaf0;         /* gris de los botones de sección, en el inicio y en el encabezado, para que se distingan del fondo blanco */
   --marino: #1e1d57;         /* azul marino de la portada de Comunicaciones: botones al estilo de la Lupa anterior */
-  --encabezado: #262626;     /* gris del encabezado de las secciones: el de la banda de cierre (#3a3a3a), más oscuro.
+  --encabezado: #3a3a3a;     /* gris del encabezado de las secciones: el mismo de la banda de cierre.
                                 Es el mismo de programas/preparar_encabezado.py, que hace el borde rasgado. */
 
   /* Rosa claro: rosa coral con 28 % de blanco, para la primera etapa (14 a 17 años) de la barra por edad.
@@ -28,16 +28,22 @@
   --morado: #663a93;
   --teal: #1e9da3;  --teal-osc: #14666b;
   --cielo: #2fa4d4; --cielo-osc: #217394;
-  --petroleo: #1e7895; --petroleo-osc: #114252;
+  --petroleo: #1e7895; --petroleo-osc: #114252; --petroleo-cla: #8ebcca;
+  --cielo-cla: #97d2ea;   /* azul cielo con 50 % de blanco: toda la población en Participación */
   --coral-cla: #e86269;
+  /* Hombres y mujeres en la pirámide: los mismos colores del tablero CIJ. */
+  --hombres: #c35258; --mujeres: #1e9da3;
 
   --acento: var(--rosa);
   --acento-osc: var(--rosa-osc);
 }
 
 body[data-seccion="educacion"] { --acento: var(--verde); --acento-osc: var(--verde-osc); }
+/* Pobreza va en azul petróleo: ninguna otra pestaña lo usa y es el color de Hábitat en el CIJ, lo más cercano a
+   las condiciones del hogar. */
+body[data-seccion="pobreza"] { --acento: var(--petroleo); --acento-osc: var(--petroleo-osc); --acento-cla: var(--petroleo-cla); }
 body[data-seccion="salud"] { --acento: var(--teal); --acento-osc: var(--teal-osc); }
-body[data-seccion="participacion"] { --acento: var(--cielo); --acento-osc: var(--cielo-osc); }
+body[data-seccion="participacion"] { --acento: var(--cielo); --acento-osc: var(--cielo-osc); --acento-cla: var(--cielo-cla); }
 body[data-seccion="inicio"], body[data-seccion="fuentes"] { --acento: var(--morado); --acento-osc: var(--morado); }
 
 * { box-sizing: border-box; }
@@ -57,8 +63,8 @@ a { color: inherit; }
 
 .contenedor { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 
-/* Encabezado de las secciones: una banda gris oscuro, de la familia de la banda de cierre y un poco más oscura,
-   que cubre el nombre del tablero y los botones de sección. Ocupa todo el ancho de la pantalla. */
+/* Encabezado de las secciones: una banda del mismo gris de la banda de cierre, que cubre el nombre del tablero y
+   los botones de sección. Ocupa todo el ancho de la pantalla. */
 .encabezado { position: relative; padding: 14px 0 16px; background: var(--encabezado); }
 /* Borde rasgado: el mismo de la banda de cierre, volteado y en el gris del encabezado. Cuelga por debajo de la
    banda, sobre la fila de la localidad, y su alto crece con el ancho de la pantalla (la imagen mide 4.400 × 70). */
@@ -117,13 +123,20 @@ a { color: inherit; }
 .aviso { margin: 4px 0 0; padding: 12px 14px; background: var(--fondo-apoyo); border-radius: 8px; font-size: 14px; color: var(--texto); }
 
 /* Contenido */
-main.contenedor { padding-top: 26px; padding-bottom: 40px; }
-.bloque { margin: 0 0 34px; }
-.bloque-titulo { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 20px; text-transform: uppercase; margin: 0 0 4px; color: var(--texto); }
-.bloque-bajada { color: var(--texto-2); margin: 0 0 16px; font-size: 14px; max-width: 760px; }
+main.contenedor { padding-top: 64px; padding-bottom: 56px; }
+/* Bastante aire entre un bloque y el siguiente, para que cada tema se lea aparte. */
+.bloque { margin: 0 0 104px; }
+/* Los bloques van sin bajada, salvo el de UTIEM, que explica qué son. El título deja aire debajo; si lleva bajada,
+   la bajada va pegada al título. */
+.bloque-titulo { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 20px; text-transform: uppercase; margin: 0 0 26px; color: var(--texto); }
+.bloque-titulo + .bloque-bajada { margin-top: -18px; }
+/* Nota al pie de un bloque, solo cuando sin ella la cifra se lee mal (nivel educativo). */
+/* Va más abajo del gráfico y a todo su ancho. */
+.nota-bloque { margin: 40px 0 0; font-size: 13px; color: var(--texto-2); }
+.bloque-bajada { color: var(--texto-2); margin: 0 0 34px; font-size: 14px; max-width: 760px; }
 
 .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
-.rejilla-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; align-items: start; }
+.rejilla-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 96px; align-items: start; }
 
 .tarjeta { background: var(--blanco); border-radius: 12px; box-shadow: var(--sombra); padding: 18px 20px; }
 .tarjeta-titulo { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 15px; text-transform: uppercase; color: var(--texto-2); margin: 0 0 6px; line-height: 1.25; }
@@ -136,9 +149,14 @@ main.contenedor { padding-top: 26px; padding-bottom: 40px; }
 .rejilla .tarjeta-cifra { margin-top: auto; }
 
 /* Apertura de una sección: a un lado las cifras que describen a los jóvenes y al otro el mapa, sin cajas. */
-.apertura { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px 56px; align-items: start; }
+.apertura { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px 96px; align-items: start; }
 .apertura .ficha { padding-top: 10px; }
 .apertura .grafico .tarjeta-titulo { text-align: center; }
+/* El mapa de la apertura se estira hasta el alto de las cifras de la izquierda, del número grande a la última
+   cifra, para que no quede espacio vacío debajo. */
+.apertura-mapa { align-self: stretch; display: flex; flex-direction: column; }
+.apertura-mapa .mapa { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.apertura-mapa .mapa svg { flex: 1 1 0; min-height: 0; width: 100%; max-height: none; }
 
 /* Ficha: las mismas tarjetas, en fila y sin caja. A la izquierda va el nombre completo de la cifra y a la
    derecha la cifra, sin más texto. Sirve cuando el nombre es una frase, que en una tarjeta pequeña no se
@@ -154,8 +172,92 @@ main.contenedor { padding-top: 26px; padding-bottom: 40px; }
 .ficha-doble { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 64px; }
 .ficha-doble + .grafico, .grafico + .ficha-doble { margin-top: 30px; }
 
+/* Datos sueltos: cada cifra va sin caja y con bastante aire alrededor. La cifra de la localidad en grande y en
+   el color de la sección, con el nombre al lado. Sin la cifra de Bogotá al lado. */
+.datos { display: grid; gap: 68px; }
+.datos-doble { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 68px 96px; }
+.dato { display: grid; grid-template-columns: 172px minmax(0, 1fr); column-gap: 26px; align-items: center; }
+.dato-cifra { font-family: "Anton", sans-serif; font-size: 50px; line-height: 1; margin: 0; color: var(--acento-osc); white-space: nowrap; }
+.dato-cifra.sin-dato { font-family: "Figtree", sans-serif; font-size: 18px; font-weight: 600; color: var(--texto-2); white-space: normal; }
+.dato-nombre { font-family: "Figtree", sans-serif; font-weight: 600; font-size: 16px; line-height: 1.4; color: var(--texto); margin: 0; }
+/* Cifras en número de personas: la columna de la cifra es más ancha, para que quepan siete u ocho dígitos. */
+.datos-personas .dato { grid-template-columns: 230px minmax(0, 1fr); }
+/* El dato principal de la página: el nombre encima y la cifra muy grande. */
+.dato-heroe { grid-template-columns: auto; justify-content: start; row-gap: 12px; margin: 10px 0 88px; }
+.dato-heroe .dato-nombre { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 18px; text-transform: uppercase; color: var(--texto-2); }
+.dato-heroe .dato-cifra { font-size: 96px; line-height: 0.95; }
+
+/* Pirámide por edad simple y sexo, como la del tablero CIJ: hombres a la izquierda, mujeres a la derecha, la edad
+   en el centro y la menor abajo. Los colores son los del CIJ, para que hombres y mujeres se vean igual en los dos
+   tableros. El número va dentro de la barra; si la barra es muy corta, va por fuera. En las mujeres el número va
+   en gris oscuro, porque el blanco sobre el teal no da contraste en letra pequeña (la misma regla del rosa coral
+   base y el verde base). La pirámide usa la rejilla de la apertura: queda a la izquierda, con las etapas a la
+   derecha, bajo el mapa. */
+/* Arriba de la pirámide, la leyenda a la izquierda y a la derecha el selector de número o porcentaje, con el
+   mismo estilo del selector de año pero más pequeño. */
+.piramide-cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 14px; }
+.piramide-cabeza .leyenda { margin: 0; }
+.selector-medida button { font-size: 14px; padding: 4px 12px; }
+.piramide-filas { display: grid; gap: 3px; }
+.piramide-fila { display: grid; grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr); align-items: center; }
+.piramide-lado { display: flex; align-items: center; gap: 6px; height: 24px; }
+.piramide-lado.hombres { justify-content: flex-end; }
+.piramide-barra { display: flex; align-items: center; height: 100%; font-size: 12px; font-weight: 600; color: var(--blanco);
+  font-variant-numeric: tabular-nums; white-space: nowrap; }
+.piramide-lado.hombres .piramide-barra { justify-content: flex-end; padding-right: 6px; background: var(--hombres); border-radius: 3px 0 0 3px; }
+.piramide-lado.mujeres .piramide-barra { padding-left: 6px; background: var(--mujeres); color: var(--texto); border-radius: 0 3px 3px 0; }
+.piramide-fuera { font-size: 12px; font-weight: 600; color: var(--texto); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.piramide-edad { text-align: center; font-size: 13px; font-weight: 600; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+/* Etapas: una por renglón, con el nombre, el número de jóvenes y la parte del total. */
+.piramide-etapas { display: grid; gap: 22px; align-content: start; padding-top: 34px; }
+.piramide-etapas .tarjeta-titulo { margin: 0; }
+.piramide-etapa { display: grid; grid-template-columns: 130px 110px 64px; justify-content: start; column-gap: 18px; align-items: baseline; }
+.piramide-etapa-cifra { text-align: right; }
+.piramide-etapa-nombre { font-weight: 600; font-size: 16px; }
+.piramide-etapa-cifra { font-family: "Anton", sans-serif; font-size: 30px; line-height: 1; color: var(--texto); font-variant-numeric: tabular-nums; }
+.piramide-etapa-parte { font-size: 14px; color: var(--texto-2); text-align: right; font-variant-numeric: tabular-nums; }
+
 /* Gráficos y mapa: van directo sobre la página. La tarjeta con caja queda para una cifra destacada. */
 .grafico .tarjeta-titulo { margin-bottom: 10px; }
+
+/* Diagrama del mercado laboral: los jóvenes según su actividad y si estudian. A la izquierda el diagrama y a la
+   derecha las tasas. Cada columna lleva arriba su color de la paleta (ocupados en morado, el de mercado laboral;
+   fuera de la fuerza de trabajo en rosa coral y desocupados en naranja coral) y sus cajas en el mismo color con
+   80 % de blanco, con texto en gris oscuro. Sobre el rosa coral y el naranja coral base el texto va en gris oscuro,
+   porque el blanco no da contraste. El ancho de las columnas y el alto de las cajas los pone el código según el
+   número de jóvenes. */
+.laboral-bloque { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 40px 80px; align-items: start; }
+.laboral-grupo-rotulo { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px;
+  font-family: "Antonio", sans-serif; font-weight: 700; font-size: 15px; text-transform: uppercase; color: var(--texto-2); }
+.laboral-grupo-rotulo .laboral-cifra { font-size: 24px; color: var(--texto); }
+/* Anton solo tiene un peso: se fija en 400 para que no herede la negrita del rótulo y el navegador no la engruese. */
+.laboral-cifra { font-family: "Anton", sans-serif; font-weight: 400; font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.laboral-rotulo { display: block; font-weight: 600; font-size: 13px; line-height: 1.3; }
+.laboral-columnas { display: flex; gap: 6px; height: 340px; }
+/* --peso es el número de jóvenes de la columna o la caja; lo pone el código. */
+.laboral-col { display: flex; flex-direction: column; flex: var(--peso, 1) 1 0; min-width: 132px; gap: 6px; }
+.laboral-cabeza { padding: 10px 12px; border-radius: 6px; }
+.laboral-cabeza .laboral-cifra { font-size: 26px; }
+.laboral-partes { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-height: 0; }
+.laboral-parte { position: relative; flex: var(--peso, 1) 1 0; min-height: 62px; padding: 9px 12px; border-radius: 6px; color: var(--texto); }
+.ocupados .laboral-cabeza { background: var(--morado); color: var(--blanco); }
+.ocupados .laboral-parte { background: #e0d8e9; }
+.fuera .laboral-cabeza { background: var(--rosa); color: var(--texto); }
+.fuera .laboral-parte { background: #fde1e2; }
+.desocupados .laboral-cabeza { background: #f58b53; color: var(--texto); }
+.desocupados .laboral-parte { background: #fde8dd; }
+/* Quienes no estudian y no se encuentran ocupados (NOE): borde gris oscuro y la marca NOE en la esquina. */
+.laboral-parte.marcada { box-shadow: inset 0 0 0 2px var(--texto); }
+.laboral-marcas { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; }
+/* En una caja angosta las marcas tapan el rótulo: ahí van debajo de la cifra. */
+.laboral-parte { container-type: inline-size; }
+@container (max-width: 200px) { .laboral-marcas { position: static; margin-top: 6px; } }
+.laboral-marca { display: inline-block; padding: 1px 6px; border-radius: 4px; background: var(--texto); color: var(--blanco);
+  font-family: "Figtree", sans-serif; font-weight: 600; font-size: 11px; letter-spacing: 0.04em; line-height: 1.5; }
+.laboral-leyenda { margin: 12px 0 0; font-size: 14px; color: var(--texto); }
+.laboral-columnas + .laboral-leyenda { margin-top: 16px; }
+.laboral-leyenda .laboral-marca { margin-right: 4px; }
+.datos-tasas { gap: 52px; padding-top: 6px; }
 
 /* Rankings: todas las localidades, la escogida resaltada */
 .ranking-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
@@ -171,13 +273,15 @@ main.contenedor { padding-top: 26px; padding-bottom: 40px; }
 .ranking .nombre { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ranking .pista { position: relative; height: 16px; }
 .ranking .barra { position: absolute; left: 0; top: 2px; height: 12px; border-radius: 0 4px 4px 0; background: var(--resto); }
-.ranking .referencia { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--texto); opacity: 0.55; }
 .ranking .valor { font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
 .ranking li.activa .barra { background: var(--acento-osc); }
 .ranking li.activa .nombre, .ranking li.activa .valor { font-weight: 600; color: var(--texto); }
+/* Bogotá va como una barra más, en el gris del encabezado, en el puesto que le toca por su cifra. */
+.ranking li.bogota .barra { background: var(--encabezado); }
+.ranking li.bogota .nombre, .ranking li.bogota .valor { font-weight: 600; color: var(--texto); }
 .ranking li.sin-dato .valor { color: var(--texto-2); }
 .leyenda-referencia { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--texto-2); margin-top: 10px; }
-.leyenda-referencia span.linea { display: inline-block; width: 2px; height: 14px; background: var(--texto); opacity: 0.55; }
+.leyenda-referencia span.linea { display: inline-block; width: 2px; height: 14px; background: var(--encabezado); }
 
 /* Barras apiladas al 100 % */
 .apilada { margin: 4px 0 0; }
@@ -199,20 +303,23 @@ main.contenedor { padding-top: 26px; padding-bottom: 40px; }
 .barras .fila-texto strong { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .barras .pista { position: relative; height: 10px; background: var(--fondo-apoyo); border-radius: 0 4px 4px 0; }
 .barras .barra { position: absolute; left: 0; top: 0; bottom: 0; background: var(--acento); border-radius: 0 4px 4px 0; }
-.barras .referencia { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--texto); opacity: 0.55; }
+/* La línea de Bogotá va en el gris oscuro que identifica a Bogotá en todo el tablero */
+.barras .referencia { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--encabezado); }
 .barras .nota-fila { font-size: 12px; color: var(--texto-2); }
+/* Jóvenes frente a toda la población (Pobreza y Participación): fuerte los jóvenes y claro toda la población,
+   que es el color de la sección con 50 % de blanco. Bogotá como referencia va en el gris oscuro del encabezado. */
+.barras li.localidad-total .barra { background: var(--acento-cla); }
+.barras li.bogota .barra { background: var(--encabezado); }
+/* Número junto a un título que lleva a su nota en Fuentes y notas, como una llamada de nota al pie */
+/* El relleno agranda el área de toque en el celular y el margen negativo lo compensa, para que el texto no se mueva */
+.nota-al-pie { font-family: "Figtree", sans-serif; font-weight: 600; font-size: 11px; color: var(--acento); text-decoration: none;
+  display: inline-block; padding: 8px 6px; margin: -8px -6px -8px -5px; }
+.nota-al-pie:hover, .nota-al-pie:focus-visible { text-decoration: underline; }
+/* Destino de esa llamada: deja aire arriba al saltar y se marca con el fondo de apoyo mientras está abierta */
+.nota-numerada { scroll-margin-top: 24px; }
+.nota-numerada:target { background: var(--fondo-apoyo); box-shadow: 0 0 0 6px var(--fondo-apoyo); }
+.nota-numerada sup { font-weight: 600; }
 
-/* Mercado laboral, como el árbol de la Lupa pero sin líneas */
-.arbol { display: grid; gap: 10px; }
-.arbol .nivel { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-.arbol .caja { background: var(--fondo-apoyo); border-radius: 10px; padding: 12px 14px; }
-.arbol .caja.raiz p { font-size: 34px; }
-.arbol .caja h4 { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 14px; text-transform: uppercase; color: var(--texto-2); margin: 0 0 2px; }
-.arbol .caja p { font-family: "Anton", sans-serif; font-size: 28px; margin: 0; color: var(--morado); line-height: 1.15; }
-.arbol .caja small { display: block; font-size: 12px; color: var(--texto-2); }
-.arbol .sub { margin-left: 18px; }
-.arbol .nivel-fuerza { grid-template-columns: 2fr 1fr; align-items: start; }
-.arbol .rama { display: grid; gap: 10px; }
 .rejilla > .tarjeta-grande:only-child { max-width: 440px; }
 
 /* Mapa */
@@ -239,7 +346,8 @@ body[data-seccion="inicio"] main { padding-top: 10px; }
 /* En el inicio el mapa va más grande y pegado al borde derecho. */
 .portada .mapa svg { width: auto; max-width: 100%; height: 520px; max-height: none; margin: 0 0 0 auto; }
 .portada .mapa .nota-mapa { text-align: right; }
-.secciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+/* Cinco secciones en una fila en pantallas anchas. */
+.secciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
 /* Botones de sección del inicio, tal cual los de la Lupa anterior: solo el nombre, fondo gris claro, texto
    marino y sombra plana marino. */
 .acceso { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 96px; text-decoration: none;
@@ -277,13 +385,34 @@ body[data-seccion="inicio"] main { padding-top: 10px; }
   .apilada-fila { grid-template-columns: 1fr; gap: 4px; }
   .tarjeta-grande .tarjeta-cifra { font-size: 46px; }
   .apertura { grid-template-columns: 1fr; }
+  /* En el celular el diagrama laboral va en una columna: las tres cajas una debajo de otra, sin proporción. */
+  .laboral-bloque { grid-template-columns: 1fr; }
+  .laboral-columnas { flex-direction: column; height: auto; }
+  .laboral-col, .laboral-partes .laboral-parte { flex: none; min-width: 0; }
+  /* En una columna el mapa vuelve a su alto normal, porque ya no tiene cifras al lado. */
+  .apertura-mapa .mapa svg { flex: none; height: auto; max-height: 360px; }
+  main.contenedor { padding-top: 36px; }
+  .bloque { margin-bottom: 64px; }
+  .bloque-bajada { margin-bottom: 24px; }
+  .datos, .datos-doble { grid-template-columns: 1fr; gap: 40px; }
+  .dato, .datos-personas .dato { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+  .dato-cifra { font-size: 46px; }
+  .dato-nombre { font-size: 15px; }
+  .dato-heroe { margin: 12px 0 48px; }
+  .dato-heroe .dato-nombre { font-size: 16px; }
+  .dato-heroe .dato-cifra { font-size: 72px; }
+  .piramide-fila { grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr); }
+  .piramide-etapas { padding-top: 0; gap: 16px; }
+  .piramide-etapa-cifra { font-size: 26px; }
+  .piramide-lado { height: 20px; gap: 4px; }
+  .piramide-barra, .piramide-fuera { font-size: 11px; }
+  .piramide-lado.hombres .piramide-barra { padding-right: 4px; }
+  .piramide-lado.mujeres .piramide-barra { padding-left: 4px; }
   .ficha, .ficha-doble { grid-template-columns: 1fr; gap: 18px; }
   .ficha .tarjeta { column-gap: 14px; }
   .ficha .tarjeta-titulo { font-size: 15px; }
   .ficha .tarjeta-cifra { font-size: 32px; }
   .ficha .tarjeta-grande .tarjeta-cifra { font-size: 42px; }
-  .arbol .nivel-fuerza { grid-template-columns: 1fr; }
-  .arbol .sub { margin-left: 10px; }
   /* Navegación en una sola fila que se desliza, en vez de cuatro filas de botones. */
   .navegacion { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
   .navegacion a { white-space: nowrap; flex: 0 0 auto; }

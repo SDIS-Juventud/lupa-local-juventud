@@ -1,9 +1,9 @@
 """Crea el Excel de cifras de la Lupa con las cifras de la Encuesta Multipropósito 2021 y 2025 que calcula el programa 4.
 
 Qué hace: escribe insumos/cifras-lupa.xlsx, con una hoja por sección del tablero y una fila por cifra
-    (Indicador, Territorio, Año, Valor, Personas, Fuente, Nota). Agrega la hoja Léeme con las instrucciones,
-    las hojas de Embarazo en Bogotá y de UTIEM, y las listas de indicadores y territorios que usan las listas
-    desplegables.
+    (Indicador, Territorio, Año, Valor, Personas, Casos, Fuente, Nota). Agrega la hoja Léeme con las instrucciones,
+    las hojas de la pirámide por edad y sexo, de Embarazo en Bogotá y de UTIEM, y las listas de indicadores y
+    territorios que usan las listas desplegables.
 Por qué existe: el tablero sale de ese Excel, para que cualquiera pueda agregar un año
     nuevo sin tocar código. Este programa solo arma la primera versión.
 Cómo se ejecuta: python programas/5_crear_excel_cifras.py, desde cualquier carpeta. Si el Excel ya existe no lo
@@ -27,15 +27,15 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
 sys.path.insert(0, AQUI)
 from nombres_territorio import corregir_nombres  # noqa: E402
-from catalogo_indicadores import (CATALOGO, EMBARAZO, HOJAS, J14, LOCALIDADES, TERRITORIOS,  # noqa: E402
-                                  UNIDADES)
+from catalogo_indicadores import (CATALOGO, EDADES, EMBARAZO, HOJAS, J14, LOCALIDADES, SEXOS,  # noqa: E402
+                                  TERRITORIOS, UNIDADES)
 
 SALIDA = os.path.join(RAIZ, "insumos", "cifras-lupa.xlsx")
 ESTIMACIONES = os.path.join(RAIZ, "resultados", "estimaciones.csv")
 BASE_2025 = os.path.join(RAIZ, "intermedias", "base_2025.parquet")
 FUENTE = {2021: "Encuesta Multipropósito 2021", 2025: "Encuesta Multipropósito 2025"}
 SIN_DATO = "Sin dato en la encuesta"
-COLUMNAS = ["Indicador", "Territorio", "Año", "Valor", "Personas", "Fuente", "Nota"]
+COLUMNAS = ["Indicador", "Territorio", "Año", "Valor", "Personas", "Casos", "Fuente", "Nota"]
 
 
 def cargar_estimaciones():
@@ -48,7 +48,7 @@ def cargar_estimaciones():
     reservado = (d["tema"] == "Embarazo") & (d["grupo"] == "10 a 14 años")
     d.loc[reservado, ["n_casos", "total", "valor"]] = np.nan
     llave = ["tema", "tabla", "indicador", "categoria", "grupo", "territorio", "medida"]
-    ancho = d.pivot(index=llave, columns="anio", values=["valor", "total", "universo", "n_universo"])
+    ancho = d.pivot(index=llave, columns="anio", values=["valor", "total", "universo", "n_universo", "n_casos"])
     ancho.columns = [f"{c}_{a}" for c, a in ancho.columns]
     ancho = ancho.reset_index()
     # Los promedios van con dos decimales y los porcentajes con uno.
@@ -63,6 +63,14 @@ def numero(x, decimales):
     if pd.isna(x):
         return None
     return int(round(float(x))) if decimales == 0 else round(float(x), decimales)
+
+
+def casos_de(f, anio, medida, conteo=None):
+    """Casos de la muestra detrás de la cifra: las personas encuestadas en esa situación (jóvenes pobres, por
+    ejemplo). En los promedios y en el número de jóvenes en edad de trabajar son todas las personas encuestadas
+    del grupo. El tablero pone * a las cifras con menos de 30 casos."""
+    columna = "n_universo" if medida == "media" or conteo == "universo" else "n_casos"
+    return numero(f[f"{columna}_{anio}"], 0)
 
 
 def filas_indicadores(d):
@@ -84,10 +92,13 @@ def filas_indicadores(d):
                         continue  # sin muestra: la pregunta no existe ese año (participación y GAD-7 en 2021)
                     if o["conteo"] == "universo":
                         valor, personas = numero(f[f"universo_{anio}"], 0), None
+                    elif o["conteo"] == "total":
+                        valor, personas = numero(f[f"t{anio}"], 0), None
                     else:
                         valor, personas = numero(f[f"v{anio}"], dec), numero(f[f"t{anio}"], 0)
                     nota = SIN_DATO if valor is None else ""
-                    hojas[c["hoja"]].append([c["nombre"], terr, anio, valor, personas, FUENTE[anio], nota])
+                    casos = None if valor is None else casos_de(f, anio, c["medida"], o["conteo"])
+                    hojas[c["hoja"]].append([c["nombre"], terr, anio, valor, personas, casos, FUENTE[anio], nota])
     return hojas
 
 
@@ -99,7 +110,25 @@ def filas_embarazo(d):
         assert len(f) == 1
         f = f.iloc[0]
         for anio in (2021, 2025):
-            filas.append([nombre, "Bogotá", anio, numero(f[f"v{anio}"], 1), numero(f[f"t{anio}"], 0), FUENTE[anio], ""])
+            valor = numero(f[f"v{anio}"], 1)
+            filas.append([nombre, "Bogotá", anio, valor, numero(f[f"t{anio}"], 0),
+                          None if valor is None else casos_de(f, anio, "porcentaje"), FUENTE[anio], ""])
+    return filas
+
+
+def filas_piramide(d):
+    """Jóvenes por edad simple y sexo, en Bogotá y en cada localidad, para la pirámide de Características."""
+    p = d[(d["tema"] == "Características generales") & (d["tabla"] == "Edad simple y sexo")]
+    assert len(p) == len(TERRITORIOS) * len(EDADES) * len(SEXOS), f"Pirámide: {len(p)} filas calculadas"
+    filas = []
+    for terr in TERRITORIOS:
+        for anio in (2021, 2025):
+            for edad in EDADES:
+                for sexo in SEXOS:
+                    f = p[(p["territorio"] == terr) & (p["grupo"] == f"{edad} años") & (p["categoria"] == sexo)].iloc[0]
+                    personas = numero(f[f"t{anio}"], 0)
+                    casos = None if personas is None else casos_de(f, anio, "porcentaje")
+                    filas.append([terr, anio, edad, sexo, personas, casos, FUENTE[anio], SIN_DATO if personas is None else ""])
     return filas
 
 
@@ -119,7 +148,8 @@ def filas_utiem(d):
             codigo = int(f["territorio"][:3])
             for loc in localidades_de[codigo]:
                 valor = numero(f["v2025"], 1)
-                filas.append([f["territorio"], loc, 2025, ind, valor, numero(f["t2025"], 0), FUENTE[2025],
+                filas.append([f["territorio"], loc, 2025, ind, valor, numero(f["t2025"], 0),
+                              None if valor is None else casos_de(f, 2025, "porcentaje"), FUENTE[2025],
                               SIN_DATO if valor is None else ""])
     filas.sort(key=lambda x: (x[1], x[3], x[0]))
     return filas
@@ -131,26 +161,28 @@ LEEME = [
     ("Todas las cifras son para Bogotá urbana; la zona rural (Sumapaz y áreas rurales de otras localidades) no está incluida. Es el mismo corte de las fichas de localidad de la Secretaría Distrital de Planeación y de los anexos del DANE.", ""),
     ("", ""),
     ("Cómo está organizado", "subtitulo"),
-    ("Hay una hoja por sección del tablero (Características, Educación y empleo, Salud y Participación), más Embarazo en Bogotá y UTIEM.", ""),
+    ("Hay una hoja por sección del tablero (Características, Educación y empleo, Pobreza, Salud y Participación), más Pirámide, Embarazo en Bogotá y UTIEM.", ""),
+    ("La hoja Pirámide tiene el número de jóvenes por edad simple (14 a 28 años) y sexo, en Bogotá y en cada localidad. Cada territorio lleva 30 filas por año, una por edad y sexo.", ""),
     ("Cada fila es una cifra: un indicador, en un territorio, en un año.", ""),
     ("Valor es el porcentaje (de 0 a 100), el promedio (de 0 a 10) o el número de personas, según la unidad del indicador (hoja Indicadores).", ""),
-    ("Personas es el número de jóvenes en esa situación. En las tasas de mercado laboral es la fuerza de trabajo, los ocupados o los desocupados.", ""),
+    ("Personas es el número de jóvenes en esa situación. En las tasas de mercado laboral es la fuerza de trabajo, los ocupados o los desocupados. En los indicadores de toda la población son personas de todas las edades, salvo en participación, que son de 10 años y más.", ""),
+    ("Casos es el número de personas de la muestra detrás de la cifra: las encuestadas en esa situación (en los promedios, todas las que respondieron). Si es menor de 30, el tablero pone * junto a la cifra y la nota «Menos de 30 casos muestrales». Si Casos queda vacío, la cifra va sin *.", ""),
     ("Si Valor queda vacío, el tablero muestra «Sin dato».", ""),
     ("", ""),
     ("Cómo agregar un año", "subtitulo"),
-    ("1. Copie las filas de un año que ya esté, péguelas al final de la misma hoja y cambie Año, Valor, Personas y Fuente.", ""),
+    ("1. Copie las filas de un año que ya esté, péguelas al final de la misma hoja y cambie Año, Valor, Personas, Casos y Fuente.", ""),
     ("2. Use los nombres de Indicador y Territorio tal como salen en la lista desplegable. Un nombre distinto no se reconoce.", ""),
     ("3. Escriba los números sin puntos de miles. Los decimales con coma, como los muestra Excel.", ""),
     ("4. Guarde y corra: python programas/6_excel_a_tablero.py. El programa revisa el archivo, avisa en qué fila hay un problema y actualiza el tablero.", ""),
     ("", ""),
     ("Lo que el tablero calcula solo", "subtitulo"),
-    ("La parte de los jóvenes de Bogotá que vive en cada localidad (jóvenes de la localidad sobre jóvenes de Bogotá) y los jóvenes fuera de la fuerza de trabajo (en edad de trabajar menos fuerza de trabajo). No hace falta escribirlos.", ""),
+    ("La parte de los jóvenes de Bogotá que vive en cada localidad (jóvenes de la localidad sobre jóvenes de Bogotá), los jóvenes fuera de la fuerza de trabajo (en edad de trabajar menos fuerza de trabajo) y la pirámide en porcentaje (cada barra sobre el total de hombres y mujeres de la pirámide). No hace falta escribirlos.", ""),
     ("", ""),
     (f"Primera versión creada el {date.today().strftime('%d-%m-%Y')} con las cifras de la Encuesta Multipropósito 2021 y 2025.", "nota"),
 ]
 
 
-def escribir(hojas, embarazo, utiem):
+def escribir(hojas, piramide, embarazo, utiem):
     libro = xlsxwriter.Workbook(SALIDA)
     libro.set_properties({"title": "Cifras Lupa local de juventud", "author": ""})
     base = {"font_name": "Figtree", "font_size": 10, "valign": "top"}
@@ -205,16 +237,27 @@ def escribir(hojas, embarazo, utiem):
         hs.data_validation(1, col["Año"], 20000, col["Año"], {"validate": "integer", "criteria": "between",
                                                               "minimum": 2000, "maximum": 2100,
                                                               "error_message": "El año va con cuatro cifras, por ejemplo 2029."})
-        hs.data_validation(1, col["Valor"], 20000, col["Valor"], {"validate": "decimal", "criteria": ">=", "value": 0,
-                                                                  "error_message": "El valor es un número mayor o igual a cero, sin puntos de miles."})
+        if "Valor" in col:
+            hs.data_validation(1, col["Valor"], 20000, col["Valor"], {"validate": "decimal", "criteria": ">=", "value": 0,
+                                                                      "error_message": "El valor es un número mayor o igual a cero, sin puntos de miles."})
+        if "Edad" in col:
+            hs.data_validation(1, col["Edad"], 20000, col["Edad"], {"validate": "integer", "criteria": "between",
+                                                                    "minimum": EDADES[0], "maximum": EDADES[-1],
+                                                                    "error_message": "La edad va de 14 a 28 años."})
+        if "Sexo" in col:
+            hs.data_validation(1, col["Sexo"], 20000, col["Sexo"], {"validate": "list", "source": SEXOS})
         hs.data_validation(1, col["Personas"], 20000, col["Personas"], {"validate": "integer", "criteria": ">=", "value": 0,
                                                                         "error_message": "Personas es un número entero, sin puntos de miles."})
+        hs.data_validation(1, col["Casos"], 20000, col["Casos"], {"validate": "integer", "criteria": ">=", "value": 0,
+                                                                  "error_message": "Casos es un número entero, sin puntos de miles."})
 
     for h in HOJAS:
-        hoja_cifras(h, hojas[h], COLUMNAS, rangos[h], [62, 26, 8, 10, 12, 30, 30])
-    hoja_cifras("Embarazo Bogotá", embarazo, COLUMNAS, rangos["Embarazo Bogotá"], [44, 12, 8, 10, 12, 30, 30])
-    hoja_cifras("UTIEM", utiem, ["UTIEM", "Localidad", "Año", "Indicador", "Valor", "Personas", "Fuente", "Nota"],
-                '"Pobreza monetaria,Pobreza multidimensional"', [60, 22, 8, 24, 10, 12, 30, 30])
+        hoja_cifras(h, hojas[h], COLUMNAS, rangos[h], [62, 26, 8, 10, 12, 8, 30, 30])
+    hoja_cifras("Pirámide", piramide, ["Territorio", "Año", "Edad", "Sexo", "Personas", "Casos", "Fuente", "Nota"], None,
+                [26, 8, 8, 12, 12, 8, 30, 30])
+    hoja_cifras("Embarazo Bogotá", embarazo, COLUMNAS, rangos["Embarazo Bogotá"], [44, 12, 8, 10, 12, 8, 30, 30])
+    hoja_cifras("UTIEM", utiem, ["UTIEM", "Localidad", "Año", "Indicador", "Valor", "Personas", "Casos", "Fuente", "Nota"],
+                '"Pobreza monetaria,Pobreza multidimensional"', [60, 22, 8, 24, 10, 12, 8, 30, 30])
     # Las listas quedan al final, después de las hojas de cifras.
     listas = libro.add_worksheet("Indicadores")
     listas.write_row(0, 0, ["Hoja", "Indicador", "Unidad", "A quiénes cubre", "Clave (no cambiar)"], f_enc)
@@ -243,13 +286,13 @@ def main():
         shutil.copy2(SALIDA, os.path.join(RAIZ, "historico", f"cifras-lupa_v{n}.xlsx"))
         print(f"Copia guardada: historico/cifras-lupa_v{n}.xlsx")
     d = cargar_estimaciones()
-    hojas, embarazo, utiem = filas_indicadores(d), filas_embarazo(d), filas_utiem(d)
+    hojas, piramide, embarazo, utiem = filas_indicadores(d), filas_piramide(d), filas_embarazo(d), filas_utiem(d)
     os.makedirs(os.path.dirname(SALIDA), exist_ok=True)
-    escribir(hojas, embarazo, utiem)
+    escribir(hojas, piramide, embarazo, utiem)
     print("Excel creado:", SALIDA)
     for h in HOJAS:
         print(f"  {h}: {len(hojas[h])} filas")
-    print(f"  Embarazo Bogotá: {len(embarazo)} filas | UTIEM: {len(utiem)} filas")
+    print(f"  Pirámide: {len(piramide)} filas | Embarazo Bogotá: {len(embarazo)} filas | UTIEM: {len(utiem)} filas")
 
 
 if __name__ == "__main__":

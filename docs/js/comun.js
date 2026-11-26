@@ -9,6 +9,7 @@
   var SECCIONES = [
     { id: "caracteristicas", nombre: "Características de los jóvenes", archivo: "caracteristicas.html" },
     { id: "educacion", nombre: "Educación y mercado laboral", archivo: "educacion-empleo.html" },
+    { id: "pobreza", nombre: "Pobreza", archivo: "pobreza.html" },
     { id: "salud", nombre: "Salud integral y autocuidado", archivo: "salud.html" },
     { id: "participacion", nombre: "Participación", archivo: "participacion.html" }
   ];
@@ -34,11 +35,20 @@
   }
   function numero(clave, terr, anio) { return celda(D.indicadores[clave].v, terr, anio === undefined ? estado.anio : anio); }
   function personas(clave, terr, anio) { return celda(D.indicadores[clave].t, terr, anio === undefined ? estado.anio : anio); }
+  // Cifras que salen de menos de 30 casos de la muestra: llevan * y su bloque lleva la nota (notaPocos)
+  var POCOS_CASOS = 30, NOTA_POCOS = "* Menos de 30 casos muestrales.";
+  function marcaCasos(n) { return n !== null && n !== undefined && n < POCOS_CASOS ? "*" : ""; }
+  function casos(clave, terr, anio) {
+    var n = D.indicadores[clave].n;
+    return n ? celda(n, terr, anio === undefined ? estado.anio : anio) : null;
+  }
+  function asterisco(clave, terr, anio) { return marcaCasos(casos(clave, terr, anio)); }
+  function notaPocos() { return el("p", { clase: "nota-bloque nota-pocos", texto: NOTA_POCOS }); }
   function valor(clave, terr, anio) {
     var ind = D.indicadores[clave], v = numero(clave, terr, anio);
     if (v === null) return null;
     var t = decimal(v, decimalesDe(ind));
-    return ind.medida === "porcentaje" ? t + " %" : t;
+    return (ind.medida === "porcentaje" ? t + " %" : t) + asterisco(clave, terr, anio);
   }
   // Un indicador "existe" en un año si algún territorio tiene la fila, aunque sea vacía.
   function existeEnAnio(clave, anio) {
@@ -90,8 +100,10 @@
 
   function actualizarEnlaces() {
     document.querySelectorAll("a[data-con-localidad]").forEach(function (a) {
-      var base = a.getAttribute("href").split("?")[0];
-      a.setAttribute("href", base + "?loc=" + encodeURIComponent(estado.loc) + "&anio=" + estado.anio);
+      // El ancla (#…) va al final, después de la localidad y el año, para que el salto a una nota funcione
+      var partes = a.getAttribute("href").split("#"), ancla = partes[1] ? "#" + partes[1] : "";
+      var base = partes[0].split("?")[0];
+      a.setAttribute("href", base + "?loc=" + encodeURIComponent(estado.loc) + "&anio=" + estado.anio + ancla);
     });
   }
 
@@ -184,12 +196,29 @@
       hijos.push(el("p", { clase: "tarjeta-cifra sin-dato", texto: "No se preguntó en " + estado.anio }));
       return el("article", { clase: "tarjeta" + (opciones.grande ? " tarjeta-grande" : "") }, hijos);
     }
-    var principal = opciones.principal === "personas" ? (personas(clave, loc) === null ? null : miles(personas(clave, loc))) : valor(clave, loc);
+    var principal = opciones.principal === "personas" ? (personas(clave, loc) === null ? null : miles(personas(clave, loc)) + asterisco(clave, loc)) : valor(clave, loc);
     hijos.push(el("p", { clase: "tarjeta-cifra" + (principal ? "" : " sin-dato"), texto: principal || "Sin dato" }));
     return el("article", { clase: "tarjeta" + (opciones.grande ? " tarjeta-grande" : "") }, hijos);
   }
 
-  // Ranking de todas las localidades en el año escogido, con la escogida resaltada y la línea de Bogotá.
+  // Dato suelto, sin caja y con aire alrededor: la cifra de la localidad en grande y el nombre al lado. No lleva la
+  // cifra de Bogotá al lado, porque repetida en cada dato confundía; Bogotá se ve escogiéndola en el selector.
+  // opciones: titulo, principal: "personas" (número de personas en vez del porcentaje) y heroe (la cifra más grande
+  // de la página, con el nombre encima).
+  function dato(clave, opciones) {
+    opciones = opciones || {};
+    var ind = D.indicadores[clave], loc = estado.loc;
+    var nombre = el("h3", { clase: "dato-nombre", texto: opciones.titulo || ind.nombre });
+    var hay = existeEnAnio(clave), propia = null;
+    if (hay) propia = opciones.principal === "personas" ? (personas(clave, loc) === null ? null : miles(personas(clave, loc)) + asterisco(clave, loc)) : valor(clave, loc);
+    var cifra = el("p", { clase: "dato-cifra" + (propia ? "" : " sin-dato"),
+                          texto: propia || (hay ? "Sin dato" : "No se preguntó en " + estado.anio) });
+    return el("article", { clase: "dato" + (opciones.heroe ? " dato-heroe" : "") }, opciones.heroe ? [nombre, cifra] : [cifra, nombre]);
+  }
+
+  // Ranking de todas las localidades en el año escogido, con la escogida resaltada. Bogotá va como una barra más,
+  // en el gris del encabezado y en el puesto que le toca por su cifra, para comparar sin una línea encima de las barras.
+  // Cuando Bogotá es la escogida, toma el color de la sección como cualquier territorio escogido.
   // opciones: [[clave, nombre que se muestra, color opcional], ...], en el orden en que aparecen en la página.
   // inicial: el indicador con el que abre. El indicador escogido se recuerda al cambiar de localidad o de año.
   function ranking(contenedor, opciones, inicial) {
@@ -214,27 +243,21 @@
       }
       contenedor.appendChild(cabeza);
       if (!existeEnAnio(actual)) { contenedor.appendChild(aviso(avisoAnio(actual))); return; }
-      var filas = D.territorios.filter(function (t) { return t !== "Bogotá"; }).map(function (t) {
-        return { t: t, v: numero(actual, t) };
-      });
+      var filas = D.territorios.map(function (t) { return { t: t, v: numero(actual, t) }; });
       filas.sort(function (a, b) { return (b.v === null ? -1 : b.v) - (a.v === null ? -1 : a.v); });
-      var bog = numero(actual, "Bogotá");
-      var maximo = ind.medida === "media" ? 10 : Math.max.apply(null, filas.map(function (f) { return f.v || 0; }).concat([bog || 0]));
+      var maximo = ind.medida === "media" ? 10 : Math.max.apply(null, filas.map(function (f) { return f.v || 0; }));
       var lista = el("ol", { clase: "ranking" });
       filas.forEach(function (f) {
-        var li = el("li", { tabindex: "0", title: f.t + ": " + (valor(actual, f.t) || "Sin dato") });
+        var li = el("li", { tabindex: "0" });
         if (f.t === estado.loc) li.classList.add("activa");
+        else if (f.t === "Bogotá") li.classList.add("bogota");
         if (f.v === null) li.classList.add("sin-dato");
         var pista = el("div", { clase: "pista" });
         var barra = el("div", { clase: "barra" });
         barra.style.width = (f.v === null ? 0 : 100 * f.v / maximo) + "%";
+        // El territorio escogido, Bogotá incluida, va en el color de la sección (o el del indicador, si lo tiene)
         if (f.t === estado.loc && colores[actual]) barra.style.background = colores[actual];
         pista.appendChild(barra);
-        if (bog !== null) {
-          var ref = el("div", { clase: "referencia" });
-          ref.style.left = (100 * bog / maximo) + "%";
-          pista.appendChild(ref);
-        }
         li.appendChild(el("span", { clase: "nombre", texto: f.t }));
         li.appendChild(pista);
         li.appendChild(el("span", { clase: "valor", texto: valor(actual, f.t) || "Sin dato" }));
@@ -243,11 +266,8 @@
         lista.appendChild(li);
       });
       contenedor.appendChild(lista);
-      if (bog !== null) {
-        contenedor.appendChild(el("div", { clase: "leyenda-referencia" }, [
-          el("span", { clase: "linea" }), document.createTextNode("Bogotá: " + valor(actual, "Bogotá"))
-        ]));
-      }
+      // El ranking se vuelve a dibujar al cambiar de indicador, así que lleva su propia nota de pocos casos
+      if (lista.textContent.indexOf("*") >= 0) contenedor.appendChild(notaPocos());
     }
     dibujar();
   }
@@ -267,12 +287,14 @@
         var v = numero(p.clave, terr);
         if (v === null) { descripcion.push(p.nombre + " sin dato"); return; }
         if (v <= 0) return;
-        var s = el("span", { title: p.nombre + ": " + valor(p.clave, terr) });
+        var s = el("span");
         // Cada parte mide su porcentaje; si una no tiene dato, la barra no se estira para llenar el 100 %.
         s.style.flex = "0 0 calc(" + v + "% - 2px)";
         s.style.background = p.color;
         if (p.textoOscuro) s.classList.add("oscuro-texto");
-        if (v >= umbral) s.textContent = decimal(v, 1) + " %";
+        // El recuadro al pasar el mouse solo va cuando el número no cabe dentro de la parte.
+        if (v >= umbral) s.textContent = decimal(v, 1) + " %" + asterisco(p.clave, terr);
+        else s.title = p.nombre + ": " + valor(p.clave, terr);
         barra.appendChild(s);
         descripcion.push(p.nombre + " " + valor(p.clave, terr));
       });
@@ -289,7 +311,14 @@
     return cont;
   }
 
-  // Barras horizontales simples de 0 a 100, con la línea de Bogotá.
+  // Llamada de nota: número junto a un título que lleva a su nota en Fuentes y notas (ancla = id de la nota)
+  function llamada(numero, ancla, etiqueta) {
+    return el("sup", {}, [el("a", { clase: "nota-al-pie", href: "fuentes.html#" + ancla, "data-con-localidad": "",
+                                     "aria-label": etiqueta, texto: numero })]);
+  }
+
+  // Barras horizontales simples de 0 a 100, con la línea de Bogotá. Cada fila puede llevar una clase que cambia el
+  // color de su barra ("localidad-total" en Pobreza y Participación; los colores están en estilos.css).
   function barras(items) {
     var lista = el("ul", { clase: "barras" });
     items.forEach(function (x) {
@@ -298,13 +327,13 @@
       b.style.width = (x.v === null ? 0 : x.v) + "%";
       pista.appendChild(b);
       if (x.ref !== null && x.ref !== undefined) {
-        var r = el("div", { clase: "referencia", title: "Bogotá" });
+        var r = el("div", { clase: "referencia" });
         r.style.left = x.ref + "%";
         pista.appendChild(r);
       }
       var hijos = [el("div", { clase: "fila-texto" }, [el("span", { texto: x.nombre }), el("strong", { texto: x.texto || "Sin dato" })]), pista];
       if (x.nota) hijos.push(el("div", { clase: "nota-fila", texto: x.nota }));
-      lista.appendChild(el("li", {}, hijos));
+      lista.appendChild(el("li", x.clase ? { clase: x.clase } : {}, hijos));
     });
     return lista;
   }
@@ -339,6 +368,8 @@
     var b = el("section", { clase: "bloque" }, [el("h2", { clase: "bloque-titulo", texto: titulo })]);
     if (bajada) b.appendChild(el("p", { clase: "bloque-bajada", texto: bajada }));
     (hijos || []).forEach(function (h) { if (h) b.appendChild(h); });
+    // Si alguna cifra del bloque lleva * (menos de 30 casos), la nota va al final. El ranking pone la suya.
+    if (!b.querySelector(".nota-pocos") && b.textContent.indexOf("*") >= 0) b.appendChild(notaPocos());
     return b;
   }
 
@@ -376,7 +407,8 @@
 
   window.Lupa = {
     D: D, SECCIONES: SECCIONES, el: el, valor: valor, numero: numero, personas: personas, existeEnAnio: existeEnAnio,
-    aniosDe: aniosDe, miles: miles, decimal: decimal, tarjeta: tarjeta, ranking: ranking, apilada: apilada, barras: barras,
+    aniosDe: aniosDe, miles: miles, decimal: decimal, tarjeta: tarjeta, dato: dato, ranking: ranking, apilada: apilada, barras: barras,
+    llamada: llamada, casos: casos, marcaCasos: marcaCasos, asterisco: asterisco,
     mapa: mapa, bloque: bloque, aviso: aviso, iniciar: iniciar, selectorLocalidad: selectorLocalidad,
     cambiarLocalidad: cambiarLocalidad, estado: estado
   };

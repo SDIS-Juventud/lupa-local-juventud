@@ -94,6 +94,32 @@ def calcular_generales(e):
             e.estimar((d["sexo"] == i).astype(float), en, tema, "Sexo por localidad", "Jóvenes", categoria=sexo, territorio=nombre)
         for i, etapa in ETAPAS.items():
             e.estimar((d["etapa"] == i).astype(float), en, tema, "Edad por localidad", "Jóvenes", categoria=etapa, territorio=nombre)
+    # Edad simple y sexo, para la pirámide: en Bogotá y en cada localidad.
+    lugares = {"Bogotá": joven}
+    for l, nombre in DOMINIOS.items():
+        lugares[nombre] = joven & (d["localidad"] == l)
+    for lugar, en in lugares.items():
+        for edad in range(14, 29):
+            for i, sexo in {1: "Hombres", 2: "Mujeres"}.items():
+                e.estimar(((d["edad"] == edad) & (d["sexo"] == i)).astype(float), en, tema, "Edad simple y sexo", "Jóvenes",
+                          categoria=sexo, grupo=f"{edad} años", territorio=lugar)
+
+    # Enfoque diferencial: autorreconocimiento étnico, discapacidad y orientación sexual, en Bogotá y en cada
+    # localidad. Orientación sexual va de 18 a 28 años, porque se pregunta desde los 18.
+    diferencial = {"etnico_indigena": "Se reconoce como indígena",
+                   "etnico_negro": "Se reconoce como negro, mulato, afrodescendiente o afrocolombiano",
+                   "etnico_otro": "Se reconoce como raizal, palenquero o Rrom",
+                   "discapacidad": "Tiene discapacidad",
+                   "orientacion_diversa": "Se reconoce como homosexual o bisexual"}
+    for variable, indicador in diferencial.items():
+        if variable == "orientacion_diversa":
+            quienes, grupo = d["edad"].between(18, 28), "18 a 28 años"
+        else:
+            quienes, grupo = joven, "Jóvenes de 14 a 28 años"
+        e.estimar(d[variable], quienes, "Enfoque diferencial", "Por grupo", indicador, grupo=grupo)
+        for l, lugar in DOMINIOS.items():
+            e.estimar(d[variable], quienes & (d["localidad"] == l), "Enfoque diferencial", "Por localidad", indicador,
+                      grupo=grupo, territorio=lugar)
 
     # No estudia y no se encuentra ocupado: de 15 a 28 años.
     tema, nsnt, ind = "No estudia y no se encuentra ocupado", d["no_estudia_no_trabaja"], "No estudia y no se encuentra ocupado"
@@ -129,6 +155,21 @@ def calcular_generales(e):
             e.estimar(d["ocupado"], en & (d["pet"] == 1), tema, "Por localidad", "Tasa de ocupación", grupo=nombre, territorio=lugar)
             e.estimar(d["desocupado"], en & (d["fuerza"] == 1), tema, "Por localidad", "Tasa de desempleo", grupo=nombre, territorio=lugar)
             e.estimar(d["informal"], en & (d["ocupado"] == 1), tema, "Por localidad", "Ocupados informales", grupo=nombre, territorio=lugar)
+
+    # Actividad y estudio, para el diagrama del mercado laboral: cuántos jóvenes de 15 a 28 años estudian dentro de
+    # cada grupo, en Bogotá y en cada localidad. Los que no estudian los calcula el programa 6 como diferencia, para
+    # que las cajas del diagrama sumen exacto. Los de 14 años no van, porque la encuesta no les pregunta por trabajo.
+    estudia = d["estudia"] == 1
+    fuera = (d["pet"] == 1) & (d["ocupado"] == 0) & (d["desocupado"] == 0)
+    actividad = {"Desocupados que estudian": (d["desocupado"] == 1) & estudia,
+                 "Fuera de la fuerza de trabajo que estudian": fuera & estudia}
+    lugares = {"Bogotá": None}
+    for l, lugar in DOMINIOS.items():
+        lugares[lugar] = l
+    for indicador, y in actividad.items():
+        for lugar, l in lugares.items():
+            en = de_15 if l is None else de_15 & (d["localidad"] == l)
+            e.estimar(y.astype(float), en, tema, "Actividad y estudio", indicador, grupo="Jóvenes de 15 a 28 años", territorio=lugar)
 
     # Nivel educativo y asistencia:
     tema = "Nivel educativo"
@@ -170,6 +211,8 @@ def calcular_pobreza(e):
             e.estimar(y, d["etapa"] == i, "Pobreza", "Por grupo", ind, grupo=nombre)
         for l, nombre in DOMINIOS.items():
             e.estimar(y, joven & (d["localidad"] == l), "Pobreza", "Por localidad", ind, grupo=gj, territorio=nombre)
+            # Toda la población de la localidad, de todas las edades, para comparar con los jóvenes
+            e.estimar(y, d["localidad"] == l, "Pobreza", "Por localidad", ind, grupo="Total de la población", territorio=nombre)
         if e.anio == 2021:
             for codigo, nombre in d[["upz", "nombre_upz"]].drop_duplicates().sort_values("upz").itertuples(index=False):
                 e.estimar(y, joven & (d["upz"] == codigo), "Pobreza", "Por UPZ", ind, grupo=gj, territorio=f"{codigo} {nombre}")
@@ -216,6 +259,13 @@ def calcular_participacion_salud(e):
                 for r, razon in RAZONES.items():
                     e.estimar(respuesta("npcjp13a_1", [r]), en & (d["npcjp13_1"] == 2), tema, "NPCJP13A_1 por localidad",
                               "Razón principal para no participar", categoria=razon, grupo=nombre, territorio=lugar)
+        # Toda la población a la que se le hace la pregunta (10 años y más), para comparar con los jóvenes
+        diez, total10 = d["edad"] >= 10, "Total de la población de 10 años y más"
+        participo = "Ha participado en espacios promovidos por la administración"
+        e.estimar(respuesta("npcjp13_1", [1]), diez, tema, "NPCJP13_1", participo, grupo=total10)
+        for l, lugar in DOMINIOS.items():
+            e.estimar(respuesta("npcjp13_1", [1]), diez & (d["localidad"] == l), tema, "NPCJP13_1 por localidad", participo,
+                      grupo=total10, territorio=lugar)
 
     # Salud mental: de 15 años en adelante. La escala GAD-7 solo está en 2025.
     tema = "Salud mental"

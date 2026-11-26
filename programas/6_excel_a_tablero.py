@@ -1,7 +1,8 @@
 """Pasa las cifras del Excel al tablero Lupa local de juventud.
 
 Qué hace: lee insumos/cifras-lupa.xlsx, revisa cada fila (nombres de indicador y territorio, año, números en
-    rango, filas repetidas y que las partes sumen el todo), calcula lo derivado y escribe docs/data/datos.js. También
+    rango, filas repetidas y que las partes sumen el todo, también en la pirámide por edad y sexo), calcula lo
+    derivado y escribe docs/data/datos.js. También
     arma el mapa de localidades a partir de originales/localidades.geojson.
 Por qué existe: el tablero solo muestra lo que está en el Excel. Si alguien agrega un año, este
     programa revisa lo que se escribió antes de que llegue al tablero.
@@ -9,7 +10,12 @@ Cómo se ejecuta: python programas/6_excel_a_tablero.py, desde cualquier carpeta
     en qué hoja y fila está, y no cambia el tablero. Para probar con una copia del Excel sin tocar el tablero:
     python programas/6_excel_a_tablero.py --excel copia.xlsx --salida prueba/datos.js
 Lo que calcula: la parte de los jóvenes de Bogotá en cada territorio (jóvenes del territorio sobre jóvenes de
-    Bogotá) y los jóvenes fuera de la fuerza de trabajo (en edad de trabajar menos fuerza de trabajo).
+    Bogotá), los jóvenes fuera de la fuerza de trabajo (en edad de trabajar menos fuerza de trabajo) y la pirámide
+    en porcentaje (cada barra sobre el total de hombres y mujeres de la pirámide). También arma las cajas del
+    diagrama del mercado laboral (función actividad_y_estudio).
+Casos: cada cifra lleva los casos de la muestra (columna Casos del Excel), para que el tablero ponga * a las que
+    salen de menos de 30. En las cajas del diagrama y en fuera de la fuerza de trabajo los casos salen por diferencia,
+    igual que las cifras.
 """
 
 import argparse
@@ -26,7 +32,8 @@ sys.stdout.reconfigure(encoding="utf-8")
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
 sys.path.insert(0, AQUI)
-from catalogo_indicadores import CATALOGO, EMBARAZO, HOJAS, LOCALIDADES, POR_NOMBRE, TERRITORIOS  # noqa: E402
+from catalogo_indicadores import (CATALOGO, EDADES, EMBARAZO, HOJAS, LOCALIDADES, POR_NOMBRE, SEXOS,  # noqa: E402
+                                  TERRITORIOS)
 
 argumentos = argparse.ArgumentParser(description="Pasa las cifras del Excel al tablero.")
 argumentos.add_argument("--excel", default=os.path.join(RAIZ, "insumos", "cifras-lupa.xlsx"))
@@ -91,9 +98,9 @@ def como_anio(hoja, fila, x):
 
 
 def leer_indicadores():
-    indicadores = {c["clave"]: {"nombre": c["nombre"], "medida": c["medida"], "v": {}, "t": {}} for c in CATALOGO}
+    indicadores = {c["clave"]: {"nombre": c["nombre"], "medida": c["medida"], "v": {}, "t": {}, "n": {}} for c in CATALOGO}
     for hoja in HOJAS:
-        d = leer(hoja, ["Indicador", "Territorio", "Año", "Valor", "Personas"])
+        d = leer(hoja, ["Indicador", "Territorio", "Año", "Valor", "Personas", "Casos"])
         vistos = {}
         for _, f in d.iterrows():
             fila = f["_fila"]
@@ -114,9 +121,11 @@ def leer_indicadores():
             vistos[llave] = fila
             valor = como_numero(hoja, fila, "Valor", f["Valor"], entero=c["medida"] == "personas", tope=TOPE[c["medida"]])
             personas = como_numero(hoja, fila, "Personas", f["Personas"], entero=True)
+            casos = como_numero(hoja, fila, "Casos", f["Casos"], entero=True)
             ind = indicadores[c["clave"]]
             ind["v"].setdefault(f["Territorio"], {})[anio] = valor
             ind["t"].setdefault(f["Territorio"], {})[anio] = personas if c["medida"] != "personas" else valor
+            ind["n"].setdefault(f["Territorio"], {})[anio] = casos
     return indicadores
 
 
@@ -129,14 +138,75 @@ def derivar(ind):
             total = jov.get("Bogotá", {}).get(anio)
             if p is not None and total:
                 parte.setdefault(terr, {})[anio] = round(100 * p / total, 1)
-    ind["parte_bogota"] = {"nombre": "Parte de los jóvenes de Bogotá", "medida": "porcentaje", "v": parte, "t": {}}
-    fuera = {}
+    # Los casos de la parte de Bogotá son los jóvenes encuestados del territorio
+    ind["parte_bogota"] = {"nombre": "Parte de los jóvenes de Bogotá", "medida": "porcentaje", "v": parte, "t": {},
+                           "n": {t: dict(a) for t, a in ind["jovenes"]["n"].items() if t in parte}}
+    # Fuera de la fuerza de trabajo: la población en edad de trabajar menos los ocupados y los desocupados que se
+    # muestran. Así las tres cifras de la página suman exactamente la población en edad de trabajar, sin la
+    # diferencia de redondeo que deja restar la fuerza de trabajo.
+    fuera, fuera_n = {}, {}
     for terr, anios in ind["pet"]["v"].items():
         for anio, pet in anios.items():
-            fuerza = ind["participacion_laboral"]["t"].get(terr, {}).get(anio)
-            if pet is not None and fuerza is not None:
-                fuera.setdefault(terr, {})[anio] = pet - fuerza
-    ind["fuera"] = {"nombre": "Fuera de la fuerza de trabajo", "medida": "personas", "v": fuera, "t": fuera}
+            ocupados = ind["ocupacion"]["t"].get(terr, {}).get(anio)
+            desocupados = ind["desempleo"]["t"].get(terr, {}).get(anio)
+            if None not in (pet, ocupados, desocupados):
+                fuera.setdefault(terr, {})[anio] = pet - ocupados - desocupados
+            casos = [ind[k]["n"].get(terr, {}).get(anio) for k in ("pet", "ocupacion", "desempleo")]
+            if None not in casos:
+                fuera_n.setdefault(terr, {})[anio] = casos[0] - casos[1] - casos[2]
+    ind["fuera"] = {"nombre": "Fuera de la fuerza de trabajo", "medida": "personas", "v": fuera, "t": fuera, "n": fuera_n}
+
+
+def partir(grupo, estudian):
+    """Parte un grupo en los que estudian y los que no. Si todos estudian, las dos cifras redondeadas por aparte
+    pueden dar 1 o 2 personas más estudiando que el grupo; eso es redondeo y se deja en todo el grupo estudiando.
+    Una diferencia mayor no se arregla: queda negativa y el programa avisa."""
+    if -2 <= grupo - estudian < 0:
+        return grupo, 0
+    return estudian, grupo - estudian
+
+
+def actividad_y_estudio(ind):
+    """Cajas del diagrama del mercado laboral, en número de jóvenes de 15 a 28 años. Los formales y los que no
+    estudian salen como diferencia de las cifras que se muestran, para que las cajas sumen exacto. NOE son los que
+    no estudian y no se encuentran ocupados. Los de 14 años no van, porque la encuesta no les pregunta por trabajo."""
+    def cifra(clave, terr, anio, campo="t"):
+        return ind[clave][campo].get(terr, {}).get(anio)
+    salida = {}
+    for terr in TERRITORIOS:
+        for anio in ind["pet"]["v"].get(terr, {}):
+            base = {"pet": cifra("pet", terr, anio, "v"),
+                    "ocupados": cifra("ocupacion", terr, anio), "informales": cifra("informalidad", terr, anio),
+                    "desocupados": cifra("desempleo", terr, anio), "fuera": cifra("fuera", terr, anio, "v")}
+            estudian = {k: cifra(k, terr, anio, "v") for k in ("desocupados_estudian", "fuera_estudian")}
+            if None in list(base.values()) + list(estudian.values()):
+                continue
+            c = dict(base, **estudian)
+            c["formales"] = c["ocupados"] - c["informales"]
+            for grupo in ("desocupados", "fuera"):
+                c[f"{grupo}_estudian"], c[f"{grupo}_no_estudian"] = partir(c[grupo], c[f"{grupo}_estudian"])
+            c["noe"] = c["desocupados_no_estudian"] + c["fuera_no_estudian"]
+            negativas = [k for k, x in c.items() if x < 0]
+            # Casos de la muestra de cada caja, por diferencia como las cifras
+            n = {"pet": cifra("pet", terr, anio, "n"), "ocupados": cifra("ocupacion", terr, anio, "n"),
+                 "informales": cifra("informalidad", terr, anio, "n"), "desocupados": cifra("desempleo", terr, anio, "n"),
+                 "fuera": cifra("fuera", terr, anio, "n"),
+                 "desocupados_estudian": cifra("desocupados_estudian", terr, anio, "n"),
+                 "fuera_estudian": cifra("fuera_estudian", terr, anio, "n")}
+            if None in n.values():
+                n = {}
+            else:
+                n["formales"] = n["ocupados"] - n["informales"]
+                for grupo in ("desocupados", "fuera"):
+                    n[f"{grupo}_estudian"] = min(n[f"{grupo}_estudian"], n[grupo])
+                    n[f"{grupo}_no_estudian"] = n[grupo] - n[f"{grupo}_estudian"]
+                n["noe"] = n["desocupados_no_estudian"] + n["fuera_no_estudian"]
+            if negativas:
+                problemas.append(f"Actividad y estudio, {terr}, {anio}: quedan cifras negativas ({', '.join(negativas)}). "
+                                 "Revise que los que estudian no sean más que el grupo.")
+            c["n"] = n
+            salida.setdefault(terr, {})[anio] = c
+    return salida
 
 
 def revisar_sumas(ind):
@@ -162,10 +232,83 @@ def revisar_sumas(ind):
                 problemas.append(f"Mercado laboral, {terr}, {anio}: ocupados más desocupados ({oc + de}) no dan la fuerza de trabajo ({fuerza}).")
 
 
+def leer_piramide():
+    """Jóvenes por edad simple y sexo. Queda {territorio: {año: {"Hombres": [14 a 28 años], "Mujeres": [...]}}}, y lo
+    mismo con los casos de la muestra de cada barra."""
+    hoja = "Pirámide"
+    d = leer(hoja, ["Territorio", "Año", "Edad", "Sexo", "Personas", "Casos"])
+    salida, casos, vistos = {}, {}, {}
+    for _, f in d.iterrows():
+        fila = f["_fila"]
+        if f["Territorio"] not in TERRITORIOS:
+            problema(hoja, fila, f"el territorio «{f['Territorio']}» no está en la lista (hoja Territorios).")
+            continue
+        if f["Sexo"] not in SEXOS:
+            problema(hoja, fila, f"el sexo «{f['Sexo']}» no es Hombres ni Mujeres.")
+            continue
+        if vacio(f["Edad"]):
+            problema(hoja, fila, "falta la edad.")
+            continue
+        anio = como_anio(hoja, fila, f["Año"])
+        edad = como_numero(hoja, fila, "Edad", f["Edad"], entero=True)
+        if anio is None or edad is None:
+            continue
+        if edad not in EDADES:
+            problema(hoja, fila, f"la edad {edad} no está entre {EDADES[0]} y {EDADES[-1]} años.")
+            continue
+        llave = (f["Territorio"], anio, edad, f["Sexo"])
+        if llave in vistos:
+            problema(hoja, fila, f"repite la cifra de la fila {vistos[llave]} ({f['Territorio']}, {anio}, {edad} años, {f['Sexo']}).")
+            continue
+        vistos[llave] = fila
+        barras = salida.setdefault(f["Territorio"], {}).setdefault(anio, {s: [None] * len(EDADES) for s in SEXOS})
+        barras[f["Sexo"]][EDADES.index(edad)] = como_numero(hoja, fila, "Personas", f["Personas"], entero=True)
+        n = casos.setdefault(f["Territorio"], {}).setdefault(anio, {s: [None] * len(EDADES) for s in SEXOS})
+        n[f["Sexo"]][EDADES.index(edad)] = como_numero(hoja, fila, "Casos", f["Casos"], entero=True)
+    # Cada territorio y año lleva todas las edades de los dos sexos; si falta una, la pirámide quedaría con un hueco.
+    for terr, anios in salida.items():
+        for anio in anios:
+            n = sum(1 for k in vistos if k[0] == terr and k[1] == anio)
+            if n != len(EDADES) * len(SEXOS):
+                problemas.append(f"Hoja {hoja}: {terr} {anio} tiene {n} filas y deben ser {len(EDADES) * len(SEXOS)}, una por edad y sexo.")
+    return salida, casos
+
+
+def revisar_piramide(piramide, ind):
+    """Las mujeres de la pirámide deben sumar las mujeres jóvenes de «% de mujeres», y hombres y mujeres juntos casi
+    todos los jóvenes (la diferencia son las personas intersexuales, que son muy pocas)."""
+    for terr, anios in piramide.items():
+        for anio, barras in anios.items():
+            if None in barras["Hombres"] + barras["Mujeres"]:
+                continue
+            mujeres = ind["mujeres"]["t"].get(terr, {}).get(anio)
+            jovenes = ind["jovenes"]["t"].get(terr, {}).get(anio)
+            suma_m, suma = sum(barras["Mujeres"]), sum(barras["Hombres"]) + sum(barras["Mujeres"])
+            # Margen por redondeo: 15 edades redondeadas más el total redondeado.
+            if mujeres is not None and abs(suma_m - mujeres) > 8:
+                problemas.append(f"Pirámide, {terr}, {anio}: las mujeres suman {suma_m} y en «% de mujeres» son {mujeres}.")
+            if jovenes is not None and not -16 <= jovenes - suma <= 0.01 * jovenes:
+                problemas.append(f"Pirámide, {terr}, {anio}: hombres y mujeres suman {suma} y los jóvenes son {jovenes}.")
+
+
+def porcentajes_piramide(piramide):
+    """Parte de cada barra en el total de la pirámide (hombres y mujeres de 14 a 28 años), con un decimal, para
+    verla en porcentaje. La pirámide en porcentaje suma 100."""
+    salida = {}
+    for terr, anios in piramide.items():
+        for anio, barras in anios.items():
+            valores = barras["Hombres"] + barras["Mujeres"]
+            if None in valores or sum(valores) == 0:
+                continue
+            total = sum(valores)
+            salida.setdefault(terr, {})[anio] = {s: [round(100 * v / total, 1) for v in barras[s]] for s in SEXOS}
+    return salida
+
+
 def leer_embarazo():
     nombres = [n for n, _, _ in EMBARAZO]
-    salida = {n: {"nombre": n, "v": {}, "t": {}} for n in nombres}
-    d = leer("Embarazo Bogotá", ["Indicador", "Territorio", "Año", "Valor", "Personas"])
+    salida = {n: {"nombre": n, "v": {}, "t": {}, "n": {}} for n in nombres}
+    d = leer("Embarazo Bogotá", ["Indicador", "Territorio", "Año", "Valor", "Personas", "Casos"])
     for _, f in d.iterrows():
         fila = f["_fila"]
         if f["Indicador"] not in salida:
@@ -179,11 +322,12 @@ def leer_embarazo():
             continue
         salida[f["Indicador"]]["v"][anio] = como_numero("Embarazo Bogotá", fila, "Valor", f["Valor"], tope=100)
         salida[f["Indicador"]]["t"][anio] = como_numero("Embarazo Bogotá", fila, "Personas", f["Personas"], entero=True)
+        salida[f["Indicador"]]["n"][anio] = como_numero("Embarazo Bogotá", fila, "Casos", f["Casos"], entero=True)
     return [salida[n] for n in nombres]
 
 
 def leer_utiem():
-    d = leer("UTIEM", ["UTIEM", "Localidad", "Año", "Indicador", "Valor", "Personas"])
+    d = leer("UTIEM", ["UTIEM", "Localidad", "Año", "Indicador", "Valor", "Personas", "Casos"])
     claves = {"Pobreza monetaria": "monetaria", "Pobreza multidimensional": "multidimensional"}
     items, en = {}, {}
     for _, f in d.iterrows():
@@ -199,8 +343,10 @@ def leer_utiem():
             continue
         nombre = re.sub(r"^\d+\s+", "", str(f["UTIEM"]))
         it = items.setdefault((f["Localidad"], nombre), {"nombre": nombre, "monetaria": {}, "multidimensional": {}})
+        # Valor, personas y casos de la muestra
         it[claves[f["Indicador"]]][anio] = [como_numero("UTIEM", fila, "Valor", f["Valor"], tope=100),
-                                            como_numero("UTIEM", fila, "Personas", f["Personas"], entero=True)]
+                                            como_numero("UTIEM", fila, "Personas", f["Personas"], entero=True),
+                                            como_numero("UTIEM", fila, "Casos", f["Casos"], entero=True)]
         en.setdefault(nombre, set()).add(f["Localidad"])
     salida = {}
     for (loc, nombre), it in items.items():
@@ -259,11 +405,15 @@ def mapas():
 
 def main():
     indicadores = leer_indicadores()
+    piramide, piramide_casos = leer_piramide()
     embarazo = leer_embarazo()
     utiem = leer_utiem()
+    actividad = {}
     if not problemas:
         derivar(indicadores)
         revisar_sumas(indicadores)
+        revisar_piramide(piramide, indicadores)
+        actividad = actividad_y_estudio(indicadores)
     if problemas:
         print(f"El Excel tiene {len(problemas)} problema(s). El tablero no se cambió.")
         for p in problemas[:40]:
@@ -273,7 +423,9 @@ def main():
         sys.exit(1)
     anios = sorted({a for i in indicadores.values() for t in i["v"].values() for a in t})
     datos = {"generado": date.today().isoformat(), "anios": anios, "territorios": TERRITORIOS,
-             "indicadores": indicadores, "embarazo": embarazo, "utiem": utiem, "mapa": mapas()}
+             "indicadores": indicadores, "piramide": piramide, "piramide_porcentaje": porcentajes_piramide(piramide),
+             "piramide_casos": piramide_casos,
+             "actividad": actividad, "embarazo": embarazo, "utiem": utiem, "mapa": mapas()}
     os.makedirs(os.path.dirname(SALIDA), exist_ok=True)
     texto = json.dumps(datos, ensure_ascii=False, separators=(",", ":"))
     with open(SALIDA, "w", encoding="utf-8") as f:

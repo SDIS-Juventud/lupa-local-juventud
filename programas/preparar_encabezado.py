@@ -1,10 +1,10 @@
 """Prepara el borde rasgado del encabezado de las secciones.
 
 Qué hace: toma el borde rasgado de la banda de cierre de Distrito Joven (docs/img/cierre-distrito-joven.png),
-    lo voltea para que el rasgado quede hacia abajo, lo oscurece al gris del encabezado y lo guarda en
+    lo voltea para que el rasgado quede hacia abajo, lo lleva al gris del encabezado y lo guarda en
     docs/img/borde-encabezado.png.
-Por qué existe: el encabezado de las secciones es una banda gris oscuro, un poco más oscura que la banda de
-    cierre, y lleva el mismo borde rasgado. Sacarlo de la banda de cierre asegura que los dos bordes sean iguales.
+Por qué existe: el encabezado de las secciones es una banda del mismo gris de la banda de cierre (#3a3a3a) y
+    lleva el mismo borde rasgado. Sacarlo de la banda de cierre asegura que los dos bordes sean iguales.
 Cómo se ejecuta: python programas/preparar_encabezado.py, desde cualquier carpeta. Solo hay que volver a correrlo
     si cambia la banda de cierre o el gris del encabezado. Ese gris también está en docs/css/estilos.css, en la
     variable --encabezado, y los dos deben ser el mismo.
@@ -21,7 +21,7 @@ ENTRADA = os.path.join(RAIZ, "docs", "img", "cierre-distrito-joven.png")
 SALIDA = os.path.join(RAIZ, "docs", "img", "borde-encabezado.png")
 
 GRIS_CIERRE = 58      # el gris de la banda de cierre es #3a3a3a
-GRIS_ENCABEZADO = 38  # el gris del encabezado es #262626
+GRIS_ENCABEZADO = 58  # el gris del encabezado es el mismo de la banda de cierre, #3a3a3a
 CREMA = 245           # el papel rasgado del borde es crema, casi blanco
 
 banda = np.asarray(Image.open(ENTRADA).convert("RGBA")).astype(float)
@@ -37,8 +37,8 @@ borde = banda[primera - 2: llena + 6]
 morados = (borde[:, :, 2] - borde[:, :, 0]) > 25
 borde[morados, :3] = GRIS_CIERRE
 
-# Cada punto es una mezcla de gris y crema. La parte gris se oscurece y la crema se deja igual, para que el paso
-# de un color al otro siga siendo suave.
+# Cada punto es una mezcla de gris y crema. La parte gris se lleva al gris del encabezado y la crema se deja igual,
+# para que el paso de un color al otro siga siendo suave. Con el mismo gris de la banda de cierre no cambia nada.
 parte_crema = np.clip((borde[:, :, 0] - GRIS_CIERRE) / (CREMA - GRIS_CIERRE), 0, 1)
 borde[:, :, :3] -= ((1 - parte_crema) * (GRIS_CIERRE - GRIS_ENCABEZADO))[:, :, None]
 

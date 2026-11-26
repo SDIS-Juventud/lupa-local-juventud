@@ -11,9 +11,18 @@ Lupa.iniciar("participacion", "Participación", function (main, loc, anio) {
     return;
   }
 
-  main.appendChild(L.bloque("Espacios de participación", "Jóvenes de 14 a 28 años. Las preguntas se hacen desde los 10 años.", [
-    el("div", { clase: "rejilla" }, [L.tarjeta("ha_participado", { grande: true })])
-  ]));
+  // Como en Pobreza: jóvenes frente a toda la población del territorio escogido, fuerte y claro en el color de la
+  // sección. Toda la población es la de 10 años y más, porque la pregunta se hace desde esa edad
+  var fila = function (clave, nombre, clase) {
+    return { nombre: nombre, v: L.numero(clave, loc), texto: L.valor(clave, loc), clase: clase };
+  };
+  var participo = el("article", { clase: "grafico" }, [
+    el("h3", { clase: "tarjeta-titulo" }, ["Ha participado en espacios promovidos por la administración",
+                                            L.llamada("3", "ha-participado", "La pregunta de la encuesta"), ", " + anio]),
+    L.barras([fila("ha_participado", "Jóvenes de " + loc),
+              fila("ha_participado_total", "Toda la población de " + loc + " (10 años y más)", "localidad-total")])
+  ]);
+  main.appendChild(L.bloque("Espacios de participación", null, [el("div", { clase: "rejilla-2" }, [participo])]));
 
   // Cada frase va sin el prefijo del indicador («De acuerdo: », «No participa: ») y con mayúscula inicial.
   function items(claves, quitar) {
@@ -24,11 +33,20 @@ Lupa.iniciar("participacion", "Participación", function (main, loc, anio) {
     });
   }
   function lineaBogota() {
-    return loc === "Bogotá" ? null : el("div", { clase: "leyenda-referencia" }, [el("span", { clase: "linea" }), document.createTextNode("Bogotá")]);
+    return loc === "Bogotá" ? null : el("div", { clase: "leyenda-referencia" }, [el("span", { clase: "linea" }), "Jóvenes de Bogotá"]);
   }
 
-  main.appendChild(L.bloque("Qué opinan", "Parte de los jóvenes que está de acuerdo con cada frase (4 y 5 en una escala de 1 a 5).", [
-    el("article", { clase: "grafico" }, [L.barras(items(["opinion_1", "opinion_2", "opinion_3", "opinion_4"], /^De acuerdo: /)), lineaBogota()])
+  // De mayor a menor en la localidad escogida, igual que las razones
+  var mayorAMenor = function (a, b) {
+    var va = L.numero(a, loc), vb = L.numero(b, loc);
+    return (vb === null ? -1 : vb) - (va === null ? -1 : va);
+  };
+  var opiniones = ["opinion_1", "opinion_2", "opinion_3", "opinion_4"].sort(mayorAMenor);
+  main.appendChild(L.bloque("Qué opinan", null, [
+    el("article", { clase: "grafico" }, [
+      el("h3", { clase: "tarjeta-titulo" }, ["Jóvenes de " + loc + " de acuerdo", L.llamada("4", "de-acuerdo", "La pregunta de la encuesta"),
+                                              " con cada frase, " + anio]),
+      L.barras(items(opiniones, /^De acuerdo: /)), lineaBogota()])
   ]));
 
   // De mayor a menor en la localidad escogida, con "Otra razón" al final y las que no tienen dato después.
@@ -36,20 +54,23 @@ Lupa.iniciar("participacion", "Participación", function (main, loc, anio) {
   razones.sort(function (a, b) {
     var otraA = /otra razón/i.test(D.indicadores[a].nombre), otraB = /otra razón/i.test(D.indicadores[b].nombre);
     if (otraA !== otraB) return otraA ? 1 : -1;
-    var va = L.numero(a, loc), vb = L.numero(b, loc);
-    return (vb === null ? -1 : vb) - (va === null ? -1 : va);
+    return mayorAMenor(a, b);
   });
-  main.appendChild(L.bloque("Por qué no participan", "Razón principal para no participar, entre quienes no han participado, de la más a la menos mencionada.", [
-    el("article", { clase: "grafico" }, [L.barras(items(razones, /^No participa: /)), lineaBogota()])
+  main.appendChild(L.bloque("Por qué no participan", null, [
+    el("article", { clase: "grafico" }, [
+      el("h3", { clase: "tarjeta-titulo" }, ["Razón principal", L.llamada("5", "razon-no-participa", "La pregunta de la encuesta"),
+                                              " de los jóvenes de " + loc + " para no participar, " + anio]),
+      L.barras(items(razones, /^No participa: /)), lineaBogota()])
   ]));
 
+  // Los nombres dicen que las cifras son de jóvenes, como en las demás secciones
   var rk = el("article", { clase: "grafico" });
   L.ranking(rk, [
-    ["ha_participado", "Ha participado en espacios de la administración"],
-    ["opinion_1", "De acuerdo: la gente se queja pero no participa"],
-    ["opinion_2", "De acuerdo: la ciudadanía es más escuchada"],
-    ["opinion_3", "De acuerdo: solo se influye siendo amigo de un político"],
-    ["opinion_4", "De acuerdo: hay espacios pero es difícil incidir"]
+    ["ha_participado", "% de jóvenes que han participado en espacios promovidos por la administración"],
+    ["opinion_1", "% de jóvenes de acuerdo con que la gente se queja pero no participa"],
+    ["opinion_2", "% de jóvenes de acuerdo con que la ciudadanía es más escuchada hoy que antes"],
+    ["opinion_3", "% de jóvenes de acuerdo con que solo se influye siendo amigo de un político"],
+    ["opinion_4", "% de jóvenes de acuerdo con que hay espacios, pero es difícil incidir"]
   ]);
-  main.appendChild(L.bloque("Comparación entre localidades", "Haga clic en una localidad para verla.", [rk]));
+  main.appendChild(L.bloque("Comparación entre localidades", null, [rk]));
 });

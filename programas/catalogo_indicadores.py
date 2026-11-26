@@ -9,8 +9,11 @@ Cómo se usa: lo importan 5_crear_excel_cifras.py, 6_excel_a_tablero.py y 7_veri
 """
 
 J14, J15 = "Jóvenes de 14 a 28 años", "Jóvenes de 15 a 28 años"
+TOTAL = "Total de la población"
+TOTAL10 = "Total de la población de 10 años y más"
 
-HOJAS = ["Características", "Educación y empleo", "Salud", "Participación"]
+# Una hoja del Excel por sección del tablero, en el orden de las pestañas.
+HOJAS = ["Características", "Educación y empleo", "Pobreza", "Salud", "Participación"]
 
 LOCALIDADES = {1: "Usaquén", 2: "Chapinero", 3: "Santa Fe", 4: "San Cristóbal", 5: "Usme", 6: "Tunjuelito",
                7: "Bosa", 8: "Kennedy", 9: "Fontibón", 10: "Engativá", 11: "Suba", 12: "Barrios Unidos",
@@ -25,7 +28,8 @@ UNIDADES = {"porcentaje": "Porcentaje (0 a 100)", "media": "Promedio (0 a 10)", 
 
 def ind(clave, hoja, nombre, medida, quienes, tema, tabla_loc, tabla_bog, indicador, categoria="", grupo_loc=None,
         grupo_bog=None, indicador_bog=None, categoria_bog=None, conteo=None):
-    """Una entrada del catálogo. conteo='universo' toma el universo de la cifra (población en edad de trabajar)."""
+    """Una entrada del catálogo. conteo='universo' toma el universo de la cifra (población en edad de trabajar) y
+    conteo='total' toma el número de personas que cumplen la condición (jóvenes informales que estudian)."""
     return {"clave": clave, "hoja": hoja, "nombre": nombre, "medida": medida, "quienes": quienes,
             "origen": {"tema": tema, "conteo": conteo,
                        "localidades": [tabla_loc, indicador, categoria, grupo_loc],
@@ -33,7 +37,7 @@ def ind(clave, hoja, nombre, medida, quienes, tema, tabla_loc, tabla_bog, indica
                                   categoria if categoria_bog is None else categoria_bog, grupo_bog]}}
 
 
-C, E, S, P = HOJAS
+C, E, PO, S, P = HOJAS
 CATALOGO = [
     # Características de los jóvenes
     ind("jovenes", C, "Jóvenes en la población", "porcentaje", "Personas de 14 a 28 años, sobre toda la población",
@@ -47,10 +51,33 @@ CATALOGO = [
         "Características generales", "Edad por localidad", "Edad", "Jóvenes", "18 a 22 años", "Total", "Total"),
     ind("edad_23_28", C, "Jóvenes de 23 a 28 años", "porcentaje", "Sobre los jóvenes de 14 a 28 años",
         "Características generales", "Edad por localidad", "Edad", "Jóvenes", "23 a 28 años", "Total", "Total"),
-    ind("pobreza_monetaria", C, "Pobreza monetaria", "porcentaje", "Jóvenes de 14 a 28 años en hogares pobres",
+    # Enfoque diferencial. Raizal, palenquero y Rrom van juntos porque son muy pocos en la muestra.
+    ind("etnico_indigena", C, "Se reconoce como indígena", "porcentaje", "Jóvenes de 14 a 28 años", "Enfoque diferencial",
+        "Por localidad", "Por grupo", "Se reconoce como indígena", "", J14, J14),
+    ind("etnico_negro", C, "Se reconoce como negro, mulato, afrodescendiente o afrocolombiano", "porcentaje",
+        "Jóvenes de 14 a 28 años", "Enfoque diferencial", "Por localidad", "Por grupo",
+        "Se reconoce como negro, mulato, afrodescendiente o afrocolombiano", "", J14, J14),
+    ind("etnico_otro", C, "Se reconoce como raizal, palenquero o Rrom", "porcentaje", "Jóvenes de 14 a 28 años",
+        "Enfoque diferencial", "Por localidad", "Por grupo", "Se reconoce como raizal, palenquero o Rrom", "", J14, J14),
+    ind("discapacidad", C, "Tiene discapacidad", "porcentaje",
+        "Jóvenes de 14 a 28 años que no pueden hacer o hacen con mucha dificultad al menos una de ocho actividades diarias",
+        "Enfoque diferencial", "Por localidad", "Por grupo", "Tiene discapacidad", "", J14, J14),
+    ind("orientacion_diversa", C, "Se reconoce como homosexual o bisexual", "porcentaje",
+        "Jóvenes de 18 a 28 años; la pregunta se hace desde los 18", "Enfoque diferencial", "Por localidad", "Por grupo",
+        "Se reconoce como homosexual o bisexual", "", "18 a 28 años", "18 a 28 años"),
+
+    # Pobreza
+    ind("pobreza_monetaria", PO, "Pobreza monetaria", "porcentaje", "Jóvenes de 14 a 28 años en hogares pobres",
         "Pobreza", "Por localidad", "Por grupo", "Pobreza monetaria", "", J14, J14),
-    ind("pobreza_multidimensional", C, "Pobreza multidimensional", "porcentaje", "Jóvenes de 14 a 28 años en hogares pobres",
+    ind("pobreza_multidimensional", PO, "Pobreza multidimensional", "porcentaje", "Jóvenes de 14 a 28 años en hogares pobres",
         "Pobreza", "Por localidad", "Por grupo", "Pobreza multidimensional", "", J14, J14),
+    # Toda la población, de todas las edades, para comparar con los jóvenes
+    ind("pobreza_monetaria_total", PO, "Pobreza monetaria, toda la población", "porcentaje",
+        "Personas de todas las edades en hogares pobres", "Pobreza", "Por localidad", "Por grupo", "Pobreza monetaria", "",
+        TOTAL, TOTAL),
+    ind("pobreza_multidimensional_total", PO, "Pobreza multidimensional, toda la población", "porcentaje",
+        "Personas de todas las edades en hogares pobres", "Pobreza", "Por localidad", "Por grupo", "Pobreza multidimensional", "",
+        TOTAL, TOTAL),
 
     # Educación y empleo
     ind("estudia", E, "Estudia actualmente", "porcentaje", "Jóvenes de 14 a 28 años", "Nivel educativo", "Por localidad",
@@ -63,7 +90,8 @@ CATALOGO = [
         "Nivel educativo", "Por localidad", "Nivel resumido", "Nivel educativo", "Técnico o tecnológico", "18 a 28 años", "18 a 28 años"),
     ind("nivel_universitario", E, "Nivel educativo: universitario o posgrado", "porcentaje", "Jóvenes de 18 a 28 años",
         "Nivel educativo", "Por localidad", "Nivel resumido", "Nivel educativo", "Universitario o posgrado", "18 a 28 años", "18 a 28 años"),
-    ind("nivel_superior", E, "Con educación superior", "porcentaje", "Jóvenes de 18 a 28 años (técnico, tecnológico, universitario o posgrado)",
+    ind("nivel_superior", E, "Cursan o cursaron educación superior", "porcentaje",
+        "Jóvenes de 18 a 28 años que estudian hoy técnico, tecnológico, universidad o posgrado, o que llegaron a ese nivel aunque no lo hayan terminado",
         "Nivel educativo", "Por localidad", "Nivel resumido", "Nivel educativo", "Educación superior", "18 a 28 años", "18 a 28 años"),
     ind("pet", E, "Jóvenes en edad de trabajar", "personas", "Jóvenes de 15 a 28 años", "Mercado laboral", "Por localidad",
         "Indicadores", "Tasa de participación", "", J15, J15, conteo="universo"),
@@ -78,7 +106,13 @@ CATALOGO = [
         "Por localidad", "Indicadores", "Ocupados informales", "", J15, J15),
     ind("no_estudia_no_trabaja", E, "No estudia y no se encuentra ocupado", "porcentaje", "Jóvenes de 15 a 28 años, incluye a quienes buscan empleo",
         "No estudia y no se encuentra ocupado", "Por localidad", "Por grupo", "No estudia y no se encuentra ocupado", "", "15 a 28 años", "15 a 28 años"),
-
+    # Actividad y estudio, para el diagrama del mercado laboral. Son números de personas (conteo="total"). Los que no
+    # estudian no van en el Excel: el programa 6 los calcula como diferencia, para que las cajas sumen exacto.
+    ind("desocupados_estudian", E, "Desocupados que estudian", "personas", "Jóvenes de 15 a 28 años desocupados que estudian",
+        "Mercado laboral", "Actividad y estudio", "Actividad y estudio", "Desocupados que estudian", "", J15, J15, conteo="total"),
+    ind("fuera_estudian", E, "Fuera de la fuerza de trabajo que estudian", "personas",
+        "Jóvenes de 15 a 28 años fuera de la fuerza de trabajo que estudian", "Mercado laboral", "Actividad y estudio",
+        "Actividad y estudio", "Fuera de la fuerza de trabajo que estudian", "", J15, J15, conteo="total"),
     # Salud
     ind("diagnostico", S, "Diagnóstico de enfermedad mental o del comportamiento", "porcentaje",
         "Jóvenes de 15 a 28 años con diagnóstico que hoy les causa malestar o exige tratamiento", "Salud mental",
@@ -107,6 +141,10 @@ CATALOGO = [
     # Participación
     ind("ha_participado", P, "Ha participado en espacios promovidos por la administración", "porcentaje", "Jóvenes de 14 a 28 años",
         "Participación", "NPCJP13_1 por localidad", "NPCJP13_1", "Ha participado en espacios promovidos por la administración", "", J14, J14),
+    # Toda la población a la que se le hace la pregunta, para comparar con los jóvenes
+    ind("ha_participado_total", P, "Ha participado en espacios promovidos por la administración, toda la población", "porcentaje",
+        "Personas de 10 años y más; la pregunta se hace desde los 10 años", "Participación", "NPCJP13_1 por localidad", "NPCJP13_1",
+        "Ha participado en espacios promovidos por la administración", "", TOTAL10, TOTAL10),
 ] + [
     ind(f"opinion_{codigo[-1]}", P, f"De acuerdo: {texto[0].lower()}{texto[1:]}", "porcentaje",
         "Jóvenes de 14 a 28 años que responden 4 o 5 en una escala de 1 a 5", "Participación", f"{codigo} por localidad",
@@ -124,6 +162,11 @@ CATALOGO = [
                              "Porque no le genera confianza", "Por falta de condiciones de seguridad",
                              "Es difícil llegar o conectarse"), start=1)
 ]
+
+# Pirámide de Características: jóvenes por edad simple y sexo. Las personas intersexuales no van en la pirámide
+# porque son muy pocas en la muestra; sí están en el total de jóvenes y en las etapas.
+EDADES = list(range(14, 29))
+SEXOS = ["Hombres", "Mujeres"]
 
 # Embarazo: solo Bogotá, porque por localidad hay muy pocos casos en la muestra.
 EMBARAZO = [("Ha estado embarazada, 15 a 19 años", "Ha estado embarazada", "15 a 19 años"),

@@ -20,8 +20,9 @@ BASES = os.path.join(RAIZ, "intermedias", "bases_descomprimidas")
 INTERMEDIAS = os.path.join(RAIZ, "intermedias")
 
 # Variables que se usan
-COMUNES = ["npcep4", "npcep5", "npchp2", "npchp4", "npchp6", "npcfp14c", "npcfp38", "npcfp40", "npcfp41",
-           "nhclp6d", "nhclp6e", "npcjp9aa", "npcjp10", "npcjp11", "npcjp12", "npcjp13"]
+DIFICULTADES = [f"npcfp21a{i}" for i in range(1, 9)]
+COMUNES = ["npcep4", "npcep5", "npcep17", "npcep27", "npchp2", "npchp4", "npchp6", "npcfp14c", "npcfp38", "npcfp40",
+           "npcfp41", "nhclp6d", "nhclp6e", "npcjp9aa", "npcjp10", "npcjp11", "npcjp12", "npcjp13"] + DIFICULTADES
 SOLO_2025 = ["npcjp12_1", "npcjp12_2", "npcjp12_3", "npcjp12_4", "npcjp13_1", "npcjp13a_1"]
 ADICIONALES = ["N_PET", "N_ocupados", "N_desocupados", "N_informal", "N_pobre_monetario", "N_pobre_ipm"]
 
@@ -169,6 +170,21 @@ def definir_variables(d):
     mujer_responde = (d["sexo"] == 2) & d["npcfp40"].notna()
     d["embarazo_alguna"] = donde(mujer_responde, d["npcfp40"] == 1)
     d["embarazo_actual"] = donde(mujer_responde, d["npcfp41"] == 1)
+
+    # Autorreconocimiento étnico (npcep17): 1 indígena y 5 negro, mulato, afrodescendiente o afrocolombiano.
+    # Rrom (2), raizal (3) y palenquero (4) van juntos, porque son muy pocos en la muestra.
+    etnia = d["npcep17"]
+    d["etnico_indigena"] = donde(etnia.notna(), etnia == 1)
+    d["etnico_negro"] = donde(etnia.notna(), etnia == 5)
+    d["etnico_otro"] = donde(etnia.notna(), etnia.isin([2, 3, 4]))
+
+    # Discapacidad: no puede hacerlo (1) o lo hace con mucha dificultad (2) en al menos una de las ocho actividades
+    # de la vida diaria por las que pregunta la encuesta.
+    dificultad = d[DIFICULTADES]
+    d["discapacidad"] = donde(dificultad.notna().any(axis=1), dificultad.isin([1, 2]).any(axis=1))
+
+    # Orientación sexual: se pregunta desde los 18 años. Homosexual (2) o bisexual (3).
+    d["orientacion_diversa"] = donde(d["npcep27"].notna(), d["npcep27"].isin([2, 3]))
     return d
 
 

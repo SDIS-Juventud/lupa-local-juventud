@@ -1,4 +1,4 @@
-// Inicio: portada de Comunicaciones, selector de localidad, mapa y botones de las cuatro secciones.
+// Inicio: portada de Comunicaciones, selector de localidad, mapa y botones de las secciones.
 Lupa.iniciar("inicio", null, function (main, loc) {
   "use strict";
   var L = Lupa, el = L.el;
