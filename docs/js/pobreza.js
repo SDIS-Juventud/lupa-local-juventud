@@ -1,4 +1,4 @@
-// Sección de pobreza, en el año escogido. Va después de Educación y mercado laboral, en azul petróleo.
+// Sección de pobreza, en su año más reciente. Va después de Mercado laboral, en azul petróleo.
 Lupa.iniciar("pobreza", "Pobreza", function (main, loc, anio) {
   "use strict";
   var L = Lupa, el = L.el, D = L.D;
@@ -32,31 +32,27 @@ Lupa.iniciar("pobreza", "Pobreza", function (main, loc, anio) {
   var conAnio = function (u) { return u.monetaria && Object.prototype.hasOwnProperty.call(u.monetaria, anio); };
   var todas = [];
   Object.keys(D.utiem).forEach(function (l) { D.utiem[l].forEach(function (u) { todas.push(u); }); });
-  if (!todas.some(conAnio)) {
-    utiem.appendChild(L.aviso("No hay datos por UTIEM de " + anio + ". La base de 2021 no trae UTIEM; escoja 2025 para verlas."));
+  var lista;
+  if (loc === "Bogotá") {
+    var vistas = {};
+    lista = todas.filter(function (u) { if (vistas[u.nombre] || !conAnio(u)) return false; vistas[u.nombre] = 1; return true; });
+    lista.sort(function (a, b) { return (b.monetaria[anio][0] || 0) - (a.monetaria[anio][0] || 0); });
+    lista = lista.slice(0, 10);
+    utiem.appendChild(el("p", { clase: "bloque-bajada", texto: "Las 10 UTIEM con la parte más alta de jóvenes en pobreza monetaria." }));
   } else {
-    var lista;
-    if (loc === "Bogotá") {
-      var vistas = {};
-      lista = todas.filter(function (u) { if (vistas[u.nombre] || !conAnio(u)) return false; vistas[u.nombre] = 1; return true; });
-      lista.sort(function (a, b) { return (b.monetaria[anio][0] || 0) - (a.monetaria[anio][0] || 0); });
-      lista = lista.slice(0, 10);
-      utiem.appendChild(el("p", { clase: "bloque-bajada", texto: "Las 10 UTIEM con la parte más alta de jóvenes en pobreza monetaria." }));
-    } else {
-      lista = (D.utiem[loc] || []).filter(conAnio);
-      lista.sort(function (a, b) { return (b.monetaria[anio][0] || 0) - (a.monetaria[anio][0] || 0); });
-    }
-    var bog = L.numero("pobreza_monetaria", "Bogotá");
-    utiem.appendChild(L.barras(lista.map(function (u) {
-      var v = u.monetaria[anio][0], t = u.monetaria[anio][1], n = u.monetaria[anio][2];
-      var nota = (t !== null ? L.miles(t) + " jóvenes en pobreza" : "") +
-        (u.tambien && u.tambien.length && loc !== "Bogotá" ? (t !== null ? ". " : "") + "También tiene parte en " + u.tambien.join(" y ") : "");
-      return { nombre: u.nombre, v: v, texto: v === null ? null : L.decimal(v, 1) + " %" + L.marcaCasos(n), ref: bog, nota: nota };
-    })));
+    lista = (D.utiem[loc] || []).filter(conAnio);
+    lista.sort(function (a, b) { return (b.monetaria[anio][0] || 0) - (a.monetaria[anio][0] || 0); });
   }
-  // La bajada dice el número que marca la línea. En 2021 no hay UTIEM, así que no habla de la línea
-  var bajada = "Las UTIEM son grupos de UPZ." + (todas.some(conAnio) ?
-    " La línea marca la pobreza monetaria de los jóvenes de Bogotá, " + L.valor("pobreza_monetaria", "Bogotá") + "." : "");
+  var bog = L.numero("pobreza_monetaria", "Bogotá");
+  utiem.appendChild(L.barras(lista.map(function (u) {
+    var v = u.monetaria[anio][0], t = u.monetaria[anio][1], n = u.monetaria[anio][2];
+    var nota = (t !== null ? L.miles(t) + " jóvenes en pobreza" : "") +
+      (u.tambien && u.tambien.length && loc !== "Bogotá" ? (t !== null ? ". " : "") + "También tiene parte en " + u.tambien.join(" y ") : "");
+    return { nombre: u.nombre, v: v, texto: v === null ? null : L.decimal(v, 1) + " %" + L.marcaCasos(n), ref: bog, nota: nota };
+  })));
+  // La bajada dice el número que marca la línea
+  var bajada = "Las UTIEM son grupos de UPZ. La línea marca la pobreza monetaria de los jóvenes de Bogotá, " +
+    L.valor("pobreza_monetaria", "Bogotá") + ".";
   main.appendChild(L.bloque(loc === "Bogotá" ? "Dentro de Bogotá" : "Dentro de la localidad", bajada, [utiem]));
 
   // Todas las localidades

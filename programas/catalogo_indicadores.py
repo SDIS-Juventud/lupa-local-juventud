@@ -13,7 +13,7 @@ TOTAL = "Total de la población"
 TOTAL10 = "Total de la población de 10 años y más"
 
 # Una hoja del Excel por sección del tablero, en el orden de las pestañas.
-HOJAS = ["Características", "Educación y empleo", "Pobreza", "Salud", "Participación"]
+HOJAS = ["Características", "Educación", "Mercado laboral", "Pobreza", "Salud", "Participación"]
 
 LOCALIDADES = {1: "Usaquén", 2: "Chapinero", 3: "Santa Fe", 4: "San Cristóbal", 5: "Usme", 6: "Tunjuelito",
                7: "Bosa", 8: "Kennedy", 9: "Fontibón", 10: "Engativá", 11: "Suba", 12: "Barrios Unidos",
@@ -23,7 +23,11 @@ LOCALIDADES = {1: "Usaquén", 2: "Chapinero", 3: "Santa Fe", 4: "San Cristóbal"
 # Sumapaz y la zona rural de las demás localidades no están incluidas.
 TERRITORIOS = ["Bogotá"] + sorted(LOCALIDADES.values())
 
-UNIDADES = {"porcentaje": "Porcentaje (0 a 100)", "media": "Promedio (0 a 10)", "personas": "Número de personas"}
+# La Lupa muestra siempre lo más reciente de cada fuente; esta es la Multipropósito más reciente
+ANIO_ENCUESTA = 2025
+
+UNIDADES = {"porcentaje": "Porcentaje (0 a 100)", "media": "Promedio (0 a 10)", "personas": "Número de personas",
+            "puntaje": "Puntaje (0 a 500)"}
 
 
 def ind(clave, hoja, nombre, medida, quienes, tema, tabla_loc, tabla_bog, indicador, categoria="", grupo_loc=None,
@@ -37,7 +41,7 @@ def ind(clave, hoja, nombre, medida, quienes, tema, tabla_loc, tabla_bog, indica
                                   categoria if categoria_bog is None else categoria_bog, grupo_bog]}}
 
 
-C, E, PO, S, P = HOJAS
+C, E, ML, PO, S, P = HOJAS
 CATALOGO = [
     # Características de los jóvenes
     ind("jovenes", C, "Jóvenes en la población", "porcentaje", "Personas de 14 a 28 años, sobre toda la población",
@@ -79,7 +83,7 @@ CATALOGO = [
         "Personas de todas las edades en hogares pobres", "Pobreza", "Por localidad", "Por grupo", "Pobreza multidimensional", "",
         TOTAL, TOTAL),
 
-    # Educación y empleo
+    # Educación
     ind("estudia", E, "Estudia actualmente", "porcentaje", "Jóvenes de 14 a 28 años", "Nivel educativo", "Por localidad",
         "Asistencia", "Estudia actualmente", "", J14, J14),
     ind("nivel_secundaria", E, "Nivel educativo: hasta básica secundaria", "porcentaje", "Jóvenes de 18 a 28 años",
@@ -93,24 +97,25 @@ CATALOGO = [
     ind("nivel_superior", E, "Cursan o cursaron educación superior", "porcentaje",
         "Jóvenes de 18 a 28 años que estudian hoy técnico, tecnológico, universidad o posgrado, o que llegaron a ese nivel aunque no lo hayan terminado",
         "Nivel educativo", "Por localidad", "Nivel resumido", "Nivel educativo", "Educación superior", "18 a 28 años", "18 a 28 años"),
-    ind("pet", E, "Jóvenes en edad de trabajar", "personas", "Jóvenes de 15 a 28 años", "Mercado laboral", "Por localidad",
+    # Mercado laboral
+    ind("pet", ML, "Jóvenes en edad de trabajar", "personas", "Jóvenes de 15 a 28 años", "Mercado laboral", "Por localidad",
         "Indicadores", "Tasa de participación", "", J15, J15, conteo="universo"),
-    ind("participacion_laboral", E, "Tasa de participación", "porcentaje",
+    ind("participacion_laboral", ML, "Tasa de participación", "porcentaje",
         "Sobre los jóvenes en edad de trabajar; Personas es la fuerza de trabajo", "Mercado laboral", "Por localidad",
         "Indicadores", "Tasa de participación", "", J15, J15),
-    ind("ocupacion", E, "Tasa de ocupación", "porcentaje", "Sobre los jóvenes en edad de trabajar; Personas son los ocupados",
+    ind("ocupacion", ML, "Tasa de ocupación", "porcentaje", "Sobre los jóvenes en edad de trabajar; Personas son los ocupados",
         "Mercado laboral", "Por localidad", "Indicadores", "Tasa de ocupación", "", J15, J15),
-    ind("desempleo", E, "Tasa de desempleo", "porcentaje", "Sobre la fuerza de trabajo; Personas son los desocupados",
+    ind("desempleo", ML, "Tasa de desempleo", "porcentaje", "Sobre la fuerza de trabajo; Personas son los desocupados",
         "Mercado laboral", "Por localidad", "Indicadores", "Tasa de desempleo", "", J15, J15),
-    ind("informalidad", E, "Informalidad", "porcentaje", "Sobre los ocupados de 15 a 28 años", "Mercado laboral",
+    ind("informalidad", ML, "Informalidad", "porcentaje", "Sobre los ocupados de 15 a 28 años", "Mercado laboral",
         "Por localidad", "Indicadores", "Ocupados informales", "", J15, J15),
-    ind("no_estudia_no_trabaja", E, "No estudia y no se encuentra ocupado", "porcentaje", "Jóvenes de 15 a 28 años, incluye a quienes buscan empleo",
+    ind("no_estudia_no_trabaja", ML, "No estudia y no se encuentra ocupado", "porcentaje", "Jóvenes de 15 a 28 años, incluye a quienes buscan empleo",
         "No estudia y no se encuentra ocupado", "Por localidad", "Por grupo", "No estudia y no se encuentra ocupado", "", "15 a 28 años", "15 a 28 años"),
     # Actividad y estudio, para el diagrama del mercado laboral. Son números de personas (conteo="total"). Los que no
     # estudian no van en el Excel: el programa 6 los calcula como diferencia, para que las cajas sumen exacto.
-    ind("desocupados_estudian", E, "Desocupados que estudian", "personas", "Jóvenes de 15 a 28 años desocupados que estudian",
+    ind("desocupados_estudian", ML, "Desocupados que estudian", "personas", "Jóvenes de 15 a 28 años desocupados que estudian",
         "Mercado laboral", "Actividad y estudio", "Actividad y estudio", "Desocupados que estudian", "", J15, J15, conteo="total"),
-    ind("fuera_estudian", E, "Fuera de la fuerza de trabajo que estudian", "personas",
+    ind("fuera_estudian", ML, "Fuera de la fuerza de trabajo que estudian", "personas",
         "Jóvenes de 15 a 28 años fuera de la fuerza de trabajo que estudian", "Mercado laboral", "Actividad y estudio",
         "Actividad y estudio", "Fuera de la fuerza de trabajo que estudian", "", J15, J15, conteo="total"),
     # Salud
@@ -173,6 +178,29 @@ EMBARAZO = [("Ha estado embarazada, 15 a 19 años", "Ha estado embarazada", "15 
             ("Ha estado embarazada, 14 a 17 años", "Ha estado embarazada", "14 a 17 años"),
             ("Está embarazada actualmente, 15 a 19 años", "Está embarazada actualmente", "15 a 19 años")]
 
-POR_NOMBRE = {(i["hoja"], i["nombre"]): i for i in CATALOGO}
-POR_CLAVE = {i["clave"]: i for i in CATALOGO}
-assert len(POR_NOMBRE) == len(CATALOGO) == len(POR_CLAVE), "Hay nombres o claves repetidos en el catálogo"
+# Población de Características con las proyecciones de la SDP, que es lo que muestra el tablero
+# mismas cifras con _sdp en la clave; van con la zona rural y Bogotá incluye Sumapaz
+HOJA_SDP = "Características (proyecciones)"
+CATALOGO_SDP = [{"clave": c["clave"] + "_sdp", "hoja": HOJA_SDP, "nombre": c["nombre"], "medida": c["medida"],
+                 "quienes": c["quienes"]}
+                for c in CATALOGO if c["clave"] in ("jovenes", "mujeres", "edad_14_17", "edad_18_22", "edad_23_28")]
+
+# Colegios de la localidad, de los boletines de la SED; las lee fuentes_educacion.py
+# son cifras de los colegios que quedan en la localidad, no de los jóvenes que viven en ella
+# en las tasas la SED llama no oficiales a los privados; en Saber 11 los oficiales son solo los distritales
+HOJA_SED = "Educación (SED)"
+_MEDIA = "Estudiantes de educación media de los colegios {} que quedan en la localidad, jornada diurna"
+CATALOGO_SED = [{"clave": f"{tasa}_media_{sector}", "hoja": HOJA_SED, "medida": "porcentaje",
+                 "nombre": f"Tasa de {nombre} en media, colegios {texto}", "quienes": _MEDIA.format(texto)}
+                for sector, texto in (("oficial", "oficiales"), ("no_oficial", "privados"))
+                for tasa, nombre in (("aprobacion", "aprobación"), ("reprobacion", "reprobación"), ("desercion", "deserción"))] + [
+    {"clave": "saber11_oficial", "hoja": HOJA_SED, "medida": "puntaje", "nombre": "Puntaje global en Saber 11, colegios distritales",
+     "quienes": "Evaluados de los colegios distritales que quedan en la localidad; Personas es el número de evaluados"},
+    {"clave": "saber11_privado", "hoja": HOJA_SED, "medida": "puntaje", "nombre": "Puntaje global en Saber 11, colegios privados",
+     "quienes": "Evaluados de los colegios privados que quedan en la localidad; Personas es el número de evaluados"},
+]
+
+TODOS = CATALOGO + CATALOGO_SDP + CATALOGO_SED
+POR_NOMBRE = {(i["hoja"], i["nombre"]): i for i in TODOS}
+POR_CLAVE = {i["clave"]: i for i in TODOS}
+assert len(POR_NOMBRE) == len(TODOS) == len(POR_CLAVE), "Hay nombres o claves repetidos en el catálogo"

@@ -2,8 +2,8 @@
 
 Qué hace: lee insumos/cifras-lupa.xlsx, revisa cada fila (nombres de indicador y territorio, año, números en
     rango, filas repetidas y que las partes sumen el todo, también en la pirámide por edad y sexo), calcula lo
-    derivado y escribe docs/data/datos.js. También
-    arma el mapa de localidades a partir de originales/localidades.geojson.
+    derivado y escribe docs/data/datos.js. También pasa las hojas de las proyecciones de población de la SDP
+    (claves con _sdp) y arma el mapa de localidades a partir de originales/localidades.geojson.
 Por qué existe: el tablero solo muestra lo que está en el Excel. Si alguien agrega un año, este
     programa revisa lo que se escribió antes de que llegue al tablero.
 Cómo se ejecuta: python programas/6_excel_a_tablero.py, desde cualquier carpeta. Si encuentra un problema dice
@@ -32,8 +32,8 @@ sys.stdout.reconfigure(encoding="utf-8")
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
 sys.path.insert(0, AQUI)
-from catalogo_indicadores import (CATALOGO, EDADES, EMBARAZO, HOJAS, LOCALIDADES, POR_NOMBRE, SEXOS,  # noqa: E402
-                                  TERRITORIOS)
+from catalogo_indicadores import (CATALOGO, CATALOGO_SDP, CATALOGO_SED, EDADES, EMBARAZO, HOJA_SDP, HOJA_SED,  # noqa: E402
+                                  HOJAS, LOCALIDADES, POR_NOMBRE, SEXOS, TERRITORIOS)
 
 argumentos = argparse.ArgumentParser(description="Pasa las cifras del Excel al tablero.")
 argumentos.add_argument("--excel", default=os.path.join(RAIZ, "insumos", "cifras-lupa.xlsx"))
@@ -41,7 +41,7 @@ argumentos.add_argument("--salida", default=os.path.join(RAIZ, "docs", "data", "
 ARG = argumentos.parse_args()
 EXCEL, SALIDA = ARG.excel, ARG.salida
 GEOJSON = os.path.join(RAIZ, "originales", "localidades.geojson")
-TOPE = {"porcentaje": 100, "media": 10, "personas": None}
+TOPE = {"porcentaje": 100, "media": 10, "personas": None, "puntaje": 500}
 problemas = []
 
 
@@ -98,8 +98,9 @@ def como_anio(hoja, fila, x):
 
 
 def leer_indicadores():
-    indicadores = {c["clave"]: {"nombre": c["nombre"], "medida": c["medida"], "v": {}, "t": {}, "n": {}} for c in CATALOGO}
-    for hoja in HOJAS:
+    indicadores = {c["clave"]: {"nombre": c["nombre"], "medida": c["medida"], "v": {}, "t": {}, "n": {}}
+                   for c in CATALOGO + CATALOGO_SDP + CATALOGO_SED}
+    for hoja in HOJAS + [HOJA_SDP, HOJA_SED]:
         d = leer(hoja, ["Indicador", "Territorio", "Año", "Valor", "Personas", "Casos"])
         vistos = {}
         for _, f in d.iterrows():
@@ -131,16 +132,17 @@ def leer_indicadores():
 
 def derivar(ind):
     """Parte de los jóvenes de Bogotá y jóvenes fuera de la fuerza de trabajo."""
-    jov = ind["jovenes"]["t"]
-    parte = {}
-    for terr in TERRITORIOS[1:]:
-        for anio, p in jov.get(terr, {}).items():
-            total = jov.get("Bogotá", {}).get(anio)
-            if p is not None and total:
-                parte.setdefault(terr, {})[anio] = round(100 * p / total, 1)
-    # Los casos de la parte de Bogotá son los jóvenes encuestados del territorio
-    ind["parte_bogota"] = {"nombre": "Parte de los jóvenes de Bogotá", "medida": "porcentaje", "v": parte, "t": {},
-                           "n": {t: dict(a) for t, a in ind["jovenes"]["n"].items() if t in parte}}
+    for sufijo in ("", "_sdp"):
+        jov = ind["jovenes" + sufijo]["t"]
+        parte = {}
+        for terr in TERRITORIOS[1:]:
+            for anio, p in jov.get(terr, {}).items():
+                total = jov.get("Bogotá", {}).get(anio)
+                if p is not None and total:
+                    parte.setdefault(terr, {})[anio] = round(100 * p / total, 1)
+        # Los casos de la parte de Bogotá son los jóvenes encuestados del territorio
+        ind["parte_bogota" + sufijo] = {"nombre": "Parte de los jóvenes de Bogotá", "medida": "porcentaje", "v": parte,
+                                        "t": {}, "n": {t: dict(a) for t, a in ind["jovenes" + sufijo]["n"].items() if t in parte}}
     # Fuera de la fuerza de trabajo: la población en edad de trabajar menos los ocupados y los desocupados que se
     # muestran. Así las tres cifras de la página suman exactamente la población en edad de trabajar, sin la
     # diferencia de redondeo que deja restar la fuerza de trabajo.
@@ -212,6 +214,7 @@ def actividad_y_estudio(ind):
 def revisar_sumas(ind):
     """Las partes deben sumar el todo. Si no, casi siempre es una cifra mal copiada."""
     grupos = [("Por edad", ["edad_14_17", "edad_18_22", "edad_23_28"], 100, 0.3),
+              ("Por edad, proyecciones", ["edad_14_17_sdp", "edad_18_22_sdp", "edad_23_28_sdp"], 100, 0.3),
               ("Nivel educativo", ["nivel_secundaria", "nivel_media", "nivel_tecnico", "nivel_universitario"], 100, 0.3),
               ("Ansiedad (GAD-7)", ["gad_sin", "gad_leves", "gad_moderados", "gad_severos"], 100, 0.3),
               ("Razones para no participar", [c["clave"] for c in CATALOGO if c["clave"].startswith("razon_")], 100, 0.5)]
@@ -232,10 +235,9 @@ def revisar_sumas(ind):
                 problemas.append(f"Mercado laboral, {terr}, {anio}: ocupados más desocupados ({oc + de}) no dan la fuerza de trabajo ({fuerza}).")
 
 
-def leer_piramide():
+def leer_piramide(hoja="Pirámide"):
     """Jóvenes por edad simple y sexo. Queda {territorio: {año: {"Hombres": [14 a 28 años], "Mujeres": [...]}}}, y lo
     mismo con los casos de la muestra de cada barra."""
-    hoja = "Pirámide"
     d = leer(hoja, ["Territorio", "Año", "Edad", "Sexo", "Personas", "Casos"])
     salida, casos, vistos = {}, {}, {}
     for _, f in d.iterrows():
@@ -274,15 +276,15 @@ def leer_piramide():
     return salida, casos
 
 
-def revisar_piramide(piramide, ind):
+def revisar_piramide(piramide, ind, sufijo=""):
     """Las mujeres de la pirámide deben sumar las mujeres jóvenes de «% de mujeres», y hombres y mujeres juntos casi
     todos los jóvenes (la diferencia son las personas intersexuales, que son muy pocas)."""
     for terr, anios in piramide.items():
         for anio, barras in anios.items():
             if None in barras["Hombres"] + barras["Mujeres"]:
                 continue
-            mujeres = ind["mujeres"]["t"].get(terr, {}).get(anio)
-            jovenes = ind["jovenes"]["t"].get(terr, {}).get(anio)
+            mujeres = ind["mujeres" + sufijo]["t"].get(terr, {}).get(anio)
+            jovenes = ind["jovenes" + sufijo]["t"].get(terr, {}).get(anio)
             suma_m, suma = sum(barras["Mujeres"]), sum(barras["Hombres"]) + sum(barras["Mujeres"])
             # Margen por redondeo: 15 edades redondeadas más el total redondeado.
             if mujeres is not None and abs(suma_m - mujeres) > 8:
@@ -406,6 +408,7 @@ def mapas():
 def main():
     indicadores = leer_indicadores()
     piramide, piramide_casos = leer_piramide()
+    piramide_sdp, _ = leer_piramide("Pirámide (proyecciones)")
     embarazo = leer_embarazo()
     utiem = leer_utiem()
     actividad = {}
@@ -413,6 +416,7 @@ def main():
         derivar(indicadores)
         revisar_sumas(indicadores)
         revisar_piramide(piramide, indicadores)
+        revisar_piramide(piramide_sdp, indicadores, "_sdp")
         actividad = actividad_y_estudio(indicadores)
     if problemas:
         print(f"El Excel tiene {len(problemas)} problema(s). El tablero no se cambió.")
@@ -422,9 +426,12 @@ def main():
             print(f"  ... y {len(problemas) - 40} más")
         sys.exit(1)
     anios = sorted({a for i in indicadores.values() for t in i["v"].values() for a in t})
-    datos = {"generado": date.today().isoformat(), "anios": anios, "territorios": TERRITORIOS,
+    # año de la encuesta que muestra el tablero: el más reciente de los indicadores de la Multipropósito
+    anio_encuesta = max(a for c in CATALOGO for t in indicadores[c["clave"]]["v"].values() for a in t)
+    datos = {"generado": date.today().isoformat(), "anios": anios, "anio_encuesta": anio_encuesta, "territorios": TERRITORIOS,
              "indicadores": indicadores, "piramide": piramide, "piramide_porcentaje": porcentajes_piramide(piramide),
              "piramide_casos": piramide_casos,
+             "piramide_sdp": piramide_sdp, "piramide_sdp_porcentaje": porcentajes_piramide(piramide_sdp),
              "actividad": actividad, "embarazo": embarazo, "utiem": utiem, "mapa": mapas()}
     os.makedirs(os.path.dirname(SALIDA), exist_ok=True)
     texto = json.dumps(datos, ensure_ascii=False, separators=(",", ":"))

@@ -1,4 +1,5 @@
-"""Verifica que el tablero muestre las mismas cifras de la Encuesta Multipropósito que calculó el programa 4.
+"""Verifica que el tablero muestre las mismas cifras de la Encuesta Multipropósito que calculó el programa 4, y las
+mismas de las proyecciones de población de la SDP, leídas aquí del archivo original.
 
 Qué hace: lee resultados/estimaciones.csv por su cuenta, sin pasar por la lectura que hace
     5_crear_excel_cifras.py, y compara cada cifra de docs/data/datos.js (lo que de verdad se ve en el tablero):
@@ -6,7 +7,7 @@ Qué hace: lee resultados/estimaciones.csv por su cuenta, sin pasar por la lectu
     embarazo en Bogotá y pobreza por UTIEM. También recalcula lo derivado (parte de los jóvenes de Bogotá y fuera de la fuerza de
     trabajo) y revisa que las partes sumen el todo.
 Por qué existe: las cifras pasan del programa 4 al Excel y del Excel al tablero. Si alguien edita el Excel
-    y cambia una cifra de 2021 o 2025, este programa lo detecta. Las cifras de años que no son de la
+    y cambia una cifra, este programa lo detecta. Las cifras de años que no son de la
     Multipropósito (por ejemplo un año nuevo de otra fuente) no se pueden comparar aquí y solo se cuentan.
 Cómo se ejecuta: python programas/7_verificar_tablero.py, desde cualquier carpeta, después de
     6_excel_a_tablero.py. Termina con error si encuentra una diferencia. Con --datos se revisa otro datos.js,
@@ -18,6 +19,7 @@ import json
 import os
 import re
 import sys
+from datetime import date
 
 import pandas as pd
 
@@ -26,9 +28,10 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
 sys.path.insert(0, AQUI)
 from nombres_territorio import corregir_nombres  # noqa: E402  (solo corrige nombres de territorios)
-from catalogo_indicadores import CATALOGO, EDADES, EMBARAZO, J14, SEXOS, TERRITORIOS  # noqa: E402
+from catalogo_indicadores import ANIO_ENCUESTA, CATALOGO, EDADES, EMBARAZO, J14, LOCALIDADES, SEXOS, TERRITORIOS  # noqa: E402
+import fuentes_educacion  # noqa: E402
 
-ANIOS_MULTI = (2021, 2025)
+ANIOS_MULTI = (ANIO_ENCUESTA,)
 argumentos = argparse.ArgumentParser(description="Compara el tablero con las cifras calculadas.")
 argumentos.add_argument("--datos", default=os.path.join(RAIZ, "docs", "data", "datos.js"))
 
@@ -52,7 +55,7 @@ def buscar(tema, tabla, indicador, categoria, grupo, territorio, anio):
               (crudo["anio"] == anio)]
     assert len(f) <= 1, f"Hay {len(f)} filas calculadas para {tema} | {tabla} | {indicador} | {territorio} | {anio}"
     if len(f) == 0 or pd.isna(f.iloc[0]["n_universo"]):
-        return None  # la pregunta no existe ese año (participación y GAD-7 en 2021)
+        return None  # la pregunta no existe ese año
     return f.iloc[0]
 
 
@@ -285,6 +288,70 @@ for anio in ANIOS_MULTI:
     cuadra(f"parte de Bogotá {anio}", sum(val("parte_bogota", t, anio) for t in locs), 100, 0.5)
     cuadra(f"no estudia y no se encuentra ocupado por localidad {anio}",
            sum(val("no_estudia_no_trabaja", t, anio, "t") for t in locs), val("no_estudia_no_trabaja", "Bogotá", anio, "t"), 10)
+
+# 7. Proyecciones de población de la SDP: cada localidad con cabecera y rural, Bogotá con las 20 localidades
+sdp = pd.read_excel(os.path.join(RAIZ, "originales", "proyecciones-sdp",
+                                 "202512_localidad_proyeccion_retroproyeccion_poblacion_2005_2035_ago25_0.xlsx"), header=5)
+# las proyecciones traen varios años y la página muestra el del año en curso, que tiene que estar
+ANIOS_SDP = sorted({int(a) for t in I["jovenes_sdp"]["v"].values() for a in t})
+if date.today().year not in ANIOS_SDP:
+    print(f"Ojo: las proyecciones del tablero no tienen {date.today().year}. Corra de nuevo los programas 5 a 7.")
+sdp = sdp[sdp["AÑO"].isin(ANIOS_SDP)]
+sdp["territorio"] = pd.to_numeric(sdp["Código Localidad"]).map(LOCALIDADES)
+
+
+def personas_sdp(terr, anio, columnas):
+    filas = sdp[sdp["AÑO"] == anio]
+    if terr != "Bogotá":
+        filas = filas[filas["territorio"] == terr]
+    return int(filas[columnas].to_numpy().sum())
+
+
+def edades(desde, hasta, sexos=SEXOS):
+    return [f"{s}_{e}" for s in sexos for e in range(desde, hasta + 1)]
+
+
+P_SDP = datos.get("piramide_sdp", {})
+for anio in ANIOS_SDP:
+    jov_bogota = personas_sdp("Bogotá", anio, edades(14, 28))
+    for terr in TERRITORIOS:
+        jov = personas_sdp(terr, anio, edades(14, 28))
+        esperadas = {"jovenes_sdp": (jov, personas_sdp(terr, anio, ["Total"])),
+                     "mujeres_sdp": (personas_sdp(terr, anio, edades(14, 28, ["Mujeres"])), jov),
+                     "edad_14_17_sdp": (personas_sdp(terr, anio, edades(14, 17)), jov),
+                     "edad_18_22_sdp": (personas_sdp(terr, anio, edades(18, 22)), jov),
+                     "edad_23_28_sdp": (personas_sdp(terr, anio, edades(23, 28)), jov)}
+        for clave, (n, total) in esperadas.items():
+            comparar(f"{clave} | {terr} | {anio} (valor)", val(clave, terr, anio), round(100 * n / total, 1))
+            comparar(f"{clave} | {terr} | {anio} (personas)", val(clave, terr, anio, "t"), n)
+        if terr != "Bogotá":
+            comparar(f"parte_bogota_sdp | {terr} | {anio}", val("parte_bogota_sdp", terr, anio), round(100 * jov / jov_bogota, 1))
+        barras = P_SDP.get(terr, {}).get(str(anio))
+        if barras is None:
+            diferencias.append(f"Pirámide de las proyecciones | {terr} | {anio}: falta en el tablero")
+            continue
+        en_pct = datos["piramide_sdp_porcentaje"][terr][str(anio)]
+        for sexo in SEXOS:
+            for k, edad in enumerate(EDADES):
+                n = personas_sdp(terr, anio, [f"{sexo}_{edad}"])
+                comparar(f"Pirámide de las proyecciones | {terr} | {anio} | {sexo} {edad} años", barras[sexo][k], n)
+                comparar(f"Pirámide de las proyecciones en porcentaje | {terr} | {anio} | {sexo} {edad} años",
+                         en_pct[sexo][k], round(100 * n / jov, 1))
+        cuadra(f"etapas de las proyecciones {terr} {anio}",
+               sum(val(k, terr, anio) for k in ("edad_14_17_sdp", "edad_18_22_sdp", "edad_23_28_sdp")), 100, 0.2)
+
+# 8. Educación: tasas de media y Saber 11 de los boletines de la SED, leídas de nuevo de los PDF. Como la lectura es
+# la misma del programa 5, además se revisa que aprobación, reprobación y deserción sumen 100 en cada sector
+for clave, terr, anio, valor, personas, fuente in fuentes_educacion.leer():
+    comparar(f"{clave} | {terr} | {anio}", val(clave, terr, anio), valor)
+    if personas is not None:
+        comparar(f"{clave} | {terr} | {anio} (evaluados)", val(clave, terr, anio, "t"), personas)
+anio_media = max(int(a) for a in I["aprobacion_media_oficial"]["v"]["Bogotá"])
+for terr in TERRITORIOS:
+    for sector in ("oficial", "no_oficial"):
+        tasas = [val(f"{t}_media_{sector}", terr, anio_media) for t in ("aprobacion", "reprobacion", "desercion")]
+        if None not in tasas:
+            cuadra(f"tasas de media {sector} {terr} {anio_media}", sum(tasas), 100, 0.2)
 
 print(f"Cifras comparadas con el cálculo: {revisadas} | sumas revisadas: {sumas} | diferencias: {len(diferencias)}")
 if otras_fuentes:

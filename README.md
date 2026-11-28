@@ -1,6 +1,6 @@
 # Lupa local de juventud
 
-Tablero con los datos de los jóvenes de 14 a 28 años por localidad de Bogotá, a partir de la Encuesta Multipropósito 2021 y 2025. Las cifras son de Bogotá urbana, con sus 19 localidades.
+Tablero con los datos de los jóvenes de 14 a 28 años por localidad de Bogotá, con lo más reciente de cada fuente: la Encuesta Multipropósito 2025 y las proyecciones de población del año en curso. Las cifras de la encuesta son de Bogotá urbana, con sus 19 localidades. En Características, la población sale de las proyecciones de población de la SDP y el DANE, con la zona rural; el enfoque diferencial, de la encuesta.
 
 ## Cómo verlo
 
@@ -18,13 +18,13 @@ El programa maestro corre los demás en orden:
 1. `2_bajar_bases.py` baja las bases de la Secretaría Distrital de Planeación a `originales/`, si no están. Están guardadas en la versión `bases-sdp` del repositorio (Releases) y se bajan con la herramienta `gh` de GitHub.
 2. `3_preparar_base.py` arma la base de Bogotá urbana de cada año y define las variables.
 3. `4_calcular_estimaciones.py` calcula todas las cifras y las deja en `resultados/estimaciones.csv`.
-4. `5_crear_excel_cifras.py` pasa las cifras a `insumos/cifras-lupa.xlsx`. Si el Excel ya existe no lo toca; con `--reemplazar` lo rehace y guarda antes una copia.
+4. `5_crear_excel_cifras.py` pasa las cifras a `insumos/cifras-lupa.xlsx`, junto con las de las proyecciones de población que están en `originales/proyecciones-sdp/`. Si el Excel ya existe no lo toca; con `--reemplazar` lo rehace y guarda antes una copia.
 5. `6_excel_a_tablero.py` revisa el Excel y escribe `docs/data/datos.js`, que es lo que lee el tablero.
 6. `7_verificar_tablero.py` compara cada cifra del tablero con las calculadas.
 
-## Cómo agregar un año
+## Cómo actualizar
 
-Todas las cifras del tablero están en `insumos/cifras-lupa.xlsx`, con una hoja por sección y una fila por cifra. Para agregar un año se agregan filas en ese archivo y se corre:
+Todas las cifras del tablero están en `insumos/cifras-lupa.xlsx`, con una hoja por sección y una fila por cifra. El tablero muestra el año más reciente de cada indicador. Para actualizar se cambian las filas en ese archivo y se corre:
 
 ```
 python programas/6_excel_a_tablero.py
@@ -35,3 +35,5 @@ La hoja Léeme del Excel explica los pasos.
 ## Lo demás
 
 `catalogo_indicadores.py` tiene la lista de indicadores del tablero y `nombres_territorio.py` corrige los nombres de UPZ y UTIEM. `preparar_portada.py` recorta la imagen de la portada y `preparar_encabezado.py` hace el borde rasgado del encabezado de las secciones; los dos se corren aparte.
+
+Las proyecciones de población traen los años hasta el último que publica la SDP, y la página muestra sola el del año en curso. No hay que actualizarlas cada año, solo cuando la SDP publique un corte nuevo.

@@ -1,9 +1,10 @@
-"""Crea el Excel de cifras de la Lupa con las cifras de la Encuesta Multipropósito 2021 y 2025 que calcula el programa 4.
+"""Crea el Excel de cifras de la Lupa con las cifras más recientes: la Encuesta Multipropósito que calcula el programa 4 y
+las proyecciones de población de la SDP desde el año en curso.
 
 Qué hace: escribe insumos/cifras-lupa.xlsx, con una hoja por sección del tablero y una fila por cifra
     (Indicador, Territorio, Año, Valor, Personas, Casos, Fuente, Nota). Agrega la hoja Léeme con las instrucciones,
-    las hojas de la pirámide por edad y sexo, de Embarazo en Bogotá y de UTIEM, y las listas de indicadores y
-    territorios que usan las listas desplegables.
+    las hojas de la pirámide por edad y sexo, de Embarazo en Bogotá y de UTIEM, las dos hojas con las proyecciones de
+    población de la SDP y las listas de indicadores y territorios que usan las listas desplegables.
 Por qué existe: el tablero sale de ese Excel, para que cualquiera pueda agregar un año
     nuevo sin tocar código. Este programa solo arma la primera versión.
 Cómo se ejecuta: python programas/5_crear_excel_cifras.py, desde cualquier carpeta. Si el Excel ya existe no lo
@@ -27,14 +28,19 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
 sys.path.insert(0, AQUI)
 from nombres_territorio import corregir_nombres  # noqa: E402
-from catalogo_indicadores import (CATALOGO, EDADES, EMBARAZO, HOJAS, J14, LOCALIDADES, SEXOS,  # noqa: E402
-                                  TERRITORIOS, UNIDADES)
+from catalogo_indicadores import (ANIO_ENCUESTA, CATALOGO, CATALOGO_SDP, CATALOGO_SED, EDADES, EMBARAZO, HOJA_SDP,  # noqa: E402
+                                  HOJA_SED, HOJAS, J14, LOCALIDADES, SEXOS, TERRITORIOS, UNIDADES)
+import fuentes_educacion  # noqa: E402
 
 SALIDA = os.path.join(RAIZ, "insumos", "cifras-lupa.xlsx")
 ESTIMACIONES = os.path.join(RAIZ, "resultados", "estimaciones.csv")
 BASE_2025 = os.path.join(RAIZ, "intermedias", "base_2025.parquet")
 FUENTE = {2021: "Encuesta Multipropósito 2021", 2025: "Encuesta Multipropósito 2025"}
 SIN_DATO = "Sin dato en la encuesta"
+PROYECCIONES = os.path.join(RAIZ, "originales", "proyecciones-sdp",
+                            "202512_localidad_proyeccion_retroproyeccion_poblacion_2005_2035_ago25_0.xlsx")
+FUENTE_SDP = "Proyecciones de población SDP-DANE, agosto de 2025"
+PRIMER_ANIO_PROYECCIONES = date.today().year  # del año en curso al último del archivo; la página muestra el año en curso
 COLUMNAS = ["Indicador", "Territorio", "Año", "Valor", "Personas", "Casos", "Fuente", "Nota"]
 
 
@@ -87,9 +93,9 @@ def filas_indicadores(d):
             assert sorted(sub["territorio"]) == sorted(terrs), f"{c['clave']} {donde}: {len(sub)} filas"
             for terr in terrs:
                 f = sub[sub["territorio"] == terr].iloc[0]
-                for anio in (2021, 2025):
+                for anio in (ANIO_ENCUESTA,):
                     if pd.isna(f[f"n_universo_{anio}"]):
-                        continue  # sin muestra: la pregunta no existe ese año (participación y GAD-7 en 2021)
+                        continue  # sin muestra: la pregunta no existe ese año
                     if o["conteo"] == "universo":
                         valor, personas = numero(f[f"universo_{anio}"], 0), None
                     elif o["conteo"] == "total":
@@ -109,7 +115,7 @@ def filas_embarazo(d):
               (d["grupo"] == grupo) & (d["territorio"] == "Bogotá")]
         assert len(f) == 1
         f = f.iloc[0]
-        for anio in (2021, 2025):
+        for anio in (ANIO_ENCUESTA,):
             valor = numero(f[f"v{anio}"], 1)
             filas.append([nombre, "Bogotá", anio, valor, numero(f[f"t{anio}"], 0),
                           None if valor is None else casos_de(f, anio, "porcentaje"), FUENTE[anio], ""])
@@ -122,7 +128,7 @@ def filas_piramide(d):
     assert len(p) == len(TERRITORIOS) * len(EDADES) * len(SEXOS), f"Pirámide: {len(p)} filas calculadas"
     filas = []
     for terr in TERRITORIOS:
-        for anio in (2021, 2025):
+        for anio in (ANIO_ENCUESTA,):
             for edad in EDADES:
                 for sexo in SEXOS:
                     f = p[(p["territorio"] == terr) & (p["grupo"] == f"{edad} años") & (p["categoria"] == sexo)].iloc[0]
@@ -155,22 +161,82 @@ def filas_utiem(d):
     return filas
 
 
+def leer_proyecciones():
+    """Personas por territorio, año, sexo y edad. Cada localidad suma cabecera y rural, y Bogotá las 20
+    localidades con Sumapaz"""
+    d = pd.read_excel(PROYECCIONES, header=5, dtype={"Código Localidad": str})
+    d = d[d["AÑO"] >= PRIMER_ANIO_PROYECCIONES]
+    columnas = [c for c in d.columns if re.match(r"(Hombres|Mujeres)_\d+", str(c))]  # la última es 100 y más
+    p = d.melt(id_vars=["Código Localidad", "AÑO"], value_vars=columnas, var_name="columna", value_name="personas")
+    p["sexo"] = p["columna"].str.extract(r"^(\w+)_")[0]
+    p["edad"] = p["columna"].str.extract(r"_(\d+)")[0].astype(int)
+    p["anio"] = p["AÑO"].astype(int)
+    p["territorio"] = p["Código Localidad"].astype(int).map(LOCALIDADES)  # Sumapaz queda vacío
+    p = pd.concat([p.assign(territorio="Bogotá"), p.dropna(subset=["territorio"])])
+    return p.groupby(["territorio", "anio", "sexo", "edad"])["personas"].sum()
+
+
+def entre(p, terr, anio, desde, hasta, sexo=None):
+    x = p.loc[(terr, anio)]
+    edad, sexos = x.index.get_level_values("edad"), x.index.get_level_values("sexo")
+    m = (edad >= desde) & (edad <= hasta) & ((sexos == sexo) if sexo else True)
+    return int(x[m].sum())
+
+
+def filas_educacion():
+    """Tasas de media y Saber 11 de los boletines de la SED, en el orden del catálogo"""
+    leidas = {(clave, terr): (anio, valor, personas, fuente) for clave, terr, anio, valor, personas, fuente in fuentes_educacion.leer()}
+    filas = []
+    for c in CATALOGO_SED:
+        for terr in TERRITORIOS:
+            anio, valor, personas, fuente = leidas[(c["clave"], terr)]
+            filas.append([c["nombre"], terr, anio, valor, personas, None, fuente, ""])
+    return filas
+
+
+def anios_de(p):
+    return sorted(p.index.get_level_values("anio").unique())
+
+
+def filas_proyecciones(p):
+    """Jóvenes sobre toda la población, y mujeres y etapas sobre los jóvenes"""
+    partes = {"jovenes_sdp": (14, 28, None), "mujeres_sdp": (14, 28, "Mujeres"), "edad_14_17_sdp": (14, 17, None),
+              "edad_18_22_sdp": (18, 22, None), "edad_23_28_sdp": (23, 28, None)}
+    filas = []
+    for c in CATALOGO_SDP:
+        desde, hasta, sexo = partes[c["clave"]]
+        for terr in TERRITORIOS:
+            for anio in anios_de(p):
+                personas = entre(p, terr, anio, desde, hasta, sexo)
+                total = entre(p, terr, anio, 0, 200) if c["clave"] == "jovenes_sdp" else entre(p, terr, anio, 14, 28)
+                filas.append([c["nombre"], terr, anio, round(100 * personas / total, 1), personas, None, FUENTE_SDP, ""])
+    return filas
+
+
+def filas_piramide_sdp(p):
+    return [[terr, anio, edad, sexo, int(p[(terr, anio, sexo, edad)]), None, FUENTE_SDP, ""]
+            for terr in TERRITORIOS for anio in anios_de(p) for edad in EDADES for sexo in SEXOS]
+
+
 LEEME = [
     ("Cifras del tablero Lupa local de juventud", "titulo"),
     ("Este archivo tiene todas las cifras que muestra el tablero. El tablero no calcula nada: lo que esté aquí es lo que se ve.", ""),
-    ("Todas las cifras son para Bogotá urbana; la zona rural (Sumapaz y áreas rurales de otras localidades) no está incluida. Es el mismo corte de las fichas de localidad de la Secretaría Distrital de Planeación y de los anexos del DANE.", ""),
+    (f"El tablero muestra siempre lo más reciente de cada fuente: la Encuesta Multipropósito {ANIO_ENCUESTA}, las proyecciones de población del año en curso y los boletines de la Secretaría de Educación del Distrito. La nota de cada página del tablero dice el año de cada fuente.", ""),
+    ("Las cifras de la Encuesta Multipropósito son para Bogotá urbana; la zona rural (Sumapaz y áreas rurales de otras localidades) no está incluida. Es el mismo corte de las fichas de localidad de la Secretaría Distrital de Planeación y de los anexos del DANE.", ""),
     ("", ""),
     ("Cómo está organizado", "subtitulo"),
-    ("Hay una hoja por sección del tablero (Características, Educación y empleo, Pobreza, Salud y Participación), más Pirámide, Embarazo en Bogotá y UTIEM.", ""),
+    ("Hay una hoja por sección del tablero (Características, Educación, Mercado laboral, Pobreza, Salud y Participación), más Pirámide, Embarazo en Bogotá, UTIEM, Características (proyecciones), Pirámide (proyecciones) y Educación (SED).", ""),
     ("La hoja Pirámide tiene el número de jóvenes por edad simple (14 a 28 años) y sexo, en Bogotá y en cada localidad. Cada territorio lleva 30 filas por año, una por edad y sexo.", ""),
+    ("Las hojas Características (proyecciones) y Pirámide (proyecciones) tienen las cifras de población de las proyecciones de la Secretaría Distrital de Planeación y el DANE (actualización de agosto de 2025). Incluyen la zona rural, y Bogotá incluye Sumapaz. Traen los años desde el actual hasta el último que publica la SDP, y el tablero muestra solo el del año en curso, así que no hay que actualizarlas cada año. No llevan Casos porque no salen de una muestra. Son las que muestra la pestaña Características; de la hoja Características solo se muestra el enfoque diferencial, y las cifras de población de la encuesta (en esa hoja y en Pirámide) quedan para comparar.", ""),
+    ("La hoja Educación (SED) tiene las tasas de educación media y el puntaje de Saber 11 de los boletines «Caracterización del sector educativo» 2024 de la Secretaría de Educación del Distrito. Son cifras de los colegios que quedan en la localidad, no de los jóvenes que viven en ella, y cada una va con su año. En Saber 11, Personas es el número de evaluados.", ""),
     ("Cada fila es una cifra: un indicador, en un territorio, en un año.", ""),
-    ("Valor es el porcentaje (de 0 a 100), el promedio (de 0 a 10) o el número de personas, según la unidad del indicador (hoja Indicadores).", ""),
+    ("Valor es el porcentaje (de 0 a 100), el promedio (de 0 a 10), el puntaje (de 0 a 500) o el número de personas, según la unidad del indicador (hoja Indicadores).", ""),
     ("Personas es el número de jóvenes en esa situación. En las tasas de mercado laboral es la fuerza de trabajo, los ocupados o los desocupados. En los indicadores de toda la población son personas de todas las edades, salvo en participación, que son de 10 años y más.", ""),
     ("Casos es el número de personas de la muestra detrás de la cifra: las encuestadas en esa situación (en los promedios, todas las que respondieron). Si es menor de 30, el tablero pone * junto a la cifra y la nota «Menos de 30 casos muestrales». Si Casos queda vacío, la cifra va sin *.", ""),
     ("Si Valor queda vacío, el tablero muestra «Sin dato».", ""),
     ("", ""),
-    ("Cómo agregar un año", "subtitulo"),
-    ("1. Copie las filas de un año que ya esté, péguelas al final de la misma hoja y cambie Año, Valor, Personas, Casos y Fuente.", ""),
+    ("Cómo actualizar las cifras", "subtitulo"),
+    ("1. En cada fila, cambie Año, Valor, Personas, Casos y Fuente por los del dato nuevo. El tablero muestra el año más reciente de cada indicador.", ""),
     ("2. Use los nombres de Indicador y Territorio tal como salen en la lista desplegable. Un nombre distinto no se reconoce.", ""),
     ("3. Escriba los números sin puntos de miles. Los decimales con coma, como los muestra Excel.", ""),
     ("4. Guarde y corra: python programas/6_excel_a_tablero.py. El programa revisa el archivo, avisa en qué fila hay un problema y actualiza el tablero.", ""),
@@ -178,11 +244,11 @@ LEEME = [
     ("Lo que el tablero calcula solo", "subtitulo"),
     ("La parte de los jóvenes de Bogotá que vive en cada localidad (jóvenes de la localidad sobre jóvenes de Bogotá), los jóvenes fuera de la fuerza de trabajo (en edad de trabajar menos fuerza de trabajo) y la pirámide en porcentaje (cada barra sobre el total de hombres y mujeres de la pirámide). No hace falta escribirlos.", ""),
     ("", ""),
-    (f"Primera versión creada el {date.today().strftime('%d-%m-%Y')} con las cifras de la Encuesta Multipropósito 2021 y 2025.", "nota"),
+    (f"Primera versión creada el {date.today().strftime('%d-%m-%Y')} con las cifras de la Encuesta Multipropósito {ANIO_ENCUESTA} y de las proyecciones de población de la SDP desde {PRIMER_ANIO_PROYECCIONES}.", "nota"),
 ]
 
 
-def escribir(hojas, piramide, embarazo, utiem):
+def escribir(hojas, piramide, embarazo, utiem, sdp, piramide_sdp, educacion):
     libro = xlsxwriter.Workbook(SALIDA)
     libro.set_properties({"title": "Cifras Lupa local de juventud", "author": ""})
     base = {"font_name": "Figtree", "font_size": 10, "valign": "top"}
@@ -202,12 +268,12 @@ def escribir(hojas, piramide, embarazo, utiem):
     # Filas de la hoja Indicadores, que alimentan las listas desplegables. Se calculan antes de crear las hojas
     # de cifras, para saber el rango de cada lista; la hoja se escribe al final, después de las de cifras.
     filas_lista, rangos = [], {}
-    for h in HOJAS + ["Embarazo Bogotá"]:
+    for h in HOJAS + [HOJA_SDP, HOJA_SED, "Embarazo Bogotá"]:
         inicio = len(filas_lista) + 2
         if h == "Embarazo Bogotá":
             entradas = [(n, "porcentaje", "Mujeres de cada edad", "") for n, _, _ in EMBARAZO]
         else:
-            entradas = [(c["nombre"], c["medida"], c["quienes"], c["clave"]) for c in CATALOGO if c["hoja"] == h]
+            entradas = [(c["nombre"], c["medida"], c["quienes"], c["clave"]) for c in CATALOGO + CATALOGO_SDP + CATALOGO_SED if c["hoja"] == h]
         for nombre, medida, quienes, clave in entradas:
             filas_lista.append([h, nombre, UNIDADES[medida], quienes, clave])
         rangos[h] = f"=Indicadores!$B${inicio}:$B${len(filas_lista) + 1}"
@@ -258,6 +324,10 @@ def escribir(hojas, piramide, embarazo, utiem):
     hoja_cifras("Embarazo Bogotá", embarazo, COLUMNAS, rangos["Embarazo Bogotá"], [44, 12, 8, 10, 12, 8, 30, 30])
     hoja_cifras("UTIEM", utiem, ["UTIEM", "Localidad", "Año", "Indicador", "Valor", "Personas", "Casos", "Fuente", "Nota"],
                 '"Pobreza monetaria,Pobreza multidimensional"', [60, 22, 8, 24, 10, 12, 8, 30, 30])
+    hoja_cifras(HOJA_SDP, sdp, COLUMNAS, rangos[HOJA_SDP], [62, 26, 8, 10, 12, 8, 46, 30])
+    hoja_cifras("Pirámide (proyecciones)", piramide_sdp, ["Territorio", "Año", "Edad", "Sexo", "Personas", "Casos", "Fuente",
+                                                         "Nota"], None, [26, 8, 8, 12, 12, 8, 46, 30])
+    hoja_cifras(HOJA_SED, educacion, COLUMNAS, rangos[HOJA_SED], [52, 26, 8, 10, 12, 8, 46, 30])
     # Las listas quedan al final, después de las hojas de cifras.
     listas = libro.add_worksheet("Indicadores")
     listas.write_row(0, 0, ["Hoja", "Indicador", "Unidad", "A quiénes cubre", "Clave (no cambiar)"], f_enc)
@@ -287,12 +357,16 @@ def main():
         print(f"Copia guardada: historico/cifras-lupa_v{n}.xlsx")
     d = cargar_estimaciones()
     hojas, piramide, embarazo, utiem = filas_indicadores(d), filas_piramide(d), filas_embarazo(d), filas_utiem(d)
+    p = leer_proyecciones()
+    sdp, piramide_sdp = filas_proyecciones(p), filas_piramide_sdp(p)
+    educacion = filas_educacion()
     os.makedirs(os.path.dirname(SALIDA), exist_ok=True)
-    escribir(hojas, piramide, embarazo, utiem)
+    escribir(hojas, piramide, embarazo, utiem, sdp, piramide_sdp, educacion)
     print("Excel creado:", SALIDA)
     for h in HOJAS:
         print(f"  {h}: {len(hojas[h])} filas")
     print(f"  Pirámide: {len(piramide)} filas | Embarazo Bogotá: {len(embarazo)} filas | UTIEM: {len(utiem)} filas")
+    print(f"  {HOJA_SDP}: {len(sdp)} filas | Pirámide (proyecciones): {len(piramide_sdp)} filas | {HOJA_SED}: {len(educacion)} filas")
 
 
 if __name__ == "__main__":

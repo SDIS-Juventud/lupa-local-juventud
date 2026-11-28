@@ -1,14 +1,15 @@
 // Funciones comunes del tablero Lupa local de juventud.
-// Cada página llama a Lupa.iniciar(seccion, titulo, dibujar). La localidad y el año escogidos viajan en la
-// dirección (?loc=&anio=), así se conservan al cambiar de sección y se puede compartir el enlace.
-// El tablero muestra un año a la vez; las cifras salen de insumos/cifras-lupa.xlsx.
+// Cada página llama a Lupa.iniciar(seccion, titulo, dibujar). La localidad escogida viaja en la dirección
+// (?loc=), así se conserva al cambiar de sección y se puede compartir el enlace.
+// El tablero muestra siempre el año más reciente de cada cifra; las cifras salen de insumos/cifras-lupa.xlsx.
 (function () {
   "use strict";
   var D = window.LUPA;
 
   var SECCIONES = [
     { id: "caracteristicas", nombre: "Características de los jóvenes", archivo: "caracteristicas.html" },
-    { id: "educacion", nombre: "Educación y mercado laboral", archivo: "educacion-empleo.html" },
+    { id: "educacion", nombre: "Educación", archivo: "educacion.html" },
+    { id: "laboral", nombre: "Mercado laboral", archivo: "mercado-laboral.html" },
     { id: "pobreza", nombre: "Pobreza", archivo: "pobreza.html" },
     { id: "salud", nombre: "Salud integral y autocuidado", archivo: "salud.html" },
     { id: "participacion", nombre: "Participación", archivo: "participacion.html" }
@@ -33,14 +34,14 @@
     var v = t[anio];
     return v === undefined ? null : v;
   }
-  function numero(clave, terr, anio) { return celda(D.indicadores[clave].v, terr, anio === undefined ? estado.anio : anio); }
-  function personas(clave, terr, anio) { return celda(D.indicadores[clave].t, terr, anio === undefined ? estado.anio : anio); }
+  function numero(clave, terr, anio) { return celda(D.indicadores[clave].v, terr, anio === undefined ? anioDe(clave) : anio); }
+  function personas(clave, terr, anio) { return celda(D.indicadores[clave].t, terr, anio === undefined ? anioDe(clave) : anio); }
   // Cifras que salen de menos de 30 casos de la muestra: llevan * y su bloque lleva la nota (notaPocos)
   var POCOS_CASOS = 30, NOTA_POCOS = "* Menos de 30 casos muestrales.";
   function marcaCasos(n) { return n !== null && n !== undefined && n < POCOS_CASOS ? "*" : ""; }
   function casos(clave, terr, anio) {
     var n = D.indicadores[clave].n;
-    return n ? celda(n, terr, anio === undefined ? estado.anio : anio) : null;
+    return n ? celda(n, terr, anio === undefined ? anioDe(clave) : anio) : null;
   }
   function asterisco(clave, terr, anio) { return marcaCasos(casos(clave, terr, anio)); }
   function notaPocos() { return el("p", { clase: "nota-bloque nota-pocos", texto: NOTA_POCOS }); }
@@ -53,57 +54,61 @@
   // Un indicador "existe" en un año si algún territorio tiene la fila, aunque sea vacía.
   function existeEnAnio(clave, anio) {
     var v = D.indicadores[clave].v;
-    return Object.keys(v).some(function (t) { return Object.prototype.hasOwnProperty.call(v[t], anio === undefined ? estado.anio : anio); });
+    return Object.keys(v).some(function (t) { return Object.prototype.hasOwnProperty.call(v[t], anio === undefined ? anioDe(clave) : anio); });
   }
   function aniosDe(clave) {
     var v = D.indicadores[clave].v, a = {};
     Object.keys(v).forEach(function (t) { Object.keys(v[t]).forEach(function (x) { a[x] = 1; }); });
     return Object.keys(a).sort();
   }
+  // Año que se muestra de un indicador: el más reciente sin pasar del año en curso. Las proyecciones traen años
+  // futuros, así que muestran solas el año en curso, sin actualizar nada en enero
+  var ESTE_ANIO = new Date().getFullYear();
+  function anioDe(clave) {
+    var anios = aniosDe(clave).map(Number);
+    var hastaHoy = anios.filter(function (a) { return a <= ESTE_ANIO; });
+    if (hastaHoy.length) return Math.max.apply(null, hastaHoy);
+    return anios.length ? Math.min.apply(null, anios) : null;
+  }
 
-  // ---------- Localidad y año escogidos ----------
-  var estado = { loc: "Bogotá", anio: null, redibujar: null, rankings: {} };
+  // ---------- Localidad escogida ----------
+  // estado.anio es el año de la Encuesta Multipropósito que se muestra; las demás fuentes usan anioDe()
+  var estado = { loc: "Bogotá", anio: D.anio_encuesta, redibujar: null, rankings: {} };
 
   function inicial() {
     var p = new URLSearchParams(window.location.search);
-    var loc = p.get("loc"), anio = Number(p.get("anio"));
+    var loc = p.get("loc");
     if (!loc || D.territorios.indexOf(loc) < 0) {
       try { loc = window.localStorage.getItem("lupa-localidad"); } catch (e) { loc = null; }
       if (!loc || D.territorios.indexOf(loc) < 0) loc = "Bogotá";
     }
-    if (D.anios.indexOf(anio) < 0) anio = D.anios[D.anios.length - 1];
     estado.loc = loc;
-    estado.anio = anio;
   }
 
   function guardarEnDireccion() {
     var url = new URL(window.location.href);
     url.searchParams.set("loc", estado.loc);
-    url.searchParams.set("anio", estado.anio);
+    url.searchParams.delete("anio");
     window.history.replaceState(null, "", url);
     try { window.localStorage.setItem("lupa-localidad", estado.loc); } catch (e) { /* nada */ }
   }
 
-  function cambiar(loc, anio) {
-    if (loc !== null && D.territorios.indexOf(loc) >= 0) estado.loc = loc;
-    if (anio !== null && D.anios.indexOf(anio) >= 0) estado.anio = anio;
+  function cambiarLocalidad(loc) {
+    if (loc === estado.loc || D.territorios.indexOf(loc) < 0) return;
+    estado.loc = loc;
     guardarEnDireccion();
     var sel = document.getElementById("localidad");
     if (sel) sel.value = estado.loc;
-    document.querySelectorAll(".selector-anio button").forEach(function (b) {
-      b.setAttribute("aria-pressed", Number(b.dataset.anio) === estado.anio ? "true" : "false");
-    });
     actualizarEnlaces();
     if (estado.redibujar) estado.redibujar();
   }
-  function cambiarLocalidad(loc) { if (loc !== estado.loc) cambiar(loc, null); }
 
   function actualizarEnlaces() {
     document.querySelectorAll("a[data-con-localidad]").forEach(function (a) {
-      // El ancla (#…) va al final, después de la localidad y el año, para que el salto a una nota funcione
+      // El ancla (#…) va al final, después de la localidad, para que el salto a una nota funcione
       var partes = a.getAttribute("href").split("#"), ancla = partes[1] ? "#" + partes[1] : "";
       var base = partes[0].split("?")[0];
-      a.setAttribute("href", base + "?loc=" + encodeURIComponent(estado.loc) + "&anio=" + estado.anio + ancla);
+      a.setAttribute("href", base + "?loc=" + encodeURIComponent(estado.loc) + ancla);
     });
   }
 
@@ -155,37 +160,40 @@
     return el("div", { clase: "selector" }, [el("label", { "for": "localidad", texto: "Localidad" }), sel]);
   }
 
-  function selectorAnio() {
-    var grupo = el("div", { clase: "selector-anio", role: "group", "aria-label": "Año" });
-    D.anios.forEach(function (a) {
-      var b = el("button", { type: "button", "data-anio": a, texto: String(a), "aria-pressed": a === estado.anio ? "true" : "false" });
-      b.addEventListener("click", function () { cambiar(null, a); });
-      grupo.appendChild(b);
-    });
-    return el("div", { clase: "selector" }, [el("span", { clase: "rotulo-selector", texto: "Año" }), grupo]);
-  }
-
   function cierre(seccion) {
     var img = el("img", { src: "img/cierre-distrito-joven.png", alt: "Distrito Joven, Secretaría Distrital de Integración Social" });
     // En la página de fuentes la nota repetiría lo que la página ya dice.
     if (seccion === "fuentes") return [el("footer", { clase: "cierre" }, [img])];
-    var notas = el("div", { clase: "contenedor notas" }, [
-      el("p", { texto: "Fuente: elaboración propia con los microdatos de la Encuesta Multipropósito. " +
+    // En Características la población sale de las proyecciones y el enfoque diferencial de la encuesta
+    // Cada nota dice el año de su fuente, porque el tablero muestra siempre lo más reciente
+    var encuesta = "Encuesta Multipropósito " + D.anio_encuesta;
+    var fuente = seccion === "caracteristicas" ?
+      "Fuentes: la población sale de las proyecciones de población para " + anioDe("jovenes_sdp") + " de la Secretaría " +
+        "Distrital de Planeación y el DANE, actualización de agosto de 2025, con base en el CNPV 2018; incluyen la zona " +
+        "rural, y Bogotá incluye Sumapaz. El enfoque diferencial sale de los microdatos de la " + encuesta + ", una " +
+        "encuesta por muestreo; este tablero no considera los coeficientes de variación." :
+      "Fuente: elaboración propia con los microdatos de la " + encuesta + ". " +
         "Datos expandidos con proyecciones de población con base en el CNPV 2018. " +
         "Las cifras son estimaciones de una encuesta por muestreo; este tablero no considera los coeficientes de variación. " +
-        "«Sin dato» indica que la encuesta no tiene esa cifra para ese año." }),
+        "«Sin dato» indica que la encuesta no tiene esa cifra." +
+        (seccion === "educacion" ? " Los colegios salen de la Secretaría de Educación del Distrito (" +
+          anioDe("aprobacion_media_oficial") + " y " + anioDe("saber11_oficial") + ")." : "");
+    var notas = el("div", { clase: "contenedor notas" }, [
+      el("p", { texto: fuente }),
       el("p", {}, [el("a", { href: "fuentes.html", "data-con-localidad": "", texto: "Fuentes y notas" })])
     ]);
     return [notas, el("footer", { clase: "cierre" }, [img])];
   }
 
   function aviso(texto) { return el("p", { clase: "aviso", texto: texto }); }
+  // Línea de fuente al pie de un bloque, siempre con el patrón «entidad, producto año»
+  function fuente(texto) { return el("p", { clase: "nota-bloque nota-fuente", texto: "Fuente: " + texto }); }
   function avisoAnio(clave) {
     var anios = aniosDe(clave);
     return "No hay datos de " + estado.anio + " para este indicador. Hay datos de " + anios.join(" y ") + ".";
   }
 
-  // Tarjeta de un indicador en el año escogido: solo el nombre y la cifra.
+  // Tarjeta de un indicador en su año más reciente: solo el nombre y la cifra.
   // opciones: titulo (el nombre que se muestra), principal: "personas" (muestra el número de personas en vez del
   // porcentaje) y grande (la cifra va más grande).
   function tarjeta(clave, opciones) {
@@ -216,11 +224,11 @@
     return el("article", { clase: "dato" + (opciones.heroe ? " dato-heroe" : "") }, opciones.heroe ? [nombre, cifra] : [cifra, nombre]);
   }
 
-  // Ranking de todas las localidades en el año escogido, con la escogida resaltada. Bogotá va como una barra más,
+  // Ranking de todas las localidades en su año más reciente, con la escogida resaltada. Bogotá va como una barra más,
   // en el gris del encabezado y en el puesto que le toca por su cifra, para comparar sin una línea encima de las barras.
   // Cuando Bogotá es la escogida, toma el color de la sección como cualquier territorio escogido.
   // opciones: [[clave, nombre que se muestra, color opcional], ...], en el orden en que aparecen en la página.
-  // inicial: el indicador con el que abre. El indicador escogido se recuerda al cambiar de localidad o de año.
+  // inicial: el indicador con el que abre. El indicador escogido se recuerda al cambiar de localidad.
   function ranking(contenedor, opciones, inicial) {
     var claves = opciones.map(function (o) { return o[0]; });
     var nombres = {}, colores = {};
@@ -231,7 +239,7 @@
       contenedor.innerHTML = "";
       var ind = D.indicadores[actual];
       var cabeza = el("div", { clase: "ranking-cabeza" });
-      cabeza.appendChild(el("h3", { clase: "tarjeta-titulo", texto: "Localidades, " + estado.anio }));
+      cabeza.appendChild(el("h3", { clase: "tarjeta-titulo", texto: "Localidades, " + anioDe(actual) }));
       if (claves.length > 1) {
         var sel = el("select", { "aria-label": "Indicador que se compara" });
         claves.forEach(function (k) { sel.appendChild(el("option", { value: k, texto: nombres[k] })); });
@@ -272,7 +280,7 @@
     dibujar();
   }
 
-  // Barras apiladas al 100 % en el año escogido: las partes de un todo (etapas, nivel educativo, ansiedad).
+  // Barras apiladas al 100 % en su año más reciente: las partes de un todo (etapas, nivel educativo, ansiedad).
   // partes: [{clave, nombre, color, textoOscuro}]. Filas: la localidad y, si no es Bogotá, Bogotá para comparar.
   function apilada(partes) {
     var cont = el("div", { clase: "apilada" });
@@ -298,7 +306,7 @@
         barra.appendChild(s);
         descripcion.push(p.nombre + " " + valor(p.clave, terr));
       });
-      barra.setAttribute("aria-label", terr + ", " + estado.anio + ": " + descripcion.join(", "));
+      barra.setAttribute("aria-label", terr + ", " + anioDe(partes[0].clave) + ": " + descripcion.join(", "));
       cont.appendChild(el("div", { clase: "apilada-fila" }, [el("span", { clase: "rotulo", texto: terr }), barra]));
     });
     var ley = el("ul", { clase: "leyenda" });
@@ -368,8 +376,8 @@
     var b = el("section", { clase: "bloque" }, [el("h2", { clase: "bloque-titulo", texto: titulo })]);
     if (bajada) b.appendChild(el("p", { clase: "bloque-bajada", texto: bajada }));
     (hijos || []).forEach(function (h) { if (h) b.appendChild(h); });
-    // Si alguna cifra del bloque lleva * (menos de 30 casos), la nota va al final. El ranking pone la suya.
-    if (!b.querySelector(".nota-pocos") && b.textContent.indexOf("*") >= 0) b.appendChild(notaPocos());
+    // Si alguna cifra del bloque lleva * (menos de 30 casos), la nota va al final, antes de la fuente. El ranking pone la suya
+    if (!b.querySelector(".nota-pocos") && b.textContent.indexOf("*") >= 0) b.insertBefore(notaPocos(), b.querySelector(".nota-fuente"));
     return b;
   }
 
@@ -381,7 +389,7 @@
     if (abierta) nav.scrollLeft = abierta.offsetLeft - nav.offsetLeft - (nav.clientWidth - abierta.offsetWidth) / 2;
   }
 
-  // Arma la página: encabezado, fila de localidad y año, contenido y cierre.
+  // Arma la página: encabezado, fila de localidad, contenido y cierre.
   function iniciar(seccion, titulo, dibujar) {
     inicial();
     document.body.setAttribute("data-seccion", seccion);
@@ -390,7 +398,7 @@
     // como en la Lupa anterior.
     var piezas = seccion === "inicio" ? [] : [encabezado(seccion)];
     if (titulo !== null) {
-      var controles = seccion === "fuentes" ? null : el("div", { clase: "controles" }, [selectorLocalidad(), selectorAnio()]);
+      var controles = seccion === "fuentes" ? null : el("div", { clase: "controles" }, [selectorLocalidad()]);
       piezas.push(el("div", { clase: "filtro" }, [el("div", { clase: "contenedor" }, [
         el("h1", { clase: "seccion-titulo", texto: titulo }), controles
       ])]));
@@ -407,9 +415,9 @@
 
   window.Lupa = {
     D: D, SECCIONES: SECCIONES, el: el, valor: valor, numero: numero, personas: personas, existeEnAnio: existeEnAnio,
-    aniosDe: aniosDe, miles: miles, decimal: decimal, tarjeta: tarjeta, dato: dato, ranking: ranking, apilada: apilada, barras: barras,
+    aniosDe: aniosDe, anioDe: anioDe, miles: miles, decimal: decimal, tarjeta: tarjeta, dato: dato, ranking: ranking, apilada: apilada, barras: barras,
     llamada: llamada, casos: casos, marcaCasos: marcaCasos, asterisco: asterisco,
-    mapa: mapa, bloque: bloque, aviso: aviso, iniciar: iniciar, selectorLocalidad: selectorLocalidad,
+    mapa: mapa, bloque: bloque, aviso: aviso, fuente: fuente, iniciar: iniciar, selectorLocalidad: selectorLocalidad,
     cambiarLocalidad: cambiarLocalidad, estado: estado
   };
 })();

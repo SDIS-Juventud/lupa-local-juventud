@@ -1,15 +1,8 @@
-// Sección 4: participación, en el año escogido. Las preguntas existen desde 2025.
+// Sección 4: participación, con la encuesta más reciente. Las preguntas existen desde 2025.
 Lupa.iniciar("participacion", "Participación", function (main, loc, anio) {
   "use strict";
   var L = Lupa, el = L.el, D = L.D;
 
-  if (!L.existeEnAnio("ha_participado")) {
-    main.appendChild(L.bloque("Espacios de participación", null, [
-      L.aviso("Las preguntas de participación son nuevas en la Encuesta Multipropósito 2025. Escoja " +
-        L.aniosDe("ha_participado").join(" o ") + " para verlas.")
-    ]));
-    return;
-  }
 
   // Como en Pobreza: jóvenes frente a toda la población del territorio escogido, fuerte y claro en el color de la
   // sección. Toda la población es la de 10 años y más, porque la pregunta se hace desde esa edad

@@ -1,4 +1,4 @@
-// Sección 3: salud integral y autocuidado, en el año escogido.
+// Sección 3: salud integral y autocuidado, en su año más reciente.
 Lupa.iniciar("salud", "Salud integral y autocuidado", function (main, loc, anio) {
   "use strict";
   var L = Lupa, el = L.el, D = L.D;
