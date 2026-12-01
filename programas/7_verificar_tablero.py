@@ -381,14 +381,19 @@ for conteo in ("muertes_15_29", "intentos_12_28", "consumo_abusivo", "discapacid
     if v["Bogotá"] < sum(n for t, n in v.items() if t != "Bogotá"):
         diferencias.append(f"Suma {conteo}: las localidades suman más que Bogotá")
 
-# 10. Casas de Juventud: las del tablero contra el directorio, por localidad y por nombre
+# 10. Casas de Juventud: las del tablero contra el directorio, por localidad, por nombre y por coordenadas
 directorio = fuentes_casas.leer()
 for terr in LOCALIDADES.values():
     comparar(f"Casas de Juventud | {terr}", sum(c["localidad"] == terr for c in datos["casas"]),
              sum(c["localidad"] == terr for c in directorio))
 if sorted(c["nombre"] for c in datos["casas"]) != sorted(c["nombre"] for c in directorio):
     diferencias.append("Casas de Juventud: los nombres del tablero no son los del directorio")
-sin_punto = [c["nombre"] for c in datos["casas"] if c["x"] is None]
+sin_punto = [c["nombre"] for c in datos["casas"] if c["lat"] is None]
+# el punto de cada Casa en el mapa de calles debe ser el del directorio, sin redondear
+del_directorio = {c["nombre"]: (c["lat"], c["lon"]) for c in directorio}
+for c in datos["casas"]:
+    if c["lat"] is not None and (c["lat"], c["lon"]) != del_directorio.get(c["nombre"]):
+        diferencias.append(f"Casas de Juventud: las coordenadas de {c['nombre']} no son las del directorio")
 if sin_punto:
     print(f"Casas de Juventud sin punto en el mapa (coordenadas fuera de su localidad): {', '.join(sin_punto)}")
 

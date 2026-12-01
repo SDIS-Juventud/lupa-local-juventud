@@ -44,7 +44,7 @@ Lupa.iniciar("fuentes", "Fuentes y notas", function (main) {
     fuente("SaluData, el Observatorio de Salud de Bogotá de la Secretaría Distrital de Salud",
       "Datos abiertos con los registros de salud de la ciudad. Dan los intentos de suicidio notificados (SISVECOS), el consumo abusivo notificado (VESPA), los nacimientos y las defunciones (estadísticas vitales DANE-RUAF-ND) y la certificación de discapacidad. Son de " + anioSalud + ", y los nacimientos, las defunciones y el consumo notificado son preliminares. La discapacidad es el registro acumulado de 2020 a " + anioDisc + "."),
     fuente("Directorio de Casas de Juventud de la Secretaría Distrital de Integración Social",
-      "Es el directorio que lleva el gestor de conocimiento de la Subdirección para la Juventud, con el nombre, la localidad, la dirección, el barrio y la ubicación de cada Casa. Da las Casas de Juventud de cada localidad y su mapa en Cultura y Casas de Juventud."),
+      "Es el directorio que lleva el gestor de conocimiento de la Subdirección para la Juventud, con el nombre, la localidad, la dirección, el barrio y la ubicación de cada Casa. Da las Casas de Juventud de cada localidad y su mapa en Cultura y Casas de Juventud. Las calles de ese mapa son de OpenStreetMap."),
 
     h("Quiénes son jóvenes"),
     p("Joven es toda persona de 14 a 28 años (Ley 1622 de 2013 y Ley 1885 de 2018). Las etapas son las de la Política Pública Distrital de Juventud: 14 a 17, 18 a 22 y 23 a 28 años."),

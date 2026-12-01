@@ -3,7 +3,8 @@
 Qué hace: lee insumos/cifras-lupa.xlsx, revisa cada fila (nombres de indicador y territorio, año, números en
     rango, filas repetidas y que las partes sumen el todo, también en la pirámide por edad y sexo), calcula lo
     derivado y escribe docs/data/datos.js. También pasa las hojas de las proyecciones de población de la SDP
-    (claves con _sdp) y arma el mapa de localidades a partir de originales/localidades.geojson.
+    (claves con _sdp) y arma el mapa de localidades a partir de originales/localidades.geojson. Los contornos para el
+    mapa de calles de las Casas de Juventud van aparte, en docs/data/localidades.js.
 Por qué existe: el tablero solo muestra lo que está en el Excel. Si alguien agrega un año, este
     programa revisa lo que se escribió antes de que llegue al tablero.
 Cómo se ejecuta: python programas/6_excel_a_tablero.py, desde cualquier carpeta. Si encuentra un problema dice
@@ -411,9 +412,10 @@ def dentro(lon, lat, anillos):
 
 
 def mapas(casas):
-    """El mapa en SVG de las 19 localidades urbanas. Sumapaz no va, porque las cifras son de Bogotá urbana.
-    El geojson trae los nombres mal codificados, por eso se une por el código de localidad. Las Casas de Juventud van
-    con la misma proyección; la que cae fuera de su localidad va en la lista pero no en el mapa."""
+    """El mapa en SVG de las 19 localidades urbanas y sus contornos en latitud y longitud para el mapa de calles de
+    las Casas de Juventud. Sumapaz no va, porque las cifras son de Bogotá urbana. El geojson trae los nombres mal
+    codificados, por eso se une por el código de localidad. La Casa que cae fuera de su localidad va en la lista
+    pero no en el mapa."""
     with open(GEOJSON, encoding="utf-8") as f:
         geo = json.load(f)
     anillos = {LOCALIDADES[int(ft["properties"]["codigo"])]: ft["geometry"]["coordinates"] for ft in geo["features"]
@@ -438,15 +440,15 @@ def mapas(casas):
                     partes.append("M" + "L".join(f"{x:g},{y:g}" for x, y in pts) + "Z")
             caminos[n] = "".join(partes)
         vistas[vista] = {"ancho": round((max(xs) - min(xs)) * escala), "alto": 400, "caminos": caminos}
+    # mapa de calles: [lat, lon] como los pide Leaflet, simplificado a unos 6 metros para que pese ~100 KB y no 2 MB
+    contornos = {n: [[[round(lat, 5), round(lon, 5)] for lon, lat in simplificar(anillo, 0.00005)] for anillo in anillos[n]]
+                 for n in sorted(anillos)}
     for c in casas:
-        c["x"] = c["y"] = None
-        if dentro(c["lon"], c["lat"], anillos[c["localidad"]]):
-            c["x"], c["y"] = round((c["lon"] * coseno - x0) * escala, 1), round((-c["lat"] - y0) * escala, 1)
-        else:
+        if not dentro(c["lon"], c["lat"], anillos[c["localidad"]]):
+            c["lat"] = c["lon"] = None
             print(f"Ojo: las coordenadas de la Casa de Juventud {c['nombre']} caen fuera de {c['localidad']}. "
                   "Va en la lista pero no en el mapa hasta que se corrijan en el directorio.")
-        del c["lat"], c["lon"]
-    return vistas
+    return vistas, contornos
 
 
 def main():
@@ -473,17 +475,22 @@ def main():
     anios = sorted({a for i in indicadores.values() for t in i["v"].values() for a in t})
     # año de la encuesta que muestra el tablero: el más reciente de los indicadores de la Multipropósito
     anio_encuesta = max(a for c in CATALOGO for t in indicadores[c["clave"]]["v"].values() for a in t)
+    mapa, contornos = mapas(casas)
     datos = {"generado": date.today().isoformat(), "anios": anios, "anio_encuesta": anio_encuesta, "territorios": TERRITORIOS,
              "indicadores": indicadores, "piramide": piramide, "piramide_porcentaje": porcentajes_piramide(piramide),
              "piramide_casos": piramide_casos,
              "piramide_sdp": piramide_sdp, "piramide_sdp_porcentaje": porcentajes_piramide(piramide_sdp),
-             "actividad": actividad, "embarazo": embarazo, "utiem": utiem, "mapa": mapas(casas), "casas": casas,
+             "actividad": actividad, "embarazo": embarazo, "utiem": utiem, "mapa": mapa, "casas": casas,
              "casas_fuente": fuente_casas}
     os.makedirs(os.path.dirname(SALIDA), exist_ok=True)
     texto = json.dumps(datos, ensure_ascii=False, separators=(",", ":"))
     with open(SALIDA, "w", encoding="utf-8") as f:
         f.write("// Archivo generado por programas/6_excel_a_tablero.py a partir de insumos/cifras-lupa.xlsx. No se edita a mano.\n")
         f.write("window.LUPA = " + texto + ";\n")
+    # va aparte porque solo lo usa Cultura y Casas; así las demás páginas no cargan los contornos
+    with open(os.path.join(os.path.dirname(SALIDA), "localidades.js"), "w", encoding="utf-8") as f:
+        f.write("// Archivo generado por programas/6_excel_a_tablero.py a partir de originales/localidades.geojson. No se edita a mano.\n")
+        f.write("window.LUPA_LOCALIDADES = " + json.dumps(contornos, ensure_ascii=False, separators=(",", ":")) + ";\n")
     cifras = sum(1 for i in indicadores.values() for t in i["v"].values() for v in t.values())
     print(f"Tablero actualizado: {SALIDA} | años: {', '.join(map(str, anios))} | indicadores: {len(indicadores)} | "
           f"cifras: {cifras} | UTIEM: {sum(len(v) for v in utiem.values())} | tamaño: {len(texto) / 1024:.0f} KB")

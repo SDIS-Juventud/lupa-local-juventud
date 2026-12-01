@@ -386,18 +386,35 @@ main.contenedor { padding-top: 64px; padding-bottom: 56px; }
 .mapa path { fill: var(--mapa); stroke: var(--blanco); stroke-width: 0.8; cursor: pointer; }
 .mapa path:hover { fill: var(--resto); }
 .mapa path.activa { fill: var(--acento-osc); }
-.mapa .nota-mapa { font-size: 13px; color: var(--texto-2); margin: 8px 0 0; text-align: center; }
-/* Casas de Juventud (Cultura y Casas): puntos en el azul de Casas; los de las demás localidades, más suaves. La
-   localidad escogida va en el naranja claro, para que los puntos se vean encima */
-.mapa circle.punto { fill: var(--casas); stroke: var(--blanco); stroke-width: 1.2; opacity: 0.4; cursor: pointer; }
-.mapa circle.punto-activo { opacity: 1; }
-.mapa-casas .mapa path.activa { fill: var(--acento-cla); }
+.mapa .nota-mapa, .mapa-casas .nota-mapa { font-size: 13px; color: var(--texto-2); margin: 8px 0 0; text-align: center; }
+/* Casas de Juventud (Cultura y Casas): mapa de calles de Leaflet, como el del gestor de conocimiento. El fondo de
+   OpenStreetMap va en gris con el filtro del gestor, para que no compita con las localidades ni con los puntos; el
+   filtro toca solo las teselas. Leaflet pinta polígonos y círculos con atributos, y estas reglas les ponen los colores */
+.mapa-calles { height: 440px; background: #f4f4f4; font-family: inherit; font-size: 13px; border-radius: 6px; }
+.mapa-calles .leaflet-tile-pane { filter: grayscale(100%) brightness(1.04); opacity: 0.6; }
+.mapa-calles path.zona { fill: var(--mapa); fill-opacity: 0.2; stroke: var(--texto-2); stroke-width: 1; }
+.mapa-calles path.zona:hover { fill-opacity: 0.45; }
+/* la localidad escogida va en el naranja claro, para que los puntos se vean encima; los de las demás, más suaves */
+.mapa-calles path.zona-activa, .mapa-calles path.zona-activa:hover { fill: var(--acento-cla); fill-opacity: 0.35; stroke: var(--acento-osc);
+  stroke-width: 2; cursor: grab; }
+.mapa-calles path.casa { fill: var(--casas); fill-opacity: 1; stroke: var(--blanco); stroke-width: 1.5; opacity: 0.4; }
+.mapa-calles path.casa-propia { opacity: 1; }
+/* las sombras de Leaflet son más fuertes que las del tablero */
+.mapa-calles .leaflet-bar { box-shadow: none; border: 1px solid var(--resto); }
+.mapa-calles .leaflet-popup-content-wrapper, .mapa-calles .leaflet-popup-tip { box-shadow: var(--sombra); }
+.mapa-calles .leaflet-tooltip { box-shadow: none; border-color: var(--resto); font-size: 13px; }
+.casa-ventana { display: grid; gap: 2px; font-size: 13px; color: var(--texto-2); }
+.casa-ventana strong { font-size: 14px; font-weight: 600; color: var(--casas); }
 .leyenda-casas { justify-content: center; margin-top: 12px; }
 .leyenda-casas i.punto-leyenda { border-radius: 50%; background: var(--casas); }
 .leyenda-casas i.punto-leyenda.otras { opacity: 0.4; }
 .casas-lista { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 14px; }
 .casas-lista li { display: grid; gap: 2px; font-size: 15px; }
 .casas-lista strong { font-weight: 600; }
+/* el nombre de una Casa con punto es un botón que acerca el mapa: se ve como el texto */
+.casas-lista .casa-ir { justify-self: start; font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0;
+  text-align: left; cursor: pointer; }
+.casas-lista .casa-ir:hover, .casas-lista .casa-ir:focus-visible { text-decoration: underline; }
 .casas-lista span { font-size: 14px; color: var(--texto-2); }
 .casas-lista-bogota { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
 
@@ -473,6 +490,7 @@ body[data-seccion="inicio"] main { padding-top: 10px; }
   .laboral-col, .laboral-partes .laboral-parte { flex: none; min-width: 0; }
   /* En una columna el mapa vuelve a su alto normal, porque ya no tiene cifras al lado. */
   .apertura-mapa .mapa svg { flex: none; height: auto; max-height: 360px; }
+  .mapa-calles { height: 340px; }
   main.contenedor { padding-top: 36px; }
   .bloque { margin-bottom: 64px; }
   .bloque-bajada { margin-bottom: 24px; }

@@ -19,7 +19,7 @@ El programa maestro corre los demás en orden:
 2. `3_preparar_base.py` arma la base de Bogotá urbana de cada año y define las variables.
 3. `4_calcular_estimaciones.py` calcula todas las cifras y las deja en `resultados/estimaciones.csv`.
 4. `5_crear_excel_cifras.py` pasa las cifras a `insumos/cifras-lupa.xlsx`, junto con las de las proyecciones de población que están en `originales/proyecciones-sdp/`, las de la SED, las de SaluData y el directorio de Casas de Juventud de `originales/casas-juventud/`. Si el Excel ya existe no lo toca; con `--reemplazar` lo rehace y guarda antes una copia.
-5. `6_excel_a_tablero.py` revisa el Excel y escribe `docs/data/datos.js`, que es lo que lee el tablero.
+5. `6_excel_a_tablero.py` revisa el Excel y escribe `docs/data/datos.js`, que es lo que lee el tablero, y `docs/data/localidades.js`, con los contornos de las localidades para el mapa de calles de las Casas de Juventud.
 6. `7_verificar_tablero.py` compara cada cifra del tablero con las calculadas.
 7. `8_marcar_versiones.py` pone en cada página la versión de los archivos que pide, para que el navegador no mezcle archivos viejos con nuevos después de publicar.
 
@@ -37,5 +37,7 @@ La hoja Léeme del Excel explica los pasos. Si se cambia algo en `docs/js` o `do
 ## Lo demás
 
 `catalogo_indicadores.py` tiene la lista de indicadores del tablero. `fuentes_educacion.py`, `fuentes_salud.py` y `fuentes_casas.py` leen la SED, SaluData y el directorio de Casas de Juventud. `nombres_territorio.py` corrige los nombres de UPZ y UTIEM. `preparar_portada.py` recorta la imagen de la portada y `preparar_encabezado.py` hace el borde rasgado del encabezado de las secciones; los dos se corren aparte.
+
+El mapa de calles de Cultura y Casas de Juventud usa Leaflet 1.9.4, copiado en `docs/js/leaflet.js` y `docs/css/leaflet.css`, con el fondo de OpenStreetMap.
 
 Las proyecciones de población traen los años hasta el último que publica la SDP, y la página muestra sola el del año en curso. No hay que actualizarlas cada año, solo cuando la SDP publique un corte nuevo.

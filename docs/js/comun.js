@@ -396,8 +396,7 @@
 
   // Mapa de las 19 localidades urbanas. Con conNombre en false no escribe el nombre de la localidad debajo,
   // para cuando ya va en el título.
-  // puntos: [{nombre, localidad, x, y}], las Casas de Juventud. Los de la localidad escogida van encima y más fuertes
-  function mapa(conNombre, puntos) {
+  function mapa(conNombre) {
     var loc = estado.loc;
     var vista = D.mapa.bogota;
     var ns = "http://www.w3.org/2000/svg";
@@ -415,20 +414,6 @@
       p.addEventListener("click", function () { cambiarLocalidad(n); });
       svg.appendChild(p);
     });
-    (puntos || []).filter(function (q) { return q.x !== null; })
-      .sort(function (a, b) { return (a.localidad === loc) - (b.localidad === loc); })
-      .forEach(function (q) {
-        var c = document.createElementNS(ns, "circle");
-        c.setAttribute("cx", q.x);
-        c.setAttribute("cy", q.y);
-        c.setAttribute("r", 5);
-        c.setAttribute("class", "punto" + (loc === "Bogotá" || q.localidad === loc ? " punto-activo" : ""));
-        var t = document.createElementNS(ns, "title");
-        t.textContent = q.nombre + ", " + q.localidad;
-        c.appendChild(t);
-        c.addEventListener("click", function () { cambiarLocalidad(q.localidad); });
-        svg.appendChild(c);
-      });
     var cont = el("div", { clase: "mapa" }, [svg]);
     var nota = loc === "Bogotá" ? "Haz clic en una localidad para verla." : (conNombre === false ? null : loc);
     if (nota) cont.appendChild(el("p", { clase: "nota-mapa", texto: nota }));
