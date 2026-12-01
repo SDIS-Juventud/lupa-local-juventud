@@ -27,7 +27,8 @@ TERRITORIOS = ["Bogotá"] + sorted(LOCALIDADES.values())
 ANIO_ENCUESTA = 2025
 
 UNIDADES = {"porcentaje": "Porcentaje (0 a 100)", "media": "Promedio (0 a 10)", "personas": "Número de personas",
-            "puntaje": "Puntaje (0 a 500)"}
+            "puntaje": "Puntaje (0 a 500)", "por_mil": "Por cada 1.000", "por_10mil": "Por cada 10.000",
+            "por_100mil": "Por cada 100.000", "numero": "Número"}
 
 
 def ind(clave, hoja, nombre, medida, quienes, tema, tabla_loc, tabla_bog, indicador, categoria="", grupo_loc=None,
@@ -200,7 +201,24 @@ CATALOGO_SED = [{"clave": f"{tasa}_media_{sector}", "hoja": HOJA_SED, "medida": 
      "quienes": "Evaluados de los colegios privados que quedan en la localidad; Personas es el número de evaluados"},
 ]
 
-TODOS = CATALOGO + CATALOGO_SDP + CATALOGO_SED
+# Salud con los archivos de SaluData; los lee fuentes_salud.py. Las tasas van sobre las proyecciones del mismo año
+HOJA_SALUD = "Salud (SaluData)"
+CATALOGO_SALUD = [
+    {"clave": "fecundidad_15_19", "hoja": HOJA_SALUD, "medida": "por_mil", "nombre": "Tasa de fecundidad de 15 a 19 años",
+     "quienes": "Nacidos vivos de madres de 15 a 19 años por cada 1.000 mujeres de esa edad, como la publica SaluData; Personas son los nacidos vivos"},
+    {"clave": "fecundidad_10_14", "hoja": HOJA_SALUD, "medida": "por_mil", "nombre": "Tasa de fecundidad de 10 a 14 años",
+     "quienes": "Nacidos vivos de madres de 10 a 14 años por cada 1.000 mujeres de esa edad, como la publica SaluData; Personas son los nacidos vivos"},
+    {"clave": "mortalidad_15_29", "hoja": HOJA_SALUD, "medida": "por_100mil", "nombre": "Tasa de mortalidad de 15 a 29 años",
+     "quienes": "Muertes de residentes de 15 a 29 años por cada 100.000 personas de esa edad; Personas son las muertes"},
+    {"clave": "intentos_suicidio", "hoja": HOJA_SALUD, "medida": "por_10mil", "nombre": "Intentos de suicidio notificados de 12 a 28 años",
+     "quienes": "Intentos notificados a SISVECOS de residentes de 12 a 28 años por cada 10.000 personas de esa edad; Personas son los intentos"},
+    {"clave": "consumo_abusivo", "hoja": HOJA_SALUD, "medida": "numero", "nombre": "Casos notificados de consumo abusivo de sustancias",
+     "quienes": "Casos de adolescentes y jóvenes notificados a VESPA; no es el número de jóvenes que consumen"},
+    {"clave": "discapacidad_certificada", "hoja": HOJA_SALUD, "medida": "numero", "nombre": "Jóvenes con discapacidad certificada",
+     "quienes": "Personas certificadas desde 2020 que tenían de 14 a 28 años al certificarse"},
+]
+
+TODOS = CATALOGO + CATALOGO_SDP + CATALOGO_SED + CATALOGO_SALUD
 POR_NOMBRE = {(i["hoja"], i["nombre"]): i for i in TODOS}
 POR_CLAVE = {i["clave"]: i for i in TODOS}
 assert len(POR_NOMBRE) == len(TODOS) == len(POR_CLAVE), "Hay nombres o claves repetidos en el catálogo"

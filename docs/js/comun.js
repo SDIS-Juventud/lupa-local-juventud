@@ -25,7 +25,8 @@
     return (negativo ? "-" : "") + agrupar(partes[0]) + (partes[1] ? "," + partes[1] : "");
   }
   function miles(x) { return decimal(x, 0); }
-  function decimalesDe(ind) { return ind.medida === "media" ? 2 : ind.medida === "personas" ? 0 : 1; }
+  // la fecundidad (por mil) va con dos decimales, como la publica SaluData
+  function decimalesDe(ind) { return ind.medida === "media" || ind.medida === "por_mil" ? 2 : ind.medida === "personas" || ind.medida === "numero" ? 0 : 1; }
 
   // ---------- Lectura de cifras: indicador, territorio y año ----------
   function celda(mapa, terr, anio) {
@@ -177,7 +178,10 @@
         "Las cifras son estimaciones de una encuesta por muestreo; este tablero no considera los coeficientes de variación. " +
         "«Sin dato» indica que la encuesta no tiene esa cifra." +
         (seccion === "educacion" ? " Los colegios salen de la Secretaría de Educación del Distrito (" +
-          anioDe("aprobacion_media_oficial") + " y " + anioDe("saber11_oficial") + ")." : "");
+          anioDe("aprobacion_media_oficial") + " y " + anioDe("saber11_oficial") + ")." : "") +
+        (seccion === "salud" ? " Los intentos de suicidio, el consumo notificado, la fecundidad y la mortalidad salen de SaluData, de la " +
+          "Secretaría Distrital de Salud (" + anioDe("fecundidad_15_19") + "), y la discapacidad certificada, del " +
+          "registro de 2020 a " + anioDe("discapacidad_certificada") + "." : "");
     var notas = el("div", { clase: "contenedor notas" }, [
       el("p", { texto: fuente }),
       el("p", {}, [el("a", { href: "fuentes.html", "data-con-localidad": "", texto: "Fuentes y notas" })])

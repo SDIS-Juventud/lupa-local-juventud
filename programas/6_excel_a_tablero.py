@@ -32,8 +32,8 @@ sys.stdout.reconfigure(encoding="utf-8")
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
 sys.path.insert(0, AQUI)
-from catalogo_indicadores import (CATALOGO, CATALOGO_SDP, CATALOGO_SED, EDADES, EMBARAZO, HOJA_SDP, HOJA_SED,  # noqa: E402
-                                  HOJAS, LOCALIDADES, POR_NOMBRE, SEXOS, TERRITORIOS)
+from catalogo_indicadores import (CATALOGO, CATALOGO_SALUD, CATALOGO_SDP, CATALOGO_SED, EDADES, EMBARAZO,  # noqa: E402
+                                  HOJA_SALUD, HOJA_SDP, HOJA_SED, HOJAS, LOCALIDADES, POR_NOMBRE, SEXOS, TERRITORIOS)
 
 argumentos = argparse.ArgumentParser(description="Pasa las cifras del Excel al tablero.")
 argumentos.add_argument("--excel", default=os.path.join(RAIZ, "insumos", "cifras-lupa.xlsx"))
@@ -41,7 +41,8 @@ argumentos.add_argument("--salida", default=os.path.join(RAIZ, "docs", "data", "
 ARG = argumentos.parse_args()
 EXCEL, SALIDA = ARG.excel, ARG.salida
 GEOJSON = os.path.join(RAIZ, "originales", "localidades.geojson")
-TOPE = {"porcentaje": 100, "media": 10, "personas": None, "puntaje": 500}
+TOPE = {"porcentaje": 100, "media": 10, "personas": None, "puntaje": 500, "por_mil": 1000, "por_10mil": 10000,
+        "por_100mil": 100000, "numero": None}
 problemas = []
 
 
@@ -99,8 +100,8 @@ def como_anio(hoja, fila, x):
 
 def leer_indicadores():
     indicadores = {c["clave"]: {"nombre": c["nombre"], "medida": c["medida"], "v": {}, "t": {}, "n": {}}
-                   for c in CATALOGO + CATALOGO_SDP + CATALOGO_SED}
-    for hoja in HOJAS + [HOJA_SDP, HOJA_SED]:
+                   for c in CATALOGO + CATALOGO_SDP + CATALOGO_SED + CATALOGO_SALUD}
+    for hoja in HOJAS + [HOJA_SDP, HOJA_SED, HOJA_SALUD]:
         d = leer(hoja, ["Indicador", "Territorio", "Año", "Valor", "Personas", "Casos"])
         vistos = {}
         for _, f in d.iterrows():
@@ -120,7 +121,7 @@ def leer_indicadores():
                 problema(hoja, fila, f"repite la cifra de la fila {vistos[llave]} ({f['Indicador']}, {f['Territorio']}, {anio}).")
                 continue
             vistos[llave] = fila
-            valor = como_numero(hoja, fila, "Valor", f["Valor"], entero=c["medida"] == "personas", tope=TOPE[c["medida"]])
+            valor = como_numero(hoja, fila, "Valor", f["Valor"], entero=c["medida"] in ("personas", "numero"), tope=TOPE[c["medida"]])
             personas = como_numero(hoja, fila, "Personas", f["Personas"], entero=True)
             casos = como_numero(hoja, fila, "Casos", f["Casos"], entero=True)
             ind = indicadores[c["clave"]]

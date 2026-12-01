@@ -356,8 +356,7 @@ body[data-seccion="inicio"] main { padding-top: 10px; }
 /* En el inicio el mapa va más grande y pegado al borde derecho. */
 .portada .mapa svg { width: auto; max-width: 100%; height: 520px; max-height: none; margin: 0 0 0 auto; }
 .portada .mapa .nota-mapa { text-align: right; }
-/* Cinco secciones en una fila en pantallas anchas. */
-/* seis botones: tres por fila en pantallas anchas, uno por fila en el celular */
+/* Seis botones: tres por fila en pantallas anchas, uno por fila en el celular */
 .secciones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 /* Botones de sección del inicio, tal cual los de la Lupa anterior: solo el nombre, fondo gris claro, texto
    marino y sombra plana marino. */

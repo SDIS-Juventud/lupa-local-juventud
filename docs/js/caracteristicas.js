@@ -17,7 +17,6 @@ Lupa.iniciar("caracteristicas", "Características de los jóvenes", function (ma
     etnico_indigena: "% de jóvenes que se reconocen como indígenas",
     etnico_negro: "% de jóvenes que se reconocen como negros, mulatos, afrodescendientes o afrocolombianos",
     etnico_otro: "% de jóvenes que se reconocen como raizales, palenqueros o Rrom",
-    discapacidad: "% de jóvenes con discapacidad",
     orientacion_diversa: "% de jóvenes de 18 a 28 años que se reconocen como homosexuales o bisexuales"
   };
 
@@ -63,7 +62,6 @@ Lupa.iniciar("caracteristicas", "Características de los jóvenes", function (ma
     L.dato("etnico_indigena", { titulo: NOMBRES.etnico_indigena }),
     L.dato("etnico_negro", { titulo: NOMBRES.etnico_negro }),
     L.dato("etnico_otro", { titulo: NOMBRES.etnico_otro }),
-    L.dato("discapacidad", { titulo: NOMBRES.discapacidad }),
     L.dato("orientacion_diversa", { titulo: NOMBRES.orientacion_diversa })
   ]), L.fuente("SDP, Encuesta Multipropósito " + anio + ".")]));
 
