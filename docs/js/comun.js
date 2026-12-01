@@ -329,18 +329,20 @@
                                      "aria-label": etiqueta, texto: numero })]);
   }
 
-  // Barras horizontales simples de 0 a 100, con la línea de Bogotá. Cada fila puede llevar una clase que cambia el
+  // Barras horizontales simples, con la línea de Bogotá. Van de 0 a 100, o de 0 a tope cuando la cifra es una
+  // tasa o un porcentaje bajo (Salud). Cada fila puede llevar una clase que cambia el
   // color de su barra ("localidad-total" en Pobreza y Participación; los colores están en estilos.css).
-  function barras(items) {
+  function barras(items, tope) {
+    tope = tope || 100;
     var lista = el("ul", { clase: "barras" });
     items.forEach(function (x) {
       var pista = el("div", { clase: "pista" });
       var b = el("div", { clase: "barra" });
-      b.style.width = (x.v === null ? 0 : x.v) + "%";
+      b.style.width = (x.v === null ? 0 : 100 * x.v / tope) + "%";
       pista.appendChild(b);
       if (x.ref !== null && x.ref !== undefined) {
         var r = el("div", { clase: "referencia" });
-        r.style.left = x.ref + "%";
+        r.style.left = 100 * x.ref / tope + "%";
         pista.appendChild(r);
       }
       var hijos = [el("div", { clase: "fila-texto" }, [el("span", { texto: x.nombre }), el("strong", { texto: x.texto || "Sin dato" })]), pista];
