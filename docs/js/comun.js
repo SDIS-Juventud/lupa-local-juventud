@@ -39,7 +39,7 @@
   function numero(clave, terr, anio) { return celda(D.indicadores[clave].v, terr, anio === undefined ? anioDe(clave) : anio); }
   function personas(clave, terr, anio) { return celda(D.indicadores[clave].t, terr, anio === undefined ? anioDe(clave) : anio); }
   // Cifras que salen de menos de 30 casos de la muestra: llevan * y su bloque lleva la nota (notaPocos)
-  var POCOS_CASOS = 30, NOTA_POCOS = "* Menos de 30 casos muestrales.";
+  var POCOS_CASOS = 30, NOTA_POCOS = "* Muestra pequeña, de menos de 30 casos.";
   function marcaCasos(n) { return n !== null && n !== undefined && n < POCOS_CASOS ? "*" : ""; }
   function casos(clave, terr, anio) {
     var n = D.indicadores[clave].n;
@@ -177,10 +177,10 @@
       "Fuentes: la población sale de las proyecciones de población para " + anioDe("jovenes_sdp") + " de la Secretaría " +
         "Distrital de Planeación y el DANE, actualización de agosto de 2025, con base en el CNPV 2018; incluyen la zona " +
         "rural, y Bogotá incluye Sumapaz. El enfoque diferencial sale de los microdatos de la " + encuesta + ", una " +
-        "encuesta por muestreo; este tablero no considera los coeficientes de variación." :
+        "encuesta por muestreo." :
       "Fuente: elaboración propia con los microdatos de la " + encuesta + ". " +
         "Datos expandidos con proyecciones de población con base en el CNPV 2018. " +
-        "Las cifras son estimaciones de una encuesta por muestreo; este tablero no considera los coeficientes de variación. " +
+        "Las cifras son estimaciones de una encuesta por muestreo. " +
         "«Sin dato» indica que la encuesta no tiene esa cifra." +
         (seccion === "educacion" ? " Los colegios salen de la Secretaría de Educación del Distrito (" +
           anioDe("aprobacion_media_oficial") + " y " + anioDe("saber11_oficial") + ")." : "") +
