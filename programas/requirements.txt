@@ -5,3 +5,4 @@ pyreadstat
 openpyxl
 xlsxwriter
 pillow
+pymupdf

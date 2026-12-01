@@ -67,15 +67,16 @@
         (casas.length === 1 ? "Casa de Juventud en " : "Casas de Juventud en "),
         el("span", { clase: "sin-corte" }, [loc === "Bogotá" ? "localidades" : loc, L.llamada("3", "casas-juventud", "Nota sobre las Casas de Juventud")])])
     ]);
-    var caja = el("div", { clase: "mapa-calles" });
+    var caja = el("div", { clase: "mapa-calles", role: "region", "aria-label": "Mapa de las Casas de Juventud" });
     var marcas = {};
-    // el nombre de una Casa con punto es un botón que acerca el mapa hasta ella
+    // el nombre de una Casa con punto es un botón que acerca el mapa hasta ella. En Bogotá la localidad va primero,
+    // porque la lista está en ese orden, y se lee por columnas
     var lista = casas.length ? el("ul", { clase: "casas-lista" + (loc === "Bogotá" ? " casas-lista-bogota" : "") }, casas.map(function (c) {
       var nombre = c.lat === null ? el("strong", { texto: c.nombre }) :
-        el("button", { clase: "casa-ir", type: "button", title: "Ver en el mapa", texto: c.nombre });
+        el("button", { clase: "casa-ir", type: "button", "aria-label": c.nombre + ", ver en el mapa", texto: c.nombre });
       if (c.lat !== null) nombre.addEventListener("click", function () { irA(c.nombre); });
-      return el("li", {}, [nombre,
-        el("span", { texto: loc === "Bogotá" ? c.localidad : c.direccion + (c.barrio ? ", barrio " + c.barrio : "") })]);
+      return el("li", {}, loc === "Bogotá" ? [el("span", { texto: c.localidad }), nombre] :
+        [nombre, el("span", { texto: c.direccion + (c.barrio ? ", barrio " + c.barrio : "") })]);
     })) : null;
     // la leyenda de la localidad va solo si alguna de sus Casas tiene punto en el mapa
     var conPunto = casas.some(function (c) { return c.lat !== null; });
@@ -101,6 +102,10 @@
     Leaflet.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(m);
+    // el crédito de Leaflet va sin la bandera, que es lo único amarillo de la pieza
+    m.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    // de cerca la localidad escogida queda solo con su borde, para que el relleno no tape las calles
+    m.on("zoomend", function () { caja.classList.toggle("cerca", m.getZoom() >= 15); });
     var contornos = window.LUPA_LOCALIDADES, zonas = [], escogida = null;
     Object.keys(contornos).forEach(function (n) {
       // los colores van en el CSS, con la clase
@@ -120,13 +125,21 @@
             c.direccion ? el("span", { texto: c.direccion }) : null, c.barrio ? el("span", { texto: "Barrio " + c.barrio }) : null]))
           .addTo(m);
       });
-    m.fitBounds((escogida || Leaflet.featureGroup(zonas)).getBounds(), { padding: [12, 12] });
+    function encuadrar() { m.fitBounds((escogida || Leaflet.featureGroup(zonas)).getBounds(), { padding: [12, 12] }); }
+    encuadrar();
 
+    // Desde la lista el mapa se acerca a la Casa; al cerrar su ventana vuelve a toda la localidad
+    var volver = false;
+    m.on("popupclose", function () { if (volver) { volver = false; encuadrar(); } });
     function irA(nombre) {
       var marca = marcas[nombre];
-      caja.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      volver = false;
+      m.closePopup();
+      var quieto = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      caja.scrollIntoView({ behavior: quieto ? "auto" : "smooth", block: "nearest" });
       m.setView(marca.getLatLng(), 16);
       marca.openPopup();
+      volver = true;
     }
 
     // En el orden de los bloques: las dos cifras grandes y las cinco actividades

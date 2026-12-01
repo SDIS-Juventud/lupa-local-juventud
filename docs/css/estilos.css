@@ -92,17 +92,21 @@ a { color: inherit; }
 
 /* Botones de sección: el mismo gris claro y texto marino de los del inicio. La sombra plana va en verde lima,
    porque la sombra marino del inicio no se ve sobre el gris oscuro. El de la sección abierta va en marino con
-   texto verde lima. La casita lleva al inicio. */
+   texto verde lima. */
 .navegacion { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; padding: 0 4px 4px 0; }
-.navegacion a {
+.navegacion a, .atajo {
   display: flex; align-items: center; font-family: "Figtree", sans-serif; font-weight: 600; font-size: 14px;
   text-decoration: none; padding: 8px 14px; border-radius: 12px; background: var(--boton); color: var(--marino);
   box-shadow: 3px 3px 0 var(--lima); transition: transform 0.15s, box-shadow 0.15s;
 }
-.navegacion a:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--lima); }
-.navegacion a.casita { padding: 6px 10px; }
-.navegacion a.casita svg { display: block; }
-.navegacion a[aria-current="page"] { background: var(--marino); color: var(--lima); }
+.navegacion a:hover, .atajo:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--lima); }
+.navegacion a[aria-current="page"], .atajo[aria-current="page"] { background: var(--marino); color: var(--lima); }
+/* Casita (al inicio) e interrogación (a Fuentes y notas), redondas y a la derecha del nombre, como la interrogación
+   del CIJ. Así las siete secciones caben en una fila en pantallas de 1.300 px */
+.atajos { display: flex; gap: 14px; margin-left: auto; padding: 0 4px 4px 0; }
+.atajo { justify-content: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+.atajo svg { display: block; }
+.atajo-ayuda { font-size: 22px; line-height: 1; }
 
 /* Fila de la localidad: el único filtro, arriba de todo lo que cambia con él */
 .filtro { background: var(--fondo-apoyo); }
@@ -390,19 +394,23 @@ main.contenedor { padding-top: 64px; padding-bottom: 56px; }
 /* Casas de Juventud (Cultura y Casas): mapa de calles de Leaflet, como el del gestor de conocimiento. El fondo de
    OpenStreetMap va en gris con el filtro del gestor, para que no compita con las localidades ni con los puntos; el
    filtro toca solo las teselas. Leaflet pinta polígonos y círculos con atributos, y estas reglas les ponen los colores */
-.mapa-calles { height: 440px; background: #f4f4f4; font-family: inherit; font-size: 13px; border-radius: 6px; }
+.mapa-calles { height: 440px; background: var(--fondo-apoyo); font-family: inherit; font-size: 13px; border-radius: 6px; }
 .mapa-calles .leaflet-tile-pane { filter: grayscale(100%) brightness(1.04); opacity: 0.6; }
 .mapa-calles path.zona { fill: var(--mapa); fill-opacity: 0.2; stroke: var(--texto-2); stroke-width: 1; }
 .mapa-calles path.zona:hover { fill-opacity: 0.45; }
 /* la localidad escogida va en el naranja claro, para que los puntos se vean encima; los de las demás, más suaves */
 .mapa-calles path.zona-activa, .mapa-calles path.zona-activa:hover { fill: var(--acento-cla); fill-opacity: 0.35; stroke: var(--acento-osc);
   stroke-width: 2; cursor: grab; }
+.mapa-calles.cerca path.zona-activa { fill-opacity: 0; }
 .mapa-calles path.casa { fill: var(--casas); fill-opacity: 1; stroke: var(--blanco); stroke-width: 1.5; opacity: 0.4; }
 .mapa-calles path.casa-propia { opacity: 1; }
 /* las sombras de Leaflet son más fuertes que las del tablero */
 .mapa-calles .leaflet-bar { box-shadow: none; border: 1px solid var(--resto); }
 .mapa-calles .leaflet-popup-content-wrapper, .mapa-calles .leaflet-popup-tip { box-shadow: var(--sombra); }
-.mapa-calles .leaflet-tooltip { box-shadow: none; border-color: var(--resto); font-size: 13px; }
+.mapa-calles .leaflet-tooltip { box-shadow: none; border-color: var(--resto); font-size: 13px; color: var(--texto); }
+/* lo que Leaflet trae en otras letras y en su azul */
+.mapa-calles .leaflet-control-zoom a, .mapa-calles .leaflet-popup-close-button { font-family: "Figtree", sans-serif; color: var(--texto); }
+.mapa-calles .leaflet-control-attribution a { color: var(--texto-2); }
 .casa-ventana { display: grid; gap: 2px; font-size: 13px; color: var(--texto-2); }
 .casa-ventana strong { font-size: 14px; font-weight: 600; color: var(--casas); }
 .leyenda-casas { justify-content: center; margin-top: 12px; }
@@ -411,12 +419,16 @@ main.contenedor { padding-top: 64px; padding-bottom: 56px; }
 .casas-lista { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 14px; }
 .casas-lista li { display: grid; gap: 2px; font-size: 15px; }
 .casas-lista strong { font-weight: 600; }
-/* el nombre de una Casa con punto es un botón que acerca el mapa: se ve como el texto */
-.casas-lista .casa-ir { justify-self: start; font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0;
-  text-align: left; cursor: pointer; }
-.casas-lista .casa-ir:hover, .casas-lista .casa-ir:focus-visible { text-decoration: underline; }
+/* el nombre de una Casa con punto es un botón que acerca el mapa: un subrayado suave dice que se puede tocar, también
+   en el celular, y se oscurece al pasar el mouse. El relleno con margen negativo agranda el área de toque */
+.casas-lista .casa-ir { justify-self: start; font: inherit; font-weight: 600; color: inherit; background: none; border: 0;
+  padding: 3px 0; margin: -3px 0; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--resto);
+  text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.casas-lista .casa-ir:hover, .casas-lista .casa-ir:focus-visible { text-decoration-color: currentColor; }
 .casas-lista span { font-size: 14px; color: var(--texto-2); }
-.casas-lista-bogota { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+/* En Bogotá, dos columnas que se leen de arriba abajo, para que el orden por localidad no quede en zigzag */
+.casas-lista-bogota { display: block; columns: 2; column-gap: 32px; }
+.casas-lista-bogota li { break-inside: avoid; margin-bottom: 14px; }
 
 /* Inicio: la portada de Comunicaciones, tal cual, a todo el ancho de la pantalla. La imagen mide 1.306 px de
    ancho, así que en pantallas más anchas se agranda y pierde algo de nitidez. */
@@ -467,7 +479,13 @@ body[data-seccion="inicio"] main { padding-top: 10px; }
 
 @media (max-width: 760px) {
   .contenedor { padding: 0 16px; }
-  .marca { font-size: 24px; }
+  /* el nombre se achica un poco con la pantalla para que la casita y la interrogación quepan a su lado */
+  .encabezado .contenedor { column-gap: 10px; }
+  .marca { font-size: clamp(18px, 5.6vw, 24px); }
+  .atajos { gap: 8px; }
+  .atajo { width: 34px; height: 34px; }
+  .atajo svg { width: 18px; height: 18px; }
+  .atajo-ayuda { font-size: 18px; }
   .marca-lima { padding: 7px 12px 8px 10px; }
   .marca-marino { padding: 11px 18px 11px 18px; margin-left: -9px; }
   .secciones { grid-template-columns: 1fr; }

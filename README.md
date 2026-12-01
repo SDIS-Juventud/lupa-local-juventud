@@ -4,7 +4,7 @@ Tablero con los datos de los jóvenes de 14 a 28 años por localidad de Bogotá,
 
 ## Cómo verlo
 
-Abrir `docs/index.html` con doble clic. No necesita servidor; las fuentes tipográficas se cargan de Google Fonts. El sitio publicado sale de la carpeta `docs/`.
+Está publicado en https://sdis-juventud.github.io/lupa-local-juventud/. En el computador, abrir `docs/index.html` con doble clic. No necesita servidor; las fuentes tipográficas se cargan de Google Fonts. El sitio publicado sale de la carpeta `docs/`.
 
 ## Cómo correr todo, desde las bases originales
 

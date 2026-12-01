@@ -128,24 +128,28 @@
 
   function encabezado(seccion) {
     var nav = el("nav", { clase: "navegacion", "aria-label": "Secciones" });
-    SECCIONES.concat([{ id: "fuentes", nombre: "Fuentes y notas", archivo: "fuentes.html" }]).forEach(function (s) {
+    SECCIONES.forEach(function (s) {
       var a = el("a", { href: s.archivo, "data-sec": s.id, "data-con-localidad": "", texto: s.nombre });
       if (s.id === seccion) a.setAttribute("aria-current", "page");
       nav.appendChild(a);
     });
     // Casita para volver al inicio, dibujada en SVG (un ícono de texto se vería como emoji en el celular).
-    var casa = el("a", { clase: "casita", href: "index.html", "data-con-localidad": "", "aria-label": "Inicio", title: "Inicio" });
+    var casa = el("a", { clase: "atajo", href: "index.html", "data-con-localidad": "", "aria-label": "Inicio", title: "Inicio" });
     casa.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/>' +
       '<path d="M5.5 10v10h5v-6h3v6h5V10"/></svg>';
-    nav.appendChild(casa);
+    // Interrogación a Fuentes y notas, como la del CIJ: ocupa menos que el texto y se entiende que da más
+    // información. Lleva a la parte de la sección abierta
+    var ayuda = el("a", { clase: "atajo atajo-ayuda", href: "fuentes.html" + (seccion === "fuentes" ? "" : "#" + seccion),
+                          "data-con-localidad": "", "aria-label": "Fuentes y notas", title: "Fuentes y notas", texto: "?" });
+    if (seccion === "fuentes") ayuda.setAttribute("aria-current", "page");
     // El encabezado es una banda del mismo gris oscuro de la banda de cierre, que cubre el nombre del tablero y los
     // botones de sección. El nombre sigue la portada de Comunicaciones: «Lupa local» en un bloque verde lima y
-    // «de juventud» en un bloque azul marino.
+    // «de juventud» en un bloque azul marino. La casita y la interrogación van a su derecha, en la misma línea.
     var marca = el("a", { clase: "marca", href: "index.html", "data-con-localidad": "" }, [
       el("span", { clase: "marca-lima", texto: "Lupa local" }), el("span", { clase: "marca-marino", texto: "de juventud" })
     ]);
-    return el("header", { clase: "encabezado" }, [el("div", { clase: "contenedor" }, [marca, nav])]);
+    return el("header", { clase: "encabezado" }, [el("div", { clase: "contenedor" }, [marca, el("div", { clase: "atajos" }, [casa, ayuda]), nav])]);
   }
 
   function selectorLocalidad() {
