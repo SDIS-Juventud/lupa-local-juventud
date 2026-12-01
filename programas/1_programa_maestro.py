@@ -12,9 +12,10 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 
 # Programas, en orden: baja las bases si faltan, arma la base, calcula las cifras, las pasa al Excel (si el Excel
-# ya existe no lo toca), pasa el Excel al tablero y revisa que el tablero muestre lo calculado.
+# ya existe no lo toca), pasa el Excel al tablero, revisa que el tablero muestre lo calculado y marca la versión de
+# los archivos en las páginas.
 pasos = ["2_bajar_bases.py", "3_preparar_base.py", "4_calcular_estimaciones.py", "5_crear_excel_cifras.py",
-         "6_excel_a_tablero.py", "7_verificar_tablero.py"]
+         "6_excel_a_tablero.py", "7_verificar_tablero.py", "8_marcar_versiones.py"]
 
 for paso in pasos:
     print("Corriendo", paso, flush=True)

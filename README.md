@@ -1,6 +1,6 @@
 # Lupa local de juventud
 
-Tablero con los datos de los jóvenes de 14 a 28 años por localidad de Bogotá, con lo más reciente de cada fuente: la Encuesta Multipropósito 2025 y las proyecciones de población del año en curso. Las cifras de la encuesta son de Bogotá urbana, con sus 19 localidades. En Características, la población sale de las proyecciones de población de la SDP y el DANE, con la zona rural; el enfoque diferencial, de la encuesta.
+Tablero con los datos de los jóvenes de 14 a 28 años por localidad de Bogotá, con lo más reciente de cada fuente: la Encuesta Multipropósito 2025, las proyecciones de población del año en curso, los boletines de la Secretaría de Educación del Distrito y los registros de SaluData. Las cifras de la encuesta son de Bogotá urbana, con sus 19 localidades. En Características, la población sale de las proyecciones de población de la SDP y el DANE, con la zona rural; el enfoque diferencial, de la encuesta.
 
 ## Cómo verlo
 
@@ -21,6 +21,7 @@ El programa maestro corre los demás en orden:
 4. `5_crear_excel_cifras.py` pasa las cifras a `insumos/cifras-lupa.xlsx`, junto con las de las proyecciones de población que están en `originales/proyecciones-sdp/`. Si el Excel ya existe no lo toca; con `--reemplazar` lo rehace y guarda antes una copia.
 5. `6_excel_a_tablero.py` revisa el Excel y escribe `docs/data/datos.js`, que es lo que lee el tablero.
 6. `7_verificar_tablero.py` compara cada cifra del tablero con las calculadas.
+7. `8_marcar_versiones.py` pone en cada página la versión de los archivos que pide, para que el navegador no mezcle archivos viejos con nuevos después de publicar.
 
 ## Cómo actualizar
 
@@ -28,9 +29,10 @@ Todas las cifras del tablero están en `insumos/cifras-lupa.xlsx`, con una hoja 
 
 ```
 python programas/6_excel_a_tablero.py
+python programas/8_marcar_versiones.py
 ```
 
-La hoja Léeme del Excel explica los pasos.
+La hoja Léeme del Excel explica los pasos. Si se cambia algo en `docs/js` o `docs/css`, también se corre `8_marcar_versiones.py` antes del commit.
 
 ## Lo demás
 

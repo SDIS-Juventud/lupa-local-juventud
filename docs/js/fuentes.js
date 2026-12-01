@@ -86,8 +86,6 @@ Lupa.iniciar("fuentes", "Fuentes y notas", function (main) {
     nota("de-acuerdo", "2", "De acuerdo con cada frase", "La pregunta de la encuesta es: «En una escala del 1 al 5, donde 1 representa “totalmente en desacuerdo” y 5 “totalmente de acuerdo”, ¿cuánto está de acuerdo o en desacuerdo con cada una de las siguientes afirmaciones?». Las afirmaciones completas son: «La gente se queja con frecuencia de los problemas de la ciudad, pero no participa en su solución», «Las opiniones de los(as) ciudadanos(as) son más escuchadas hoy que antes», «La única posibilidad de influir en las políticas distritales o municipales es siendo amigo de un político» y «Si bien hay muchos espacios de participación, es difícil incidir en las decisiones de la administración Distrital y Municipal». Estar de acuerdo es responder 4 o 5.", ENCUESTA),
     nota("razon-no-participa", "3", "Razón principal para no participar", "La pregunta de la encuesta es: «¿Cuál es la razón principal por la que no ha participado en alguno de estos espacios?». La cifra se calcula entre quienes no han participado.", ENCUESTA),
 
-    h("Cómo se actualiza"),
-    p("Todas las cifras están en el archivo de Excel insumos/cifras-lupa.xlsx, con una hoja por fuente o sección y una fila por cifra. Para actualizar se cambian las filas por las del dato nuevo y se corre el programa que revisa el archivo y actualiza el tablero; la hoja Léeme del Excel explica los pasos."),
     h("Elaborado por"),
     p("Equipo de Analítica, Subdirección para la Juventud, Secretaría Distrital de Integración Social."),
     h("Versiones"),
