@@ -24,7 +24,7 @@ Lupa.iniciar("educacion", "Educación", function (main, loc) {
     { clave: "nivel_universitario", nombre: "Universitario o posgrado", color: "#0d4b33" }
   ];
   // Nota del nivel educativo: la cifra no es de quienes terminaron, y sin la nota se lee así.
-  main.appendChild(L.bloque("Nivel educativo de 18 a 28 años", null, [
+  main.appendChild(L.bloque(["Nivel educativo de 18 a 28 años", L.llamada("1", "nivel-educativo", "Nota sobre el nivel educativo")], null, [
     el("article", { clase: "grafico" }, [L.apilada(niveles)]),
     el("p", { clase: "nota-bloque", texto: "El nivel educativo es el que la persona cursa hoy o el más alto al que llegó, " +
       "lo haya terminado o no. Quien cursa o cursó educación superior está hoy en un técnico, un tecnológico, la universidad " +
@@ -34,7 +34,7 @@ Lupa.iniciar("educacion", "Educación", function (main, loc) {
   // Colegios de la localidad, con los boletines de la SED. Son cifras de los colegios que quedan en la localidad,
   // no de los jóvenes que viven en ella
   var donde = loc === "Bogotá" ? "Bogotá" : "la localidad";
-  main.appendChild(L.bloque("Colegios de " + donde, null, [
+  main.appendChild(L.bloque(["Colegios de " + donde, L.llamada("2", "colegios", "Nota sobre los colegios")], null, [
     el("article", { clase: "grafico" }, [el("h3", { clase: "tarjeta-titulo", texto: "Educación media, " + L.anioDe("aprobacion_media_oficial") }),
                                           tablaMedia()]),
     el("article", { clase: "grafico" }, [el("h3", { clase: "tarjeta-titulo", texto: "Saber 11, " + L.anioDe("saber11_oficial") }),

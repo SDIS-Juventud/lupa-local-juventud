@@ -184,7 +184,7 @@
           "registro de 2020 a " + anioDe("discapacidad_certificada") + "." : "");
     var notas = el("div", { clase: "contenedor notas" }, [
       el("p", { texto: fuente }),
-      el("p", {}, [el("a", { href: "fuentes.html", "data-con-localidad": "", texto: "Fuentes y notas" })])
+      el("p", {}, [el("a", { href: "fuentes.html#" + seccion, "data-con-localidad": "", texto: "Fuentes y notas" })])
     ]);
     return [notas, el("footer", { clase: "cierre" }, [img])];
   }
@@ -329,25 +329,41 @@
                                      "aria-label": etiqueta, texto: numero })]);
   }
 
-  // Barras horizontales simples, con la línea de Bogotá. Van de 0 a 100, o de 0 a tope cuando la cifra es una
-  // tasa o un porcentaje bajo (Salud). Cada fila puede llevar una clase que cambia el
+  // Barras horizontales simples de 0 a 100, con la línea de Bogotá. Cada fila puede llevar una clase que cambia el
   // color de su barra ("localidad-total" en Pobreza y Participación; los colores están en estilos.css).
-  function barras(items, tope) {
-    tope = tope || 100;
+  // refTexto: la cifra de Bogotá con su grupo («Jóvenes de Bogotá: 3,3 %»), que aparece al pasar el mouse por la
+  // fila o al tocarla en el celular
+  function barras(items) {
     var lista = el("ul", { clase: "barras" });
     items.forEach(function (x) {
       var pista = el("div", { clase: "pista" });
       var b = el("div", { clase: "barra" });
-      b.style.width = (x.v === null ? 0 : 100 * x.v / tope) + "%";
+      b.style.width = (x.v === null ? 0 : x.v) + "%";
       pista.appendChild(b);
       if (x.ref !== null && x.ref !== undefined) {
         var r = el("div", { clase: "referencia" });
-        r.style.left = 100 * x.ref / tope + "%";
+        r.style.left = x.ref + "%";
         pista.appendChild(r);
+        if (x.refTexto) {
+          // va al lado de la rayita; de la mitad en adelante, a la izquierda, para que no se salga de la pantalla
+          var etiqueta = el("span", { clase: "referencia-etiqueta" + (x.ref >= 50 ? " a-la-izquierda" : ""), texto: x.refTexto });
+          etiqueta.style.left = x.ref + "%";
+          pista.appendChild(etiqueta);
+        }
       }
       var hijos = [el("div", { clase: "fila-texto" }, [el("span", { texto: x.nombre }), el("strong", { texto: x.texto || "Sin dato" })]), pista];
       if (x.nota) hijos.push(el("div", { clase: "nota-fila", texto: x.nota }));
-      lista.appendChild(el("li", x.clase ? { clase: x.clase } : {}, hijos));
+      var li = el("li", x.clase ? { clase: x.clase } : {}, hijos);
+      if (x.refTexto && x.ref !== null && x.ref !== undefined) {
+        li.setAttribute("tabindex", "0");
+        // en el celular se abre una a la vez
+        li.addEventListener("click", function () {
+          var abierta = li.classList.contains("ver-referencia");
+          lista.querySelectorAll(".ver-referencia").forEach(function (otra) { otra.classList.remove("ver-referencia"); });
+          if (!abierta) li.classList.add("ver-referencia");
+        });
+      }
+      lista.appendChild(li);
     });
     return lista;
   }
@@ -378,8 +394,9 @@
     return cont;
   }
 
+  // titulo: el texto, o [texto, llamada(...)] cuando el bloque tiene nota en Fuentes y notas
   function bloque(titulo, bajada, hijos) {
-    var b = el("section", { clase: "bloque" }, [el("h2", { clase: "bloque-titulo", texto: titulo })]);
+    var b = el("section", { clase: "bloque" }, [el("h2", { clase: "bloque-titulo" }, [].concat(titulo))]);
     if (bajada) b.appendChild(el("p", { clase: "bloque-bajada", texto: bajada }));
     (hijos || []).forEach(function (h) { if (h) b.appendChild(h); });
     // Si alguna cifra del bloque lleva * (menos de 30 casos), la nota va al final, antes de la fuente. El ranking pone la suya

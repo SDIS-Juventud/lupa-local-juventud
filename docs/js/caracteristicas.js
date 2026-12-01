@@ -33,7 +33,7 @@ Lupa.iniciar("caracteristicas", "Características de los jóvenes", function (ma
     el("h3", { clase: "tarjeta-titulo", texto: loc === "Bogotá" ? "Localidades de Bogotá" : "Ubicación de la localidad: " + loc }),
     L.mapa(false)
   ]);
-  main.appendChild(L.bloque("Cuántos son", null, [el("div", { clase: "apertura" }, [el("div", {}, [heroe, datos]), mapa]),
+  main.appendChild(L.bloque(["Cuántos son", L.llamada("1", "poblacion", "Nota sobre la población")], null, [el("div", { clase: "apertura" }, [el("div", {}, [heroe, datos]), mapa]),
                                                  L.fuente(PROYECCIONES)]));
 
   // Pirámide por edad simple y sexo, como la del tablero CIJ. Al lado, las tres etapas con su número de jóvenes y
@@ -58,7 +58,7 @@ Lupa.iniciar("caracteristicas", "Características de los jóvenes", function (ma
 
   // Enfoque diferencial, de la encuesta porque las proyecciones no lo traen. Orientación sexual es de 18 a 28 años,
   // porque la encuesta la pregunta desde los 18
-  main.appendChild(L.bloque("Enfoque diferencial", null, [el("div", { clase: "datos datos-doble" }, [
+  main.appendChild(L.bloque(["Enfoque diferencial", L.llamada("2", "enfoque-diferencial", "Nota sobre el enfoque diferencial")], null, [el("div", { clase: "datos datos-doble" }, [
     L.dato("etnico_indigena", { titulo: NOMBRES.etnico_indigena }),
     L.dato("etnico_negro", { titulo: NOMBRES.etnico_negro }),
     L.dato("etnico_otro", { titulo: NOMBRES.etnico_otro }),

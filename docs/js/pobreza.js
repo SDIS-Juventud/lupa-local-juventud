@@ -48,7 +48,8 @@ Lupa.iniciar("pobreza", "Pobreza", function (main, loc, anio) {
     var v = u.monetaria[anio][0], t = u.monetaria[anio][1], n = u.monetaria[anio][2];
     var nota = (t !== null ? L.miles(t) + " jóvenes en pobreza" : "") +
       (u.tambien && u.tambien.length && loc !== "Bogotá" ? (t !== null ? ". " : "") + "También tiene parte en " + u.tambien.join(" y ") : "");
-    return { nombre: u.nombre, v: v, texto: v === null ? null : L.decimal(v, 1) + " %" + L.marcaCasos(n), ref: bog, nota: nota };
+    return { nombre: u.nombre, v: v, texto: v === null ? null : L.decimal(v, 1) + " %" + L.marcaCasos(n), ref: bog,
+             refTexto: "Jóvenes de Bogotá: " + L.valor("pobreza_monetaria", "Bogotá"), nota: nota };
   })));
   // La bajada dice el número que marca la línea
   var bajada = "Las UTIEM son grupos de UPZ. La línea marca la pobreza monetaria de los jóvenes de Bogotá, " +

@@ -11,7 +11,7 @@ Lupa.iniciar("participacion", "Participación", function (main, loc, anio) {
   };
   var participo = el("article", { clase: "grafico" }, [
     el("h3", { clase: "tarjeta-titulo" }, ["Ha participado en espacios promovidos por la administración",
-                                            L.llamada("3", "ha-participado", "La pregunta de la encuesta"), ", " + anio]),
+                                            L.llamada("1", "ha-participado", "La pregunta de la encuesta"), ", " + anio]),
     L.barras([fila("ha_participado", "Jóvenes de " + loc),
               fila("ha_participado_total", "Toda la población de " + loc + " (10 años y más)", "localidad-total")])
   ]);
@@ -22,7 +22,8 @@ Lupa.iniciar("participacion", "Participación", function (main, loc, anio) {
     return claves.map(function (k) {
       var frase = D.indicadores[k].nombre.replace(quitar, "");
       return { nombre: frase.charAt(0).toUpperCase() + frase.slice(1), v: L.numero(k, loc), texto: L.valor(k, loc),
-               ref: loc === "Bogotá" ? null : L.numero(k, "Bogotá") };
+               ref: loc === "Bogotá" ? null : L.numero(k, "Bogotá"),
+               refTexto: "Jóvenes de Bogotá: " + (L.valor(k, "Bogotá") || "sin dato") };
     });
   }
   function lineaBogota() {
@@ -37,7 +38,7 @@ Lupa.iniciar("participacion", "Participación", function (main, loc, anio) {
   var opiniones = ["opinion_1", "opinion_2", "opinion_3", "opinion_4"].sort(mayorAMenor);
   main.appendChild(L.bloque("Qué opinan", null, [
     el("article", { clase: "grafico" }, [
-      el("h3", { clase: "tarjeta-titulo" }, ["Jóvenes de " + loc + " de acuerdo", L.llamada("4", "de-acuerdo", "La pregunta de la encuesta"),
+      el("h3", { clase: "tarjeta-titulo" }, ["Jóvenes de " + loc + " de acuerdo", L.llamada("2", "de-acuerdo", "La pregunta de la encuesta"),
                                               " con cada frase, " + anio]),
       L.barras(items(opiniones, /^De acuerdo: /)), lineaBogota()])
   ]));
@@ -51,7 +52,7 @@ Lupa.iniciar("participacion", "Participación", function (main, loc, anio) {
   });
   main.appendChild(L.bloque("Por qué no participan", null, [
     el("article", { clase: "grafico" }, [
-      el("h3", { clase: "tarjeta-titulo" }, ["Razón principal", L.llamada("5", "razon-no-participa", "La pregunta de la encuesta"),
+      el("h3", { clase: "tarjeta-titulo" }, ["Razón principal", L.llamada("3", "razon-no-participa", "La pregunta de la encuesta"),
                                               " de los jóvenes de " + loc + " para no participar, " + anio]),
       L.barras(items(razones, /^No participa: /)), lineaBogota()])
   ]));

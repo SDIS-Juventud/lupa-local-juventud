@@ -22,7 +22,7 @@ Lupa.iniciar("laboral", "Mercado laboral", function (main, loc, anio) {
     L.dato("desempleo", { titulo: NOMBRES.desempleo }),
     L.dato("informalidad", { titulo: NOMBRES.informalidad })
   ]);
-  main.appendChild(L.bloque("Actividad de los jóvenes", null, [el("div", { clase: "laboral-bloque" }, [diagrama(), tasas])]));
+  main.appendChild(L.bloque(["Actividad de los jóvenes", L.llamada("1", "mercado-laboral", "Nota sobre el mercado laboral")], null, [el("div", { clase: "laboral-bloque" }, [diagrama(), tasas])]));
 
   // «No estudia y no se encuentra ocupado» no va en un bloque aparte: su número y su porcentaje están en la leyenda
   // NOE del diagrama, y la cifra sigue en la comparación entre localidades.
