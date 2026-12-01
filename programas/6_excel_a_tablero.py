@@ -32,8 +32,9 @@ sys.stdout.reconfigure(encoding="utf-8")
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
 sys.path.insert(0, AQUI)
-from catalogo_indicadores import (CATALOGO, CATALOGO_SALUD, CATALOGO_SDP, CATALOGO_SED, EDADES, EMBARAZO,  # noqa: E402
-                                  HOJA_SALUD, HOJA_SDP, HOJA_SED, HOJAS, LOCALIDADES, POR_NOMBRE, SEXOS, TERRITORIOS)
+from catalogo_indicadores import (CATALOGO, CATALOGO_SALUD, CATALOGO_SDP, CATALOGO_SED, COLUMNAS_CASAS, EDADES,  # noqa: E402
+                                  EMBARAZO, HOJA_CASAS, HOJA_SALUD, HOJA_SDP, HOJA_SED, HOJAS, LOCALIDADES, POR_NOMBRE,
+                                  SEXOS, TERRITORIOS)
 
 argumentos = argparse.ArgumentParser(description="Pasa las cifras del Excel al tablero.")
 argumentos.add_argument("--excel", default=os.path.join(RAIZ, "insumos", "cifras-lupa.xlsx"))
@@ -376,9 +377,43 @@ def simplificar(puntos, tolerancia):
     return [puntos[0], puntos[-1]]
 
 
-def mapas():
+def leer_casas():
+    """Casas de Juventud de la hoja del mismo nombre: localidad, dirección, barrio y coordenadas"""
+    d = leer(HOJA_CASAS, COLUMNAS_CASAS)
+    casas = []
+    for _, f in d.iterrows():
+        fila = f["_fila"]
+        if f["Localidad"] not in LOCALIDADES.values():
+            problema(HOJA_CASAS, fila, f"«{f['Localidad']}» no es una de las 19 localidades urbanas.")
+            continue
+        try:
+            lat, lon = float(f["Latitud"]), float(f["Longitud"])
+        except (TypeError, ValueError):
+            problema(HOJA_CASAS, fila, "Latitud y Longitud van como números, por ejemplo 4.6097 y -74.0817.")
+            continue
+        if not (4.2 < lat < 4.9 and -74.3 < lon < -73.9):
+            problema(HOJA_CASAS, fila, f"las coordenadas ({lat}, {lon}) no son de Bogotá.")
+            continue
+        casas.append({"nombre": f["Casa"], "localidad": f["Localidad"], "direccion": "" if vacio(f["Dirección"]) else f["Dirección"],
+                      "barrio": "" if vacio(f["Barrio"]) else f["Barrio"], "lat": lat, "lon": lon})
+    fuente = sorted({f for f in d["Fuente"] if not vacio(f)})
+    return casas, fuente[0] if fuente else ""
+
+
+def dentro(lon, lat, anillos):
+    """Si el punto cae dentro del polígono: cuenta cuántos bordes cruza una línea hacia la derecha (impar es dentro)"""
+    adentro = False
+    for anillo in anillos:
+        for (x1, y1), (x2, y2) in zip(anillo, anillo[1:] + anillo[:1]):
+            if (y1 > lat) != (y2 > lat) and lon < x1 + (lat - y1) * (x2 - x1) / (y2 - y1):
+                adentro = not adentro
+    return adentro
+
+
+def mapas(casas):
     """El mapa en SVG de las 19 localidades urbanas. Sumapaz no va, porque las cifras son de Bogotá urbana.
-    El geojson trae los nombres mal codificados, por eso se une por el código de localidad."""
+    El geojson trae los nombres mal codificados, por eso se une por el código de localidad. Las Casas de Juventud van
+    con la misma proyección; la que cae fuera de su localidad va en la lista pero no en el mapa."""
     with open(GEOJSON, encoding="utf-8") as f:
         geo = json.load(f)
     anillos = {LOCALIDADES[int(ft["properties"]["codigo"])]: ft["geometry"]["coordinates"] for ft in geo["features"]
@@ -403,6 +438,14 @@ def mapas():
                     partes.append("M" + "L".join(f"{x:g},{y:g}" for x, y in pts) + "Z")
             caminos[n] = "".join(partes)
         vistas[vista] = {"ancho": round((max(xs) - min(xs)) * escala), "alto": 400, "caminos": caminos}
+    for c in casas:
+        c["x"] = c["y"] = None
+        if dentro(c["lon"], c["lat"], anillos[c["localidad"]]):
+            c["x"], c["y"] = round((c["lon"] * coseno - x0) * escala, 1), round((-c["lat"] - y0) * escala, 1)
+        else:
+            print(f"Ojo: las coordenadas de la Casa de Juventud {c['nombre']} caen fuera de {c['localidad']}. "
+                  "Va en la lista pero no en el mapa hasta que se corrijan en el directorio.")
+        del c["lat"], c["lon"]
     return vistas
 
 
@@ -412,6 +455,7 @@ def main():
     piramide_sdp, _ = leer_piramide("Pirámide (proyecciones)")
     embarazo = leer_embarazo()
     utiem = leer_utiem()
+    casas, fuente_casas = leer_casas()
     actividad = {}
     if not problemas:
         derivar(indicadores)
@@ -433,7 +477,8 @@ def main():
              "indicadores": indicadores, "piramide": piramide, "piramide_porcentaje": porcentajes_piramide(piramide),
              "piramide_casos": piramide_casos,
              "piramide_sdp": piramide_sdp, "piramide_sdp_porcentaje": porcentajes_piramide(piramide_sdp),
-             "actividad": actividad, "embarazo": embarazo, "utiem": utiem, "mapa": mapas()}
+             "actividad": actividad, "embarazo": embarazo, "utiem": utiem, "mapa": mapas(casas), "casas": casas,
+             "casas_fuente": fuente_casas}
     os.makedirs(os.path.dirname(SALIDA), exist_ok=True)
     texto = json.dumps(datos, ensure_ascii=False, separators=(",", ":"))
     with open(SALIDA, "w", encoding="utf-8") as f:

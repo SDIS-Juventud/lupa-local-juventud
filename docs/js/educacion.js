@@ -36,12 +36,10 @@ Lupa.iniciar("educacion", "Educación", function (main, loc) {
   var donde = loc === "Bogotá" ? "Bogotá" : "la localidad";
   main.appendChild(L.bloque(["Colegios de " + donde, L.llamada("2", "colegios", "Nota sobre los colegios")], null, [
     el("article", { clase: "grafico" }, [el("h3", { clase: "tarjeta-titulo", texto: "Educación media, " + L.anioDe("aprobacion_media_oficial") }),
-                                          tablaMedia()]),
-    el("article", { clase: "grafico" }, [el("h3", { clase: "tarjeta-titulo", texto: "Saber 11, " + L.anioDe("saber11_oficial") }),
-      el("div", { clase: "datos datos-doble" }, [
-        L.dato("saber11_oficial", { titulo: "Puntaje global de los colegios distritales (de 0 a 500)" }),
-        L.dato("saber11_privado", { titulo: "Puntaje global de los colegios privados (de 0 a 500)" })
-      ])]),
+                                          tablaMedia(),
+      el("p", { clase: "nota-bloque", texto: "La diferencia es la tasa de los colegios oficiales menos la de los privados, en puntos porcentuales." })]),
+    el("article", { clase: "grafico grafico-aparte" }, [el("h3", { clase: "tarjeta-titulo", texto: "Puntaje global en Saber 11 (de 0 a 500), " + L.anioDe("saber11_oficial") }),
+      saber()]),
     L.fuente("Secretaría de Educación del Distrito, boletines «Caracterización del sector educativo 2024». Son cifras de los " +
       "colegios que quedan en " + donde + ".")
   ]));
@@ -56,15 +54,54 @@ Lupa.iniciar("educacion", "Educación", function (main, loc) {
   main.appendChild(L.bloque("Comparación entre localidades", null, [rk]));
 
   // Tabla de educación media: las tres tasas, en colegios oficiales y privados (la SED los llama no oficiales), como
-  // la Lupa anterior
+  // la Lupa anterior, y la diferencia en puntos porcentuales (oficiales menos privados), para que diga algo de una vez
   function tablaMedia() {
     var cabeza = el("tr", {}, [el("th", { scope: "col", texto: "Tasa" }), el("th", { clase: "num", scope: "col", texto: "Oficiales" }),
-                               el("th", { clase: "num", scope: "col", texto: "Privados" })]);
+                               el("th", { clase: "num", scope: "col", texto: "Privados" }),
+                               el("th", { clase: "num", scope: "col", texto: "Diferencia en p.p." })]);
     var cuerpo = el("tbody", {}, [["Aprobación", "aprobacion"], ["Reprobación", "reprobacion"], ["Deserción", "desercion"]].map(function (f) {
+      var o = L.numero(f[1] + "_media_oficial", loc), p = L.numero(f[1] + "_media_no_oficial", loc);
+      var dif = o === null || p === null ? null : Math.round(10 * (o - p)) / 10;
       return el("tr", {}, [el("td", { texto: f[0] }),
                            el("td", { clase: "num", texto: L.valor(f[1] + "_media_oficial", loc) || "Sin dato" }),
-                           el("td", { clase: "num", texto: L.valor(f[1] + "_media_no_oficial", loc) || "Sin dato" })]);
+                           el("td", { clase: "num", texto: L.valor(f[1] + "_media_no_oficial", loc) || "Sin dato" }),
+                           el("td", { clase: "num", texto: dif === null ? "Sin dato" : (dif > 0 ? "+" : "") + L.decimal(dif, 1) })]);
     }));
     return el("div", { clase: "tabla-contenedor" }, [el("table", { clase: "tabla" }, [el("thead", {}, [cabeza]), cuerpo])]);
+  }
+
+  // Saber 11: una sola pista de 0 a 500 con los dos sectores, círculo para los distritales y cuadrado para los
+  // privados, y entre los dos el tramo de la diferencia. La cifra menor va a la izquierda de su marca y la mayor a la
+  // derecha, para que no se monten cuando quedan cerca
+  function saber() {
+    var sectores = [{ clave: "saber11_oficial", nombre: "Colegios distritales", forma: "circulo" },
+                    { clave: "saber11_privado", nombre: "Colegios privados", forma: "cuadro" }];
+    sectores.forEach(function (s) { s.v = L.numero(s.clave, loc); s.texto = L.valor(s.clave, loc); });
+    var hay = sectores.filter(function (s) { return s.v !== null; }).sort(function (a, b) { return a.v - b.v; });
+    var pista = el("div", { clase: "saber-pista" });
+    function poner(clase, texto, desde, ancho) {
+      var s = el("span", { clase: clase, texto: texto });
+      s.style.left = (100 * desde / 500) + "%";
+      if (ancho !== undefined) s.style.width = (100 * ancho / 500) + "%";
+      pista.appendChild(s);
+    }
+    var etiqueta = sectores.map(function (s) { return s.nombre + " " + (s.texto || "sin dato"); }).join(", ") + ", de 500";
+    if (hay.length === 2) {
+      var dif = L.decimal(Math.round(10 * (hay[1].v - hay[0].v)) / 10, 1) + " puntos de diferencia";
+      poner("saber-tramo", "", hay[0].v, hay[1].v - hay[0].v);
+      poner("saber-dif", dif, (hay[0].v + hay[1].v) / 2);
+      etiqueta += "; " + dif;
+    }
+    hay.forEach(function (s, i) {
+      poner("saber-marca saber-" + s.forma, "", s.v);
+      poner(hay.length === 2 && i === 0 ? "saber-cifra a-la-izquierda" : "saber-cifra", s.texto, s.v);
+    });
+    return el("div", { clase: "saber" }, [
+      el("div", { role: "img", "aria-label": etiqueta }, [pista,
+        el("div", { clase: "saber-escala" }, [el("span", { texto: "0" }), el("span", { texto: "500" })])]),
+      el("ul", { clase: "leyenda saber-leyenda" }, sectores.map(function (s) {
+        return el("li", {}, [el("i", { clase: "saber-" + s.forma }), s.v === null ? s.nombre + ", sin dato" : s.nombre]);
+      }))
+    ]);
   }
 });

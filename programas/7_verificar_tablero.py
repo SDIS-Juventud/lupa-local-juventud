@@ -29,6 +29,7 @@ RAIZ = os.path.dirname(AQUI)
 sys.path.insert(0, AQUI)
 from nombres_territorio import corregir_nombres  # noqa: E402  (solo corrige nombres de territorios)
 from catalogo_indicadores import ANIO_ENCUESTA, CATALOGO, EDADES, EMBARAZO, J14, LOCALIDADES, SEXOS, TERRITORIOS  # noqa: E402
+import fuentes_casas  # noqa: E402
 import fuentes_educacion  # noqa: E402
 import fuentes_salud  # noqa: E402
 
@@ -356,7 +357,7 @@ for terr in TERRITORIOS:
 # 9. Salud con SaluData: conteos leídos de nuevo de los archivos y tasas con las proyecciones leídas aquí. Bogotá es
 # el total de cada archivo, así que no puede ser menor que la suma de las localidades
 conteos, anio_salud = fuentes_salud.leer(), fuentes_salud.ANIO
-for clave in ("fecundidad_15_19", "fecundidad_10_14"):
+for clave in ("fecundidad_15_19", "fecundidad_10_14", "fecundidad_20_24", "fecundidad_25_29"):
     for terr in TERRITORIOS:
         tasa, n = conteos[clave][terr]
         comparar(f"{clave} | {terr} | {anio_salud}", val(clave, terr, anio_salud), tasa)
@@ -364,14 +365,14 @@ for clave in ("fecundidad_15_19", "fecundidad_10_14"):
     cuadra(f"nacimientos {clave}: Bogotá contra localidades", conteos[clave]["Bogotá"][1],
            sum(n for t, (_, n) in conteos[clave].items() if t != "Bogotá"), 20)
 TASAS = {"mortalidad_15_29": ("muertes_15_29", 100000, edades(15, 29)),
-         "intentos_suicidio": ("intentos_12_28", 10000, edades(12, 28))}
+         "intentos_suicidio": ("intentos_12_28", 10000, edades(12, 28)),
+         "consumo_abusivo": ("consumo_abusivo", 10000, edades(12, 28))}
 for clave, (conteo, por, columnas) in TASAS.items():
     for terr in TERRITORIOS:
         n = conteos[conteo][terr]
         comparar(f"{clave} | {terr} | {anio_salud}", val(clave, terr, anio_salud), round(por * n / personas_sdp(terr, anio_salud, columnas), 1))
         comparar(f"{clave} | {terr} | {anio_salud} (personas)", val(clave, terr, anio_salud, "t"), n)
 for terr in TERRITORIOS:
-    comparar(f"consumo_abusivo | {terr} | {anio_salud}", val("consumo_abusivo", terr, anio_salud), conteos["consumo_abusivo"][terr])
     comparar(f"discapacidad_certificada | {terr}", val("discapacidad_certificada", terr, conteos["anio_discapacidad"]),
              conteos["discapacidad"][terr])
 for conteo in ("muertes_15_29", "intentos_12_28", "consumo_abusivo", "discapacidad"):
@@ -379,6 +380,17 @@ for conteo in ("muertes_15_29", "intentos_12_28", "consumo_abusivo", "discapacid
     sumas += 1
     if v["Bogotá"] < sum(n for t, n in v.items() if t != "Bogotá"):
         diferencias.append(f"Suma {conteo}: las localidades suman más que Bogotá")
+
+# 10. Casas de Juventud: las del tablero contra el directorio, por localidad y por nombre
+directorio = fuentes_casas.leer()
+for terr in LOCALIDADES.values():
+    comparar(f"Casas de Juventud | {terr}", sum(c["localidad"] == terr for c in datos["casas"]),
+             sum(c["localidad"] == terr for c in directorio))
+if sorted(c["nombre"] for c in datos["casas"]) != sorted(c["nombre"] for c in directorio):
+    diferencias.append("Casas de Juventud: los nombres del tablero no son los del directorio")
+sin_punto = [c["nombre"] for c in datos["casas"] if c["x"] is None]
+if sin_punto:
+    print(f"Casas de Juventud sin punto en el mapa (coordenadas fuera de su localidad): {', '.join(sin_punto)}")
 
 print(f"Cifras comparadas con el cálculo: {revisadas} | sumas revisadas: {sumas} | diferencias: {len(diferencias)}")
 if otras_fuentes:

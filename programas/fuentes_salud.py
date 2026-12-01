@@ -1,5 +1,5 @@
 """2026
-Baja y lee los archivos de SaluData (Observatorio de Salud de Bogotá) que usa la pestaña Salud: tasa de fecundidad,
+Baja y lee los archivos de SaluData (Observatorio de Salud de Bogotá) que usa la pestaña Salud: tasas de fecundidad,
 defunciones, intentos de suicidio (SISVECOS), consumo abusivo de sustancias (VESPA) y discapacidad certificada. De
 los archivos que traen una fila por persona o por caso solo devuelve conteos por localidad. Lo usan
 5_crear_excel_cifras.py y 7_verificar_tablero.py. Los archivos se guardan en originales/saludata/ (fuera de git) y
@@ -23,6 +23,7 @@ CARPETA = os.path.join(RAIZ, "originales", "saludata")
 DATOS = "https://datosabiertos.bogota.gov.co/dataset/"
 ARCHIVOS = {
     "fecundidad": DATOS + "49a0351e-3653-4d5c-ac95-93e9cddff589/resource/425d8522-cadd-4f0d-9bf1-6de3bee239f5/download/osb_saludsr_fecundidad_10-19.csv",
+    "fecundidad_edad": DATOS + "ceb07363-64a0-4086-821a-4d536010d1f4/resource/e5b9ec81-1b75-4f8a-9dd6-d024f8fbc62b/download/tasa-de-fecundidad-por-areas.csv",
     "mortalidad": DATOS + "60772855-dc91-413d-bffa-ff08b054a29f/resource/b12e3b26-2b37-4e6b-b819-3c890ce6394c/download/osb_demografia-causasmortalidadin.csv",
     "intentos": DATOS + "2b8464e3-3aca-4dcd-91a1-93dd06ddabbb/resource/555a3bea-e358-4e77-be49-7b448774324b/download/osb_salud_mental_ideacion_e_intento.csv",
     "consumo": DATOS + "50b957e1-7ee6-4a69-8fb3-d79f2b6c9f73/resource/6ecd7219-78f8-4abb-9001-62f431d433fd/download/osb_saludmental_-consumoabusivo_spageneral.csv",
@@ -38,7 +39,7 @@ FUENTES = {
 }
 
 
-def abrir(nombre, encoding="utf-8-sig"):
+def abrir(nombre, encoding="utf-8-sig", sep=";"):
     url = ARCHIVOS[nombre]
     ruta = os.path.join(CARPETA, url.rsplit("/", 1)[1])
     if not os.path.exists(ruta):
@@ -46,7 +47,7 @@ def abrir(nombre, encoding="utf-8-sig"):
         pedido = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(pedido, timeout=600) as respuesta, open(ruta, "wb") as f:
             f.write(respuesta.read())
-    return pd.read_csv(ruta, sep=";", encoding=encoding, dtype=str)
+    return pd.read_csv(ruta, sep=sep, encoding=encoding, dtype=str)
 
 
 def clave(texto):
@@ -73,6 +74,16 @@ def fecundidad(edades):
     d = d[d.iloc[:, 0].str[:4] == str(ANIO)]
     fila = {NOMBRES.get(clave(t), t): f for t, f in zip(d["LOCALIDAD_NOMBRE"], d.to_dict("records"))}
     return {terr: (float(fila[terr][f"Tasa{edades}"].replace(",", ".")), int(fila[terr][f"conteo_{edades.replace('-', '_')}"]))
+            for terr in list(LOCALIDADES.values()) + ["Bogotá"]}
+
+
+def fecundidad_quinquenio(grupo):
+    """Tasa y nacimientos de un grupo de cinco años («20 a 24 años»), del archivo de tasas de fecundidad por edad.
+    Para 10 a 19 años da lo mismo que el archivo de fecundidad adolescente"""
+    d = abrir("fecundidad_edad", sep=",")
+    d = d[(d["ANIO"].str[:4] == str(ANIO)) & (d["GRUPO_EDAD"] == grupo)]
+    fila = {NOMBRES.get(clave(t), t): f for t, f in zip(d["Localidad"], d.to_dict("records"))}
+    return {terr: (float(fila[terr]["Tasa"].replace(",", ".")), int(fila[terr]["Nacidos vivos"]))
             for terr in list(LOCALIDADES.values()) + ["Bogotá"]}
 
 
@@ -107,5 +118,6 @@ def leer():
     """Conteos y tasas por territorio de cada fuente"""
     discapacidad, anio_discapacidad = discapacidad_14_28()
     return {"fecundidad_15_19": fecundidad("15-19"), "fecundidad_10_14": fecundidad("10-14"),
+            "fecundidad_20_24": fecundidad_quinquenio("20 a 24 años"), "fecundidad_25_29": fecundidad_quinquenio("25 a 29 años"),
             "muertes_15_29": muertes_15_29(), "intentos_12_28": intentos_12_28(), "consumo_abusivo": consumo_abusivo(),
             "discapacidad": discapacidad, "anio_discapacidad": anio_discapacidad}

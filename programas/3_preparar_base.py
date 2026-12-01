@@ -21,8 +21,12 @@ INTERMEDIAS = os.path.join(RAIZ, "intermedias")
 
 # Variables que se usan
 DIFICULTADES = [f"npcfp21a{i}" for i in range(1, 9)]
+# Tiempo libre en los últimos 30 días: teatro, danza o música en vivo; exposiciones de arte o museos; bibliotecas;
+# cine; leer libros
+CULTURA = {"npchp30c": "cultura_espectaculos", "npchp30d": "cultura_museos", "npchp30e": "cultura_bibliotecas",
+           "npchp30f": "cultura_cine", "npchp30g": "cultura_libros"}
 COMUNES = ["npcep4", "npcep5", "npcep17", "npcep27", "npchp2", "npchp4", "npchp6", "npcfp14c", "npcfp38", "npcfp40",
-           "npcfp41", "nhclp6d", "nhclp6e", "npcjp9aa", "npcjp10", "npcjp11", "npcjp12", "npcjp13"] + DIFICULTADES
+           "npcfp41", "nhclp6d", "nhclp6e", "npcjp9aa", "npcjp10", "npcjp11", "npcjp12", "npcjp13", "npcfp36"] + DIFICULTADES + list(CULTURA)
 SOLO_2025 = ["npcjp12_1", "npcjp12_2", "npcjp12_3", "npcjp12_4", "npcjp13_1", "npcjp13a_1"]
 ADICIONALES = ["N_PET", "N_ocupados", "N_desocupados", "N_informal", "N_pobre_monetario", "N_pobre_ipm"]
 
@@ -185,6 +189,15 @@ def definir_variables(d):
 
     # Orientación sexual: se pregunta desde los 18 años. Homosexual (2) o bisexual (3).
     d["orientacion_diversa"] = donde(d["npcep27"].notna(), d["npcep27"].isin([2, 3]))
+
+    # Actividades culturales en el tiempo libre (1 sí, 2 no). Alguna: sí en al menos una de las cinco
+    for v, nombre in CULTURA.items():
+        d[nombre] = donde(d[v].notna(), d[v] == 1)
+    cultura = d[list(CULTURA)]
+    d["cultura_alguna"] = donde(cultura.notna().any(axis=1), (cultura == 1).any(axis=1))
+
+    # Deporte o actividad física de 30 minutos o más al menos una vez por semana: 3 o más veces (1) o 1 a 2 veces (2)
+    d["deporte_semanal"] = donde(d["npcfp36"].notna(), d["npcfp36"].isin([1, 2]))
     return d
 
 

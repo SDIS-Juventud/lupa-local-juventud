@@ -34,6 +34,13 @@ ESCALA = {1: "1. Totalmente en desacuerdo", 2: "2", 3: "3", 4: "4", 5: "5. Total
 RAZONES = {1: "Porque no los conoce", 2: "Porque no sabe cómo participar", 3: "Implican muchos trámites y procedimientos",
            4: "Por falta de tiempo", 5: "Por falta de condiciones de seguridad", 6: "Es difícil llegar o conectarse",
            7: "No le interesa o no le ve utilidad", 9: "Porque no le genera confianza", 10: "Otra razón"}
+CULTURA_DEPORTE = {"cultura_alguna": "Hizo al menos una actividad cultural en los últimos 30 días",
+                   "cultura_espectaculos": "Fue a teatro, danza o música en vivo en los últimos 30 días",
+                   "cultura_museos": "Fue a exposiciones de arte o museos en los últimos 30 días",
+                   "cultura_bibliotecas": "Fue a bibliotecas en los últimos 30 días",
+                   "cultura_cine": "Fue a cine en los últimos 30 días",
+                   "cultura_libros": "Leyó libros en los últimos 30 días",
+                   "deporte_semanal": "Hizo deporte o actividad física al menos una vez por semana"}
 
 
 # ---------------------------------------------------------------------------
@@ -331,6 +338,15 @@ def calcular_participacion_salud(e):
         e.estimar(d["embarazo_actual"], c, tema, "Mujeres", "Está embarazada actualmente", grupo=f"{a} a {b} años")
 
 
+def calcular_cultura(e):
+    # Cultura y deporte: jóvenes de 14 a 28 años, en Bogotá y en cada localidad
+    d, joven, tema, gj = e.d, e.d["joven"] == 1, "Cultura y deporte", "Jóvenes de 14 a 28 años"
+    for v, texto in CULTURA_DEPORTE.items():
+        e.estimar(d[v], joven, tema, "Cultura y deporte", texto, grupo=gj)
+        for l, lugar in DOMINIOS.items():
+            e.estimar(d[v], joven & (d["localidad"] == l), tema, "Por localidad", texto, grupo=gj, territorio=lugar)
+
+
 # ---------------------------------------------------------------------------
 # 4. Ajustes finales
 # ---------------------------------------------------------------------------
@@ -343,6 +359,7 @@ if __name__ == "__main__":
         calcular_generales(encuesta)
         calcular_pobreza(encuesta)
         calcular_participacion_salud(encuesta)
+        calcular_cultura(encuesta)
         filas += encuesta.filas
     salida = pd.DataFrame(filas)
     salida["territorio"] = salida["territorio"].map(lambda t: re.sub(r"\s+", " ", str(t)).strip())

@@ -12,7 +12,8 @@
     { id: "laboral", nombre: "Mercado laboral", archivo: "mercado-laboral.html" },
     { id: "pobreza", nombre: "Pobreza", archivo: "pobreza.html" },
     { id: "salud", nombre: "Salud integral y autocuidado", archivo: "salud.html" },
-    { id: "participacion", nombre: "Participación", archivo: "participacion.html" }
+    { id: "participacion", nombre: "Participación", archivo: "participacion.html" },
+    { id: "cultura", nombre: "Cultura y Casas de Juventud", archivo: "cultura.html" }
   ];
 
   // ---------- Formato colombiano: miles con punto, decimales con coma ----------
@@ -181,7 +182,8 @@
           anioDe("aprobacion_media_oficial") + " y " + anioDe("saber11_oficial") + ")." : "") +
         (seccion === "salud" ? " Los intentos de suicidio, el consumo notificado, la fecundidad y la mortalidad salen de SaluData, de la " +
           "Secretaría Distrital de Salud (" + anioDe("fecundidad_15_19") + "), y la discapacidad certificada, del " +
-          "registro de 2020 a " + anioDe("discapacidad_certificada") + "." : "");
+          "registro de 2020 a " + anioDe("discapacidad_certificada") + "." : "") +
+        (seccion === "cultura" ? " Las Casas de Juventud salen del directorio de la Secretaría Distrital de Integración Social." : "");
     var notas = el("div", { clase: "contenedor notas" }, [
       el("p", { texto: fuente }),
       el("p", {}, [el("a", { href: "fuentes.html#" + seccion, "data-con-localidad": "", texto: "Fuentes y notas" })])
@@ -215,16 +217,21 @@
 
   // Dato suelto, sin caja y con aire alrededor: la cifra de la localidad en grande y el nombre al lado. No lleva la
   // cifra de Bogotá al lado, porque repetida en cada dato confundía; Bogotá se ve escogiéndola en el selector.
-  // opciones: titulo, principal: "personas" (número de personas en vez del porcentaje) y heroe (la cifra más grande
-  // de la página, con el nombre encima).
+  // opciones: titulo, principal: "personas" (número de personas en vez del porcentaje), heroe (la cifra más grande
+  // de la página, con el nombre encima), detalle (una línea en letra normal bajo el nombre, como los casos de una tasa)
+  // y llamada (el número de su nota en Fuentes y notas, al final del nombre).
   function dato(clave, opciones) {
     opciones = opciones || {};
     var ind = D.indicadores[clave], loc = estado.loc;
-    var nombre = el("h3", { clase: "dato-nombre", texto: opciones.titulo || ind.nombre });
+    var texto = opciones.titulo || ind.nombre, corte = texto.lastIndexOf(" ") + 1;
+    // la llamada va pegada a la última palabra, para que no quede sola en la línea de abajo
+    var nombre = el("h3", { clase: "dato-nombre" }, opciones.llamada ?
+      [texto.slice(0, corte), el("span", { clase: "sin-corte" }, [texto.slice(corte), opciones.llamada])] : [texto]);
     var hay = existeEnAnio(clave), propia = null;
     if (hay) propia = opciones.principal === "personas" ? (personas(clave, loc) === null ? null : miles(personas(clave, loc)) + asterisco(clave, loc)) : valor(clave, loc);
     var cifra = el("p", { clase: "dato-cifra" + (propia ? "" : " sin-dato"),
                           texto: propia || (hay ? "Sin dato" : "No se preguntó en " + estado.anio) });
+    if (opciones.detalle) nombre = el("div", {}, [nombre, el("p", { clase: "dato-detalle", texto: opciones.detalle })]);
     return el("article", { clase: "dato" + (opciones.heroe ? " dato-heroe" : "") }, opciones.heroe ? [nombre, cifra] : [cifra, nombre]);
   }
 
@@ -233,7 +240,12 @@
   // Cuando Bogotá es la escogida, toma el color de la sección como cualquier territorio escogido.
   // opciones: [[clave, nombre que se muestra, color opcional], ...], en el orden en que aparecen en la página.
   // inicial: el indicador con el que abre. El indicador escogido se recuerda al cambiar de localidad.
-  function ranking(contenedor, opciones, inicial) {
+  // extra: sinBogota (para conteos, donde el total de Bogotá no se compara con las localidades), titulo (con un solo
+  // indicador, el título dice todo y no va el nombre al lado; puede ser [texto, llamada]), botones ({clave: etiqueta}, para escoger el indicador
+  // con botones en vez de la lista, como los grupos de edad de la fecundidad) y detalle (función que recibe el
+  // indicador escogido y devuelve una línea para debajo del gráfico).
+  function ranking(contenedor, opciones, inicial, extra) {
+    extra = extra || {};
     var claves = opciones.map(function (o) { return o[0]; });
     var nombres = {}, colores = {};
     opciones.forEach(function (o) { nombres[o[0]] = o[1]; colores[o[0]] = o[2] || null; });
@@ -243,19 +255,31 @@
       contenedor.innerHTML = "";
       var ind = D.indicadores[actual];
       var cabeza = el("div", { clase: "ranking-cabeza" });
-      cabeza.appendChild(el("h3", { clase: "tarjeta-titulo", texto: "Localidades, " + anioDe(actual) }));
-      if (claves.length > 1) {
+      cabeza.appendChild(el("h3", { clase: "tarjeta-titulo" }, [].concat(extra.titulo || "Localidades, " + anioDe(actual))));
+      if (claves.length > 1 && extra.botones) {
+        var grupo = el("div", { clase: "selector-anio selector-medida", role: "group", "aria-label": "Qué se compara" });
+        claves.forEach(function (k) {
+          var b = el("button", { type: "button", texto: extra.botones[k], "aria-pressed": k === actual ? "true" : "false" });
+          b.addEventListener("click", function () {
+            actual = k; estado.rankings[llave] = actual; dibujar();
+            contenedor.querySelector('[aria-pressed="true"]').focus();
+          });
+          grupo.appendChild(b);
+        });
+        cabeza.appendChild(grupo);
+      } else if (claves.length > 1) {
         var sel = el("select", { "aria-label": "Indicador que se compara" });
         claves.forEach(function (k) { sel.appendChild(el("option", { value: k, texto: nombres[k] })); });
         sel.value = actual;
         sel.addEventListener("change", function () { actual = sel.value; estado.rankings[llave] = actual; dibujar(); });
         cabeza.appendChild(sel);
-      } else {
+      } else if (!extra.titulo) {
         cabeza.appendChild(el("span", { clase: "bloque-bajada", texto: nombres[actual] }));
       }
       contenedor.appendChild(cabeza);
       if (!existeEnAnio(actual)) { contenedor.appendChild(aviso(avisoAnio(actual))); return; }
-      var filas = D.territorios.map(function (t) { return { t: t, v: numero(actual, t) }; });
+      var filas = D.territorios.filter(function (t) { return !(extra.sinBogota && t === "Bogotá"); })
+        .map(function (t) { return { t: t, v: numero(actual, t) }; });
       filas.sort(function (a, b) { return (b.v === null ? -1 : b.v) - (a.v === null ? -1 : a.v); });
       var maximo = ind.medida === "media" ? 10 : Math.max.apply(null, filas.map(function (f) { return f.v || 0; }));
       var lista = el("ol", { clase: "ranking" });
@@ -278,6 +302,8 @@
         lista.appendChild(li);
       });
       contenedor.appendChild(lista);
+      var detalle = extra.detalle && extra.detalle(actual);
+      if (detalle) contenedor.appendChild(el("p", { clase: "frase-conteo", texto: detalle }));
       // El ranking se vuelve a dibujar al cambiar de indicador, así que lleva su propia nota de pocos casos
       if (lista.textContent.indexOf("*") >= 0) contenedor.appendChild(notaPocos());
     }
@@ -370,7 +396,8 @@
 
   // Mapa de las 19 localidades urbanas. Con conNombre en false no escribe el nombre de la localidad debajo,
   // para cuando ya va en el título.
-  function mapa(conNombre) {
+  // puntos: [{nombre, localidad, x, y}], las Casas de Juventud. Los de la localidad escogida van encima y más fuertes
+  function mapa(conNombre, puntos) {
     var loc = estado.loc;
     var vista = D.mapa.bogota;
     var ns = "http://www.w3.org/2000/svg";
@@ -388,8 +415,22 @@
       p.addEventListener("click", function () { cambiarLocalidad(n); });
       svg.appendChild(p);
     });
+    (puntos || []).filter(function (q) { return q.x !== null; })
+      .sort(function (a, b) { return (a.localidad === loc) - (b.localidad === loc); })
+      .forEach(function (q) {
+        var c = document.createElementNS(ns, "circle");
+        c.setAttribute("cx", q.x);
+        c.setAttribute("cy", q.y);
+        c.setAttribute("r", 5);
+        c.setAttribute("class", "punto" + (loc === "Bogotá" || q.localidad === loc ? " punto-activo" : ""));
+        var t = document.createElementNS(ns, "title");
+        t.textContent = q.nombre + ", " + q.localidad;
+        c.appendChild(t);
+        c.addEventListener("click", function () { cambiarLocalidad(q.localidad); });
+        svg.appendChild(c);
+      });
     var cont = el("div", { clase: "mapa" }, [svg]);
-    var nota = loc === "Bogotá" ? "Haga clic en una localidad para verla." : (conNombre === false ? null : loc);
+    var nota = loc === "Bogotá" ? "Haz clic en una localidad para verla." : (conNombre === false ? null : loc);
     if (nota) cont.appendChild(el("p", { clase: "nota-mapa", texto: nota }));
     return cont;
   }

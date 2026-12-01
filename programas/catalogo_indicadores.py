@@ -13,7 +13,7 @@ TOTAL = "Total de la población"
 TOTAL10 = "Total de la población de 10 años y más"
 
 # Una hoja del Excel por sección del tablero, en el orden de las pestañas.
-HOJAS = ["Características", "Educación", "Mercado laboral", "Pobreza", "Salud", "Participación"]
+HOJAS = ["Características", "Educación", "Mercado laboral", "Pobreza", "Salud", "Participación", "Cultura y Casas"]
 
 LOCALIDADES = {1: "Usaquén", 2: "Chapinero", 3: "Santa Fe", 4: "San Cristóbal", 5: "Usme", 6: "Tunjuelito",
                7: "Bosa", 8: "Kennedy", 9: "Fontibón", 10: "Engativá", 11: "Suba", 12: "Barrios Unidos",
@@ -42,7 +42,7 @@ def ind(clave, hoja, nombre, medida, quienes, tema, tabla_loc, tabla_bog, indica
                                   categoria if categoria_bog is None else categoria_bog, grupo_bog]}}
 
 
-C, E, ML, PO, S, P = HOJAS
+C, E, ML, PO, S, P, CU = HOJAS
 CATALOGO = [
     # Características de los jóvenes
     ind("jovenes", C, "Jóvenes en la población", "porcentaje", "Personas de 14 a 28 años, sobre toda la población",
@@ -167,6 +167,19 @@ CATALOGO = [
                              "Porque no sabe cómo participar", "Implican muchos trámites y procedimientos", "Otra razón",
                              "Porque no le genera confianza", "Por falta de condiciones de seguridad",
                              "Es difícil llegar o conectarse"), start=1)
+] + [
+    # Cultura y deporte: tiempo libre en los últimos 30 días y frecuencia de deporte o actividad física
+    ind(clave, CU, texto, "porcentaje", quienes, "Cultura y deporte", "Por localidad", "Cultura y deporte", texto, "", J14, J14)
+    for clave, texto, quienes in (
+        ("cultura_alguna", "Hizo al menos una actividad cultural en los últimos 30 días",
+         "Jóvenes de 14 a 28 años que fueron a teatro, danza o música en vivo, a exposiciones de arte o museos, a bibliotecas o a cine, o leyeron libros"),
+        ("cultura_espectaculos", "Fue a teatro, danza o música en vivo en los últimos 30 días", J14),
+        ("cultura_museos", "Fue a exposiciones de arte o museos en los últimos 30 días", J14),
+        ("cultura_bibliotecas", "Fue a bibliotecas en los últimos 30 días", J14),
+        ("cultura_cine", "Fue a cine en los últimos 30 días", J14),
+        ("cultura_libros", "Leyó libros en los últimos 30 días", J14),
+        ("deporte_semanal", "Hizo deporte o actividad física al menos una vez por semana",
+         "Jóvenes de 14 a 28 años que practicaron deporte o hicieron actividad física 30 minutos o más, una vez por semana o más"))
 ]
 
 # Pirámide de Características: jóvenes por edad simple y sexo. Las personas intersexuales no van en la pirámide
@@ -208,15 +221,23 @@ CATALOGO_SALUD = [
      "quienes": "Nacidos vivos de madres de 15 a 19 años por cada 1.000 mujeres de esa edad, como la publica SaluData; Personas son los nacidos vivos"},
     {"clave": "fecundidad_10_14", "hoja": HOJA_SALUD, "medida": "por_mil", "nombre": "Tasa de fecundidad de 10 a 14 años",
      "quienes": "Nacidos vivos de madres de 10 a 14 años por cada 1.000 mujeres de esa edad, como la publica SaluData; Personas son los nacidos vivos"},
+    {"clave": "fecundidad_20_24", "hoja": HOJA_SALUD, "medida": "por_mil", "nombre": "Tasa de fecundidad de 20 a 24 años",
+     "quienes": "Nacidos vivos de madres de 20 a 24 años por cada 1.000 mujeres de esa edad, como la publica SaluData; Personas son los nacidos vivos"},
+    {"clave": "fecundidad_25_29", "hoja": HOJA_SALUD, "medida": "por_mil", "nombre": "Tasa de fecundidad de 25 a 29 años",
+     "quienes": "Nacidos vivos de madres de 25 a 29 años por cada 1.000 mujeres de esa edad, como la publica SaluData; Personas son los nacidos vivos"},
     {"clave": "mortalidad_15_29", "hoja": HOJA_SALUD, "medida": "por_100mil", "nombre": "Tasa de mortalidad de 15 a 29 años",
      "quienes": "Muertes de residentes de 15 a 29 años por cada 100.000 personas de esa edad; Personas son las muertes"},
     {"clave": "intentos_suicidio", "hoja": HOJA_SALUD, "medida": "por_10mil", "nombre": "Intentos de suicidio notificados de 12 a 28 años",
      "quienes": "Intentos notificados a SISVECOS de residentes de 12 a 28 años por cada 10.000 personas de esa edad; Personas son los intentos"},
-    {"clave": "consumo_abusivo", "hoja": HOJA_SALUD, "medida": "numero", "nombre": "Casos notificados de consumo abusivo de sustancias",
-     "quienes": "Casos de adolescentes y jóvenes notificados a VESPA; no es el número de jóvenes que consumen"},
+    {"clave": "consumo_abusivo", "hoja": HOJA_SALUD, "medida": "por_10mil", "nombre": "Consumo abusivo notificado de 12 a 28 años",
+     "quienes": "Casos de adolescentes y jóvenes (12 a 28 años) notificados a VESPA por cada 10.000 personas de esa edad; Personas son los casos; no es el número de jóvenes que consumen"},
     {"clave": "discapacidad_certificada", "hoja": HOJA_SALUD, "medida": "numero", "nombre": "Jóvenes con discapacidad certificada",
      "quienes": "Personas certificadas desde 2020 que tenían de 14 a 28 años al certificarse"},
 ]
+
+# Casas de Juventud del directorio del gestor de conocimiento; las lee fuentes_casas.py. No son cifras: una fila por Casa
+HOJA_CASAS = "Casas de Juventud"
+COLUMNAS_CASAS = ["Casa", "Localidad", "Dirección", "Barrio", "Latitud", "Longitud", "Fuente"]
 
 TODOS = CATALOGO + CATALOGO_SDP + CATALOGO_SED + CATALOGO_SALUD
 POR_NOMBRE = {(i["hoja"], i["nombre"]): i for i in TODOS}

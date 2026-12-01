@@ -31,6 +31,10 @@
   --petroleo: #1e7895; --petroleo-osc: #114252; --petroleo-cla: #8ebcca;
   --cielo-cla: #97d2ea;   /* azul cielo con 50 % de blanco: toda la población en Participación */
   --coral-cla: #e86269;
+  /* Naranja coral de Cultura y Casas. El oscuro es el naranja ×0,71 en los tres canales y no ×0,8 (#c46f42), para que los
+     números de nota y los botones con letra blanca lleguen a 4,5:1 de contraste; el claro es el naranja con 50 % de blanco */
+  --naranja: #f58b53; --naranja-osc: #ae633b; --naranja-cla: #fac5a9;
+  --casas: #253c5c;         /* azul de las Casas de Juventud en el gestor de conocimiento: los puntos del mapa */
   /* Hombres y mujeres en la pirámide: los mismos colores del tablero CIJ. */
   --hombres: #c35258; --mujeres: #1e9da3;
 
@@ -45,6 +49,8 @@ body[data-seccion="laboral"] { --acento: var(--morado); --acento-osc: var(--mora
 body[data-seccion="pobreza"] { --acento: var(--petroleo); --acento-osc: var(--petroleo-osc); --acento-cla: var(--petroleo-cla); }
 body[data-seccion="salud"] { --acento: var(--teal); --acento-osc: var(--teal-osc); }
 body[data-seccion="participacion"] { --acento: var(--cielo); --acento-osc: var(--cielo-osc); --acento-cla: var(--cielo-cla); }
+/* Cultura y Casas va en naranja coral, el único color de la paleta que no tenía ninguna pestaña */
+body[data-seccion="cultura"] { --acento: var(--naranja); --acento-osc: var(--naranja-osc); --acento-cla: var(--naranja-cla); }
 body[data-seccion="inicio"], body[data-seccion="fuentes"] { --acento: var(--morado); --acento-osc: var(--morado); }
 
 * { box-sizing: border-box; }
@@ -126,7 +132,8 @@ a { color: inherit; }
 main.contenedor { padding-top: 64px; padding-bottom: 56px; }
 /* Bastante aire entre un bloque y el siguiente, para que cada tema se lea aparte. */
 .bloque { margin: 0 0 104px; }
-/* Los bloques van sin bajada, salvo el de UTIEM, que explica qué son. El título deja aire debajo; si lleva bajada,
+/* Los bloques van sin bajada, salvo el de UTIEM, que explica qué son, y el de los registros de Salud, que explica
+   por qué van en tasas. El título deja aire debajo; si lleva bajada,
    la bajada va pegada al título. */
 .bloque-titulo { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 20px; text-transform: uppercase; margin: 0 0 26px; color: var(--texto); }
 .bloque-titulo + .bloque-bajada { margin-top: -18px; }
@@ -135,9 +142,32 @@ main.contenedor { padding-top: 64px; padding-bottom: 56px; }
 .nota-bloque { margin: 40px 0 0; font-size: 13px; color: var(--texto-2); }
 .nota-bloque + .nota-bloque { margin-top: 4px; }
 /* Tabla sencilla (educación media): sin bordes, filas alternas en el gris de apoyo y números a la derecha */
-.tabla-contenedor { overflow-x: auto; margin-bottom: 40px; }
+.tabla-contenedor { overflow-x: auto; margin-bottom: 10px; }
+.tabla-contenedor + .nota-bloque { margin-top: 8px; }
 /* cierra donde termina la primera columna de las cifras de abajo */
-.tabla { width: 100%; max-width: calc(50% - 48px); border-collapse: collapse; font-size: 14px; }
+.tabla { width: 100%; max-width: 640px; border-collapse: collapse; font-size: 14px; }
+/* Saber 11 (Educación): una pista de 0 a 500 con los dos sectores, círculo verde claro para los colegios distritales y
+   cuadrado verde oscuro para los privados; entre los dos, el tramo de la diferencia en gris. Las cifras van arriba de las marcas
+   y la diferencia debajo del tramo, en la misma línea del 0 y el 500 */
+.grafico-aparte { margin-top: 56px; }
+.saber { max-width: 820px; margin: 14px 0 6px; }
+.saber-pista { position: relative; height: 10px; margin-top: 36px; background: var(--mapa); border-radius: 5px; }
+.saber-pista > span { position: absolute; }
+/* gris: el naranja es el color de Cultura y el gris oscuro es el de Bogotá en todo el tablero */
+.saber-tramo { top: 0; bottom: 0; background: var(--texto-2); }
+.saber-marca { top: 50%; width: 16px; height: 16px; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--blanco); }
+.saber .saber-circulo { border-radius: 50%; background: var(--verde-cla); }
+.saber .saber-cuadro { border-radius: 2px; background: var(--verde-osc); }
+.saber-cifra { bottom: calc(100% + 10px); transform: translateX(3px); font-size: 15px; font-weight: 600;
+  font-variant-numeric: tabular-nums; white-space: nowrap; }
+.saber-cifra.a-la-izquierda { transform: translateX(calc(-100% - 3px)); }
+.saber-dif { top: calc(100% + 10px); transform: translateX(-50%); font-size: 13px; color: var(--texto); white-space: nowrap; }
+.saber-escala { display: flex; justify-content: space-between; margin-top: 10px; font-size: 13px; color: var(--texto-2);
+  font-variant-numeric: tabular-nums; }
+.saber-leyenda { margin-top: 20px; }
+.saber-leyenda i { width: 14px; height: 14px; }
+/* en celular la pista es corta y las marcas de las localidades con poca diferencia se tapaban */
+@media (max-width: 760px) { .saber-marca, .saber-leyenda i { width: 12px; height: 12px; } }
 .tabla th { font-family: "Antonio", sans-serif; font-weight: 700; font-size: 13px; text-transform: uppercase; color: var(--texto-2);
   text-align: left; padding: 8px 14px; white-space: nowrap; }
 .tabla td { padding: 9px 14px; text-align: left; }
@@ -190,6 +220,11 @@ main.contenedor { padding-top: 64px; padding-bottom: 56px; }
 .dato-cifra { font-family: "Anton", sans-serif; font-size: 50px; line-height: 1; margin: 0; color: var(--acento-osc); white-space: nowrap; }
 .dato-cifra.sin-dato { font-family: "Figtree", sans-serif; font-size: 18px; font-weight: 600; color: var(--texto-2); white-space: normal; }
 .dato-nombre { font-family: "Figtree", sans-serif; font-weight: 600; font-size: 16px; line-height: 1.4; color: var(--texto); margin: 0; }
+/* la llamada de nota no abre más espacio entre las líneas del nombre */
+.dato-nombre sup { line-height: 0; }
+.sin-corte { white-space: nowrap; }
+/* Línea bajo el nombre que precisa la cifra (en Salud, los casos de cada tasa), en letra normal y gris */
+.dato-detalle { margin: 6px 0 0; font-size: 14px; line-height: 1.4; color: var(--texto-2); }
 /* Cifras en número de personas: la columna de la cifra es más ancha, para que quepan siete u ocho dígitos. */
 .datos-personas .dato { grid-template-columns: 230px minmax(0, 1fr); }
 /* El dato principal de la página: el nombre encima y la cifra muy grande. */
@@ -254,7 +289,7 @@ main.contenedor { padding-top: 64px; padding-bottom: 56px; }
 .ocupados .laboral-parte { background: #e0d8e9; }
 .fuera .laboral-cabeza { background: var(--rosa); color: var(--texto); }
 .fuera .laboral-parte { background: #fde1e2; }
-.desocupados .laboral-cabeza { background: #f58b53; color: var(--texto); }
+.desocupados .laboral-cabeza { background: var(--naranja); color: var(--texto); }
 .desocupados .laboral-parte { background: #fde8dd; }
 /* Quienes no estudian y no se encuentran ocupados (NOE): borde gris oscuro y la marca NOE en la esquina. */
 .laboral-parte.marcada { box-shadow: inset 0 0 0 2px var(--texto); }
@@ -271,6 +306,9 @@ main.contenedor { padding-top: 64px; padding-bottom: 56px; }
 
 /* Rankings: todas las localidades, la escogida resaltada */
 .ranking-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
+/* Botones de la comparación (grupos de edad de la fecundidad): en el celular pasan a otra fila si no caben */
+.ranking-cabeza .selector-anio { flex-wrap: wrap; }
+@media (max-width: 760px) { .ranking-cabeza .selector-anio { display: grid; grid-template-columns: repeat(2, 1fr); } }
 .ranking-cabeza select {
   font-family: "Figtree", sans-serif; font-size: 14px; font-weight: 600; color: var(--texto); padding: 6px 30px 6px 10px;
   border: 0; border-radius: 8px; background-color: var(--fondo-apoyo); appearance: none; -webkit-appearance: none; cursor: pointer;
@@ -325,6 +363,8 @@ main.contenedor { padding-top: 64px; padding-bottom: 56px; }
 .barras .referencia-etiqueta.a-la-izquierda { transform: translate(calc(-100% - 6px), -50%); }
 .barras li:focus-visible .referencia-etiqueta, .barras li.ver-referencia .referencia-etiqueta { opacity: 1; }
 @media (hover: hover) { .barras li:hover .referencia-etiqueta { opacity: 1; } }
+/* Frase bajo el gráfico de discapacidad certificada (Salud), con la parte de Bogotá que es de la localidad */
+.frase-conteo { margin: 24px 0 0; max-width: 760px; font-size: 15px; line-height: 1.45; }
 /* Jóvenes frente a toda la población (Pobreza y Participación): fuerte los jóvenes y claro toda la población,
    que es el color de la sección con 50 % de blanco. Bogotá como referencia va en el gris oscuro del encabezado. */
 .barras li.localidad-total .barra { background: var(--acento-cla); }
@@ -347,6 +387,19 @@ main.contenedor { padding-top: 64px; padding-bottom: 56px; }
 .mapa path:hover { fill: var(--resto); }
 .mapa path.activa { fill: var(--acento-osc); }
 .mapa .nota-mapa { font-size: 13px; color: var(--texto-2); margin: 8px 0 0; text-align: center; }
+/* Casas de Juventud (Cultura y Casas): puntos en el azul de Casas; los de las demás localidades, más suaves. La
+   localidad escogida va en el naranja claro, para que los puntos se vean encima */
+.mapa circle.punto { fill: var(--casas); stroke: var(--blanco); stroke-width: 1.2; opacity: 0.4; cursor: pointer; }
+.mapa circle.punto-activo { opacity: 1; }
+.mapa-casas .mapa path.activa { fill: var(--acento-cla); }
+.leyenda-casas { justify-content: center; margin-top: 12px; }
+.leyenda-casas i.punto-leyenda { border-radius: 50%; background: var(--casas); }
+.leyenda-casas i.punto-leyenda.otras { opacity: 0.4; }
+.casas-lista { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 14px; }
+.casas-lista li { display: grid; gap: 2px; font-size: 15px; }
+.casas-lista strong { font-weight: 600; }
+.casas-lista span { font-size: 14px; color: var(--texto-2); }
+.casas-lista-bogota { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
 
 /* Inicio: la portada de Comunicaciones, tal cual, a todo el ancho de la pantalla. La imagen mide 1.306 px de
    ancho, así que en pantallas más anchas se agranda y pierde algo de nitidez. */
@@ -365,8 +418,9 @@ body[data-seccion="inicio"] main { padding-top: 10px; }
 /* En el inicio el mapa va más grande y pegado al borde derecho. */
 .portada .mapa svg { width: auto; max-width: 100%; height: 520px; max-height: none; margin: 0 0 0 auto; }
 .portada .mapa .nota-mapa { text-align: right; }
-/* Seis botones: tres por fila en pantallas anchas, uno por fila en el celular */
-.secciones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+/* Siete botones: cuatro por fila en pantallas anchas, dos en las medianas y uno en el celular */
+.secciones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1000px) { .secciones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Botones de sección del inicio, tal cual los de la Lupa anterior: solo el nombre, fondo gris claro, texto
    marino y sombra plana marino. */
 .acceso { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 96px; text-decoration: none;

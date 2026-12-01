@@ -1769,6 +1769,146 @@ Embarazo,Mujeres,Ha estado embarazada,,23 a 28 años,Bogotá,2021,porcentaje,122
 Embarazo,Mujeres,Está embarazada actualmente,,23 a 28 años,Bogotá,2021,porcentaje,12245,295,424765.68575811386,2.7351172092716007,11617.839370250702
 Embarazo,Mujeres,Ha estado embarazada,,14 a 28 años,Bogotá,2021,porcentaje,26791,6345,941193.8535735607,26.41705346014676,248635.68346214294
 Embarazo,Mujeres,Está embarazada actualmente,,14 a 28 años,Bogotá,2021,porcentaje,26791,459,941193.8535735607,1.8437844188394938,17353.585623264313
+Cultura y deporte,Cultura y deporte,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Bogotá,2021,porcentaje,52658,14777,1898371.2212090492,25.414026831679582,482452.5715229511
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Usaquén,2021,porcentaje,3566,1357,119549.17878770828,37.4588448943872,44781.74145460129
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Chapinero,2021,porcentaje,1868,674,36332.88668894768,44.92753128050553,16323.469032287598
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Santa Fe,2021,porcentaje,2312,616,27919.72777581215,23.7134772132227,6620.738284111023
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,San Cristóbal,2021,porcentaje,3075,617,101396.02454948425,19.66401004551471,19938.524453163147
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Usme,2021,porcentaje,3133,675,104607.52948188782,20.354425138548233,21292.26127767563
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Tunjuelito,2021,porcentaje,1115,206,44269.89311218262,22.798842670618324,10093.023281097412
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Bosa,2021,porcentaje,3263,543,193140.87809562683,15.085775415323784,29136.79910469055
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Kennedy,2021,porcentaje,6763,1447,258786.62317180634,22.637926461024833,58583.925444602966
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Fontibón,2021,porcentaje,3695,1263,92291.70329284668,33.425496325346096,30848.959892749786
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Engativá,2021,porcentaje,3930,1055,191413.40106487274,26.14516429635164,50045.34819364548
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Suba,2021,porcentaje,4817,1992,291549.49451732635,30.26302286952374,88231.69020175934
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Barrios Unidos,2021,porcentaje,1332,483,32537.720181941986,35.50668016086982,11553.06423664093
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Teusaquillo,2021,porcentaje,2066,1153,32673.28765964508,55.638296479557354,18178.860657691956
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Los Mártires,2021,porcentaje,1125,296,21884.578277111053,26.342205030480642,5764.880479812622
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Antonio Nariño,2021,porcentaje,984,361,19315.140220165253,36.09707563948937,6972.200775146484
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Puente Aranda,2021,porcentaje,2049,559,57603.66778111458,27.356429241037876,15758.306616783142
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,La Candelaria,2021,porcentaje,503,196,5152.547059297562,38.441755637577955,1980.7295496463776
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Rafael Uribe Uribe,2021,porcentaje,2779,534,94688.97250461578,18.249397178408444,17280.1666765213
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Ciudad Bolívar,2021,porcentaje,4283,750,173257.9669866562,16.77722670759655,29067.881910324097
+Cultura y deporte,Cultura y deporte,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Bogotá,2021,porcentaje,52658,1445,1898371.2212090492,2.2459756539306466,42636.955449581146
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Usaquén,2021,porcentaje,3566,123,119549.17878770828,3.2148047405293485,3843.2726669311523
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Chapinero,2021,porcentaje,1868,126,36332.88668894768,8.412814883029915,3056.618498802185
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Santa Fe,2021,porcentaje,2312,90,27919.72777581215,3.227210579423941,901.0284085273743
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,San Cristóbal,2021,porcentaje,3075,41,101396.02454948425,1.2947711703236457,1312.8464937210083
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Usme,2021,porcentaje,3133,63,104607.52948188782,1.537525656803694,1608.3676047325134
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Tunjuelito,2021,porcentaje,1115,21,44269.89311218262,2.443712497986422,1081.8289108276367
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Bosa,2021,porcentaje,3263,24,193140.87809562683,0.6655517596355977,1285.4525127410889
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Kennedy,2021,porcentaje,6763,85,258786.62317180634,1.3398684778291932,3467.4003887176514
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Fontibón,2021,porcentaje,3695,165,92291.70329284668,3.8008236733406005,3507.844907283783
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Engativá,2021,porcentaje,3930,84,191413.40106487274,2.121105588715795,4060.0803475379944
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Suba,2021,porcentaje,4817,198,291549.49451732635,2.821465695809878,8225.968974113464
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Barrios Unidos,2021,porcentaje,1332,46,32537.720181941986,3.2529333064325283,1058.4303369522095
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Teusaquillo,2021,porcentaje,2066,123,32673.28765964508,6.281215820731306,2052.2797136306763
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Los Mártires,2021,porcentaje,1125,26,21884.578277111053,2.3054748162384535,504.5434408187866
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Antonio Nariño,2021,porcentaje,984,26,19315.140220165253,2.3190298349322145,447.923864364624
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Puente Aranda,2021,porcentaje,2049,63,57603.66778111458,3.3516856944167066,1930.6938924789429
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,La Candelaria,2021,porcentaje,503,22,5152.547059297562,4.5771507269389815,235.83984518051147
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Rafael Uribe Uribe,2021,porcentaje,2779,65,94688.97250461578,2.1454357525050476,2031.4910697937012
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Ciudad Bolívar,2021,porcentaje,4283,54,173257.9669866562,1.1688025708981136,2025.0435724258423
+Cultura y deporte,Cultura y deporte,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Bogotá,2021,porcentaje,52658,1022,1898371.2212090492,1.5797829200175768,29990.14431118965
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Usaquén,2021,porcentaje,3566,85,119549.17878770828,2.324710309210775,2779.1720838546753
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Chapinero,2021,porcentaje,1868,89,36332.88668894768,6.15782411975004,2237.3152599334717
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Santa Fe,2021,porcentaje,2312,80,27919.72777581215,2.8127243785545692,785.3049895763397
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,San Cristóbal,2021,porcentaje,3075,27,101396.02454948425,0.9371370057261283,950.2196683883667
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Usme,2021,porcentaje,3133,26,104607.52948188782,0.8079758346123576,845.2035593986511
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Tunjuelito,2021,porcentaje,1115,14,44269.89311218262,1.603973455740253,710.0773344039917
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Bosa,2021,porcentaje,3263,19,193140.87809562683,0.5969623076391365,1152.9782428741455
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Kennedy,2021,porcentaje,6763,57,258786.62317180634,0.8680631918862822,2246.431421279907
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Fontibón,2021,porcentaje,3695,119,92291.70329284668,2.7545830283686783,2542.2515954971313
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Engativá,2021,porcentaje,3930,62,191413.40106487274,1.5964053659026731,3055.733805656433
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Suba,2021,porcentaje,4817,142,291549.49451732635,1.8607291028962751,5424.946293830872
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Barrios Unidos,2021,porcentaje,1332,27,32537.720181941986,1.7937921692946301,583.6590766906738
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Teusaquillo,2021,porcentaje,2066,108,32673.28765964508,5.630234361304746,1839.5826687812805
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Los Mártires,2021,porcentaje,1125,14,21884.578277111053,1.3125792167898274,287.25242614746094
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Antonio Nariño,2021,porcentaje,984,23,19315.140220165253,2.151200608061549,415.50741386413574
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Puente Aranda,2021,porcentaje,2049,30,57603.66778111458,1.7573099579844158,1012.2749900817871
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,La Candelaria,2021,porcentaje,503,16,5152.547059297562,2.4752097632165087,127.53634786605835
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Rafael Uribe Uribe,2021,porcentaje,2779,44,94688.97250461578,1.4588449972441757,1381.3653383255005
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Ciudad Bolívar,2021,porcentaje,4283,40,173257.9669866562,0.9311732226795801,1613.3317947387695
+Cultura y deporte,Cultura y deporte,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Bogotá,2021,porcentaje,52658,1623,1898371.2212090492,2.6431620700419,50177.028067588806
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Usaquén,2021,porcentaje,3566,215,119549.17878770828,5.569142999003121,6657.864720821381
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Chapinero,2021,porcentaje,1868,103,36332.88668894768,7.203888395903358,2617.3806080818176
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Santa Fe,2021,porcentaje,2312,109,27919.72777581215,3.8514725490481707,1075.3206510543823
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,San Cristóbal,2021,porcentaje,3075,41,101396.02454948425,1.626611424908597,1649.3193197250366
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Usme,2021,porcentaje,3133,63,104607.52948188782,2.0853025872038446,2181.3835186958313
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Tunjuelito,2021,porcentaje,1115,16,44269.89311218262,1.8666380742194635,826.3586802482605
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Bosa,2021,porcentaje,3263,41,193140.87809562683,1.2416126342922704,2398.061544418335
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Kennedy,2021,porcentaje,6763,94,258786.62317180634,1.4655200392022856,3792.569821357727
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Fontibón,2021,porcentaje,3695,156,92291.70329284668,3.630537997016077,3350.6853561401367
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Engativá,2021,porcentaje,3930,103,191413.40106487274,2.7220084273195266,5210.288908004761
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Suba,2021,porcentaje,4817,243,291549.49451732635,3.242509175769294,9453.5191116333
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Barrios Unidos,2021,porcentaje,1332,44,32537.720181941986,3.2956387482441225,1072.3257141113281
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Teusaquillo,2021,porcentaje,2066,128,32673.28765964508,6.912449838482786,2258.5246200561523
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Los Mártires,2021,porcentaje,1125,27,21884.578277111053,2.1841648833142937,477.9952735900879
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Antonio Nariño,2021,porcentaje,984,26,19315.140220165253,2.770727105543712,535.169825553894
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Puente Aranda,2021,porcentaje,2049,46,57603.66778111458,2.6661686012513104,1535.8109035491943
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,La Candelaria,2021,porcentaje,503,28,5152.547059297562,4.465943146662398,230.1098222732544
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Rafael Uribe Uribe,2021,porcentaje,2779,68,94688.97250461578,2.2924736324605894,2170.7197275161743
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Ciudad Bolívar,2021,porcentaje,4283,72,173257.9669866562,1.5489157511379756,2683.6199407577515
+Cultura y deporte,Cultura y deporte,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Bogotá,2021,porcentaje,52658,6227,1898371.2212090492,10.365234323058647,196770.62539982796
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Usaquén,2021,porcentaje,3566,723,119549.17878770828,19.314085001338782,23089.83000946045
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Chapinero,2021,porcentaje,1868,365,36332.88668894768,24.988895377251104,9079.187042236328
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Santa Fe,2021,porcentaje,2312,259,27919.72777581215,9.9533651642161,2778.952458381653
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,San Cristóbal,2021,porcentaje,3075,187,101396.02454948425,5.730379101233765,5810.376600265503
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Usme,2021,porcentaje,3133,152,104607.52948188782,4.447564051585104,4652.486876487732
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Tunjuelito,2021,porcentaje,1115,84,44269.89311218262,11.051993923852457,4892.705896854401
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Bosa,2021,porcentaje,3263,151,193140.87809562683,3.8295973365581264,7396.5179233551025
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Kennedy,2021,porcentaje,6763,409,258786.62317180634,5.777518975196649,14951.446259021759
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Fontibón,2021,porcentaje,3695,691,92291.70329284668,17.120630519787493,15800.921521186829
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Engativá,2021,porcentaje,3930,476,191413.40106487274,11.302509879171986,21634.518565416336
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Suba,2021,porcentaje,4817,975,291549.49451732635,15.127212993752646,44103.313017845154
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Barrios Unidos,2021,porcentaje,1332,224,32537.720181941986,16.35244659201107,5320.713315010071
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Teusaquillo,2021,porcentaje,2066,493,32673.28765964508,23.786255741604553,7771.7517619133
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Los Mártires,2021,porcentaje,1125,81,21884.578277111053,7.083173330421338,1550.1226119995117
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Antonio Nariño,2021,porcentaje,984,161,19315.140220165253,15.674229080225228,3027.499325275421
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Puente Aranda,2021,porcentaje,2049,218,57603.66778111458,11.099213507611442,6393.554075241089
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,La Candelaria,2021,porcentaje,503,71,5152.547059297562,13.601374589006731,700.8172264099121
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Rafael Uribe Uribe,2021,porcentaje,2779,230,94688.97250461578,7.606548357553209,7202.562482833862
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Ciudad Bolívar,2021,porcentaje,4283,277,173257.9669866562,6.125749144598328,10613.348430633545
+Cultura y deporte,Cultura y deporte,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Bogotá,2021,porcentaje,52658,11178,1898371.2212090492,19.160065632780245,363729.17193746567
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Usaquén,2021,porcentaje,3566,1080,119549.17878770828,29.402593650373554,35150.55925130844
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Chapinero,2021,porcentaje,1868,534,36332.88668894768,35.48678910107153,12893.374873638153
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Santa Fe,2021,porcentaje,2312,451,27919.72777581215,17.256506135123818,4817.9695365428925
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,San Cristóbal,2021,porcentaje,3075,476,101396.02454948425,15.401883290885372,15616.897362709045
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Usme,2021,porcentaje,3133,557,104607.52948188782,16.768979751183227,17541.615437030792
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Tunjuelito,2021,porcentaje,1115,137,44269.89311218262,14.391126415274414,6370.936281681061
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Bosa,2021,porcentaje,3263,428,193140.87809562683,12.123433253867226,23415.305441856384
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Kennedy,2021,porcentaje,6763,1145,258786.62317180634,18.35985080727429,47512.837923526764
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Fontibón,2021,porcentaje,3695,803,92291.70329284668,22.057148569123658,20356.918112277985
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Engativá,2021,porcentaje,3930,745,191413.40106487274,18.40475360830565,35229.16483926773
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Suba,2021,porcentaje,4817,1544,291549.49451732635,22.443762837050723,65434.67710208893
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Barrios Unidos,2021,porcentaje,1332,328,32537.720181941986,24.539962691608995,7984.744393348694
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Teusaquillo,2021,porcentaje,2066,976,32673.28765964508,47.672604189936294,15576.2071018219
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Los Mártires,2021,porcentaje,1125,238,21884.578277111053,21.523591360983755,4710.347199440002
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Antonio Nariño,2021,porcentaje,984,258,19315.140220165253,26.734963019748246,5163.8955950737
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Puente Aranda,2021,porcentaje,2049,409,57603.66778111458,19.71354388031903,11355.724324703217
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,La Candelaria,2021,porcentaje,503,173,5152.547059297562,33.625484129149015,1732.5688936710358
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Rafael Uribe Uribe,2021,porcentaje,2779,352,94688.97250461578,12.249269719626318,11598.707636833191
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Ciudad Bolívar,2021,porcentaje,4283,544,173257.9669866562,12.274598969687583,21266.720630645752
+Cultura y deporte,Cultura y deporte,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Bogotá,2021,porcentaje,52658,25977,1898371.2212090492,48.01515381445417,911505.8618328571
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Usaquén,2021,porcentaje,3566,2117,119549.17878770828,59.346250543343515,70947.95516586304
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Chapinero,2021,porcentaje,1868,1016,36332.88668894768,61.33647317036684,22285.311295986176
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Santa Fe,2021,porcentaje,2312,928,27919.72777581215,37.78484905518047,10549.426996707916
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,San Cristóbal,2021,porcentaje,3075,1423,101396.02454948425,45.33442469659013,45967.304394721985
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Usme,2021,porcentaje,3133,1177,104607.52948188782,36.671976515386746,38361.648644924164
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Tunjuelito,2021,porcentaje,1115,461,44269.89311218262,43.95546690246832,19459.038214683533
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Bosa,2021,porcentaje,3263,1476,193140.87809562683,44.767302120061856,86463.96041440964
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Kennedy,2021,porcentaje,6763,2867,258786.62317180634,43.594295386955416,112816.20492744446
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Fontibón,2021,porcentaje,3695,2090,92291.70329284668,53.43668150870124,49317.623547554016
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Engativá,2021,porcentaje,3930,2029,191413.40106487274,50.74160603396225,97126.23386454582
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Suba,2021,porcentaje,4817,2840,291549.49451732635,52.344239621672656,152609.36602592468
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Barrios Unidos,2021,porcentaje,1332,734,32537.720181941986,55.799787822067934,18155.978823661804
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Teusaquillo,2021,porcentaje,2066,1437,32673.28765964508,68.95413757050262,22529.583721637726
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Los Mártires,2021,porcentaje,1125,509,21884.578277111053,44.24919465788138,9683.749641895294
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Antonio Nariño,2021,porcentaje,984,557,19315.140220165253,58.10173601069053,11222.431780815125
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Puente Aranda,2021,porcentaje,2049,1107,57603.66778111458,57.592429955839954,33175.35201883316
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,La Candelaria,2021,porcentaje,503,288,5152.547059297562,57.054043020498035,2939.736415863037
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Rafael Uribe Uribe,2021,porcentaje,2779,1283,94688.97250461578,44.73760283582712,42361.57644844055
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Ciudad Bolívar,2021,porcentaje,4283,1638,173257.9669866562,37.82416510404523,65533.37948894501
 Características generales,Población,Población total,,Total,Bogotá,2025,porcentaje,138679,138679,7915110.970870618,100.0,7915110.970870618
 Características generales,Población,Jóvenes de 14 a 28 años,,Total,Bogotá,2025,porcentaje,138679,28996,7915110.970870618,22.85648658507708,1809116.277251007
 Características generales,Sexo,Jóvenes,Hombres,Total,Bogotá,2025,porcentaje,28996,14648,1809116.277251007,51.709896734730435,935492.1587776953
@@ -4289,3 +4429,143 @@ Embarazo,Mujeres,Ha estado embarazada,,23 a 28 años,Bogotá,2025,porcentaje,642
 Embarazo,Mujeres,Está embarazada actualmente,,23 a 28 años,Bogotá,2025,porcentaje,6425,140,366378.81355907244,2.3754250600192783,8703.054151883516
 Embarazo,Mujeres,Ha estado embarazada,,14 a 28 años,Bogotá,2025,porcentaje,14334,2823,872919.0020999209,22.32545858357081,194883.17028193746
 Embarazo,Mujeres,Está embarazada actualmente,,14 a 28 años,Bogotá,2025,porcentaje,14334,219,872919.0020999209,1.632792281338326,14252.95408862305
+Cultura y deporte,Cultura y deporte,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Bogotá,2025,porcentaje,28996,14743,1809116.277251007,48.649220133731156,880120.9601950045
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Usaquén,2025,porcentaje,1521,928,108994.169050506,62.41109053149739,68024.4495201646
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Chapinero,2025,porcentaje,949,536,26219.186853505365,69.1988128279232,18143.366035760624
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Santa Fe,2025,porcentaje,722,409,26861.454360713637,56.750346473812186,15243.968417609922
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,San Cristóbal,2025,porcentaje,1979,868,100410.30629621624,42.29389758960249,42467.43211432788
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Usme,2025,porcentaje,2010,721,106626.12031803517,38.55258791889616,41107.12878011851
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Tunjuelito,2025,porcentaje,460,292,43291.53055610118,57.37023236677269,24836.45167516765
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Bosa,2025,porcentaje,2282,798,192922.20553119484,32.58640401181405,62866.40932289741
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Kennedy,2025,porcentaje,4321,2176,256316.71259144804,47.86541925418518,122687.06910044145
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Fontibón,2025,porcentaje,1525,941,85265.53935449572,56.19135110832553,47911.85859309217
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Engativá,2025,porcentaje,2690,1699,182775.44610795082,58.13219325607504,106251.37555612726
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Suba,2025,porcentaje,2796,1824,269907.3226382401,57.03410809901666,153939.23416065556
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Barrios Unidos,2025,porcentaje,631,377,27037.624256745312,55.55050922088338,15019.537955851105
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Teusaquillo,2025,porcentaje,534,416,26948.636150588165,76.78123424429802,20691.495448426675
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Los Mártires,2025,porcentaje,549,228,16646.60107999381,44.20552453753274,7358.717325081853
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Antonio Nariño,2025,porcentaje,388,292,16960.193459203227,74.90583144108037,12704.173924631907
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Puente Aranda,2025,porcentaje,948,512,56542.83998518462,60.61547665828363,34273.711973150246
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,La Candelaria,2025,porcentaje,245,208,4461.416557405417,78.89010240340676,3519.6160907796775
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Rafael Uribe Uribe,2025,porcentaje,1162,360,91402.58739794065,28.89260963117587,26408.59276968134
+Cultura y deporte,Por localidad,Hizo al menos una actividad cultural en los últimos 30 días,,Jóvenes de 14 a 28 años,Ciudad Bolívar,2025,porcentaje,3284,1158,169526.38470553842,33.426284368339616,56666.37143103867
+Cultura y deporte,Cultura y deporte,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Bogotá,2025,porcentaje,28996,4394,1809116.277251007,13.54577950128323,245058.9018382452
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Usaquén,2025,porcentaje,1521,305,108994.169050506,21.35882748751921,23279.87653895263
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Chapinero,2025,porcentaje,949,170,26219.186853505365,25.395076354975828,6658.382521101471
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Santa Fe,2025,porcentaje,722,163,26861.454360713637,22.06634578212588,5927.341401343001
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,San Cristóbal,2025,porcentaje,1979,265,100410.30629621624,13.855774242380894,13912.625356486891
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Usme,2025,porcentaje,2010,162,106626.12031803517,8.337970598034795,8890.454561942977
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Tunjuelito,2025,porcentaje,460,51,43291.53055610118,8.424018435535356,3646.8865150713846
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Bosa,2025,porcentaje,2282,177,192922.20553119484,6.554230587812852,12644.56620560875
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Kennedy,2025,porcentaje,4321,650,256316.71259144804,13.104180858699323,33588.20558905589
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Fontibón,2025,porcentaje,1525,285,85265.53935449572,15.882720137466114,13542.486989375586
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Engativá,2025,porcentaje,2690,440,182775.44610795082,13.718746282973338,25074.49971912244
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Suba,2025,porcentaje,2796,634,269907.3226382401,18.36432276575213,49566.65189768638
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Barrios Unidos,2025,porcentaje,631,114,27037.624256745312,15.74545648084623,4257.197360800557
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Teusaquillo,2025,porcentaje,534,194,26948.636150588165,32.87405437236043,8859.109300753933
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Los Mártires,2025,porcentaje,549,71,16646.60107999381,12.807923580689806,2132.083945107891
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Antonio Nariño,2025,porcentaje,388,100,16960.193459203227,24.817465261521804,4209.0901200246535
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Puente Aranda,2025,porcentaje,948,177,56542.83998518462,19.879712696671,11240.554139593114
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,La Candelaria,2025,porcentaje,245,108,4461.416557405417,33.807559194120984,1508.296043541151
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Rafael Uribe Uribe,2025,porcentaje,1162,64,91402.58739794065,4.858873628830685,4441.136215147458
+Cultura y deporte,Por localidad,"Fue a teatro, danza o música en vivo en los últimos 30 días",,Jóvenes de 14 a 28 años,Ciudad Bolívar,2025,porcentaje,3284,264,169526.38470553842,6.889462922137967,11679.457417529038
+Cultura y deporte,Cultura y deporte,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Bogotá,2025,porcentaje,28996,2794,1809116.277251007,8.700128983237702,157395.4495775858
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Usaquén,2025,porcentaje,1521,169,108994.169050506,12.573047914060378,13703.889098252086
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Chapinero,2025,porcentaje,949,90,26219.186853505365,14.032400478570148,3679.181301508488
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Santa Fe,2025,porcentaje,722,136,26861.454360713637,19.101636262234404,5130.977306729621
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,San Cristóbal,2025,porcentaje,1979,225,100410.30629621624,12.004956242555167,12054.213333876374
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Usme,2025,porcentaje,2010,77,106626.12031803517,4.458744841770812,4754.186639660733
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Tunjuelito,2025,porcentaje,460,22,43291.53055610118,2.56344820925999,1109.755964801617
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Bosa,2025,porcentaje,2282,81,192922.20553119484,3.5699280227879138,6887.183877438619
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Kennedy,2025,porcentaje,4321,425,256316.71259144804,8.854046063161215,22694.399800427353
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Fontibón,2025,porcentaje,1525,184,85265.53935449572,9.424525929715458,8035.872865576186
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Engativá,2025,porcentaje,2690,285,182775.44610795082,9.056249176528421,16552.599833047447
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Suba,2025,porcentaje,2796,369,269907.3226382401,11.26536370827835,30406.04157047406
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Barrios Unidos,2025,porcentaje,631,50,27037.624256745312,6.8081032026287565,1840.749362938207
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Teusaquillo,2025,porcentaje,534,137,26948.636150588165,23.936829744237812,6450.649153760412
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Los Mártires,2025,porcentaje,549,38,16646.60107999381,7.2906218756597045,1213.6407398918332
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Antonio Nariño,2025,porcentaje,388,74,16960.193459203227,18.30182697889171,3104.025262188683
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Puente Aranda,2025,porcentaje,948,118,56542.83998518462,12.59787736394896,7123.197639427455
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,La Candelaria,2025,porcentaje,245,87,4461.416557405417,27.630558499525332,1232.7143118014128
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Rafael Uribe Uribe,2025,porcentaje,1162,48,91402.58739794065,3.8504507066562343,3519.411572366088
+Cultura y deporte,Por localidad,Fue a exposiciones de arte o museos en los últimos 30 días,,Jóvenes de 14 a 28 años,Ciudad Bolívar,2025,porcentaje,3284,179,169526.38470553842,4.661669602136545,7902.759943419142
+Cultura y deporte,Cultura y deporte,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Bogotá,2025,porcentaje,28996,4129,1809116.277251007,13.288261423159996,240400.1003700538
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Usaquén,2025,porcentaje,1521,232,108994.169050506,16.23015708992843,17689.924855759276
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Chapinero,2025,porcentaje,949,111,26219.186853505365,16.298327594318504,4273.288965950795
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Santa Fe,2025,porcentaje,722,136,26861.454360713637,19.928575893073997,5353.105318258252
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,San Cristóbal,2025,porcentaje,1979,294,100410.30629621624,15.215013049585483,15277.441206098054
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Usme,2025,porcentaje,2010,161,106626.12031803517,8.224859509312008,8769.84859638838
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Tunjuelito,2025,porcentaje,460,89,43291.53055610118,17.92345458153795,7759.337816875417
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Bosa,2025,porcentaje,2282,164,192922.20553119484,7.095632255386234,13689.050243473986
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Kennedy,2025,porcentaje,4321,653,256316.71259144804,15.314380450594003,39253.31652470994
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Fontibón,2025,porcentaje,1525,252,85265.53935449572,15.405478161533857,13135.564044570896
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Engativá,2025,porcentaje,2690,492,182775.44610795082,14.83442258110629,27113.682050155614
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Suba,2025,porcentaje,2796,490,269907.3226382401,15.296286941715723,41285.79854744765
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Barrios Unidos,2025,porcentaje,631,81,27037.624256745312,11.265848301787432,3046.0177331722084
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Teusaquillo,2025,porcentaje,534,174,26948.636150588165,28.81857399412284,7766.212649464187
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Los Mártires,2025,porcentaje,549,65,16646.60107999381,13.408236370295642,2232.015620425757
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Antonio Nariño,2025,porcentaje,388,73,16960.193459203227,19.38574137241264,3287.859240261982
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Puente Aranda,2025,porcentaje,948,153,56542.83998518462,16.32732656370553,9231.93413277456
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,La Candelaria,2025,porcentaje,245,84,4461.416557405417,31.548100370625107,1407.4921734819482
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Rafael Uribe Uribe,2025,porcentaje,1162,95,91402.58739794065,7.774902346013826,7106.461911919825
+Cultura y deporte,Por localidad,Fue a bibliotecas en los últimos 30 días,,Jóvenes de 14 a 28 años,Ciudad Bolívar,2025,porcentaje,3284,330,169526.38470553842,7.504288350726244,12721.748738865077
+Cultura y deporte,Cultura y deporte,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Bogotá,2025,porcentaje,28996,9964,1809116.277251007,32.43925757317768,586863.8889757374
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Usaquén,2025,porcentaje,1521,645,108994.169050506,44.27724532745644,48259.61562311515
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Chapinero,2025,porcentaje,949,364,26219.186853505365,49.39408561599691,12950.727602238647
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Santa Fe,2025,porcentaje,722,270,26861.454360713637,37.60241567288445,10100.555724497688
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,San Cristóbal,2025,porcentaje,1979,529,100410.30629621624,25.795273989543883,25901.11362284921
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Usme,2025,porcentaje,2010,399,106626.12031803517,21.95796089176307,23412.921799838397
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Tunjuelito,2025,porcentaje,460,206,43291.53055610118,38.61393842705571,16716.564953062916
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Bosa,2025,porcentaje,2282,473,192922.20553119484,19.009582077367988,36673.705005921045
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Kennedy,2025,porcentaje,4321,1458,256316.71259144804,31.041412921407467,79564.3291420886
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Fontibón,2025,porcentaje,1525,731,85265.53935449572,42.660459287246525,36374.67070237581
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Engativá,2025,porcentaje,2690,1183,182775.44610795082,38.91610418158535,71129.08302572752
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Suba,2025,porcentaje,2796,1331,269907.3226382401,40.022757005625216,108024.35187989169
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Barrios Unidos,2025,porcentaje,631,288,27037.624256745312,41.79975814216887,11301.661546707925
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Teusaquillo,2025,porcentaje,534,310,26948.636150588165,53.416995522233734,14395.151765862742
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Los Mártires,2025,porcentaje,549,161,16646.60107999381,30.526094732046985,5081.557215344867
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Antonio Nariño,2025,porcentaje,388,187,16960.193459203227,47.015287900052655,7973.883783250296
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Puente Aranda,2025,porcentaje,948,366,56542.83998518462,43.03072637028463,24330.794756012678
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,La Candelaria,2025,porcentaje,245,130,4461.416557405417,47.46770130068778,2117.731885248631
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Rafael Uribe Uribe,2025,porcentaje,1162,190,91402.58739794065,14.840173487976845,13564.302542354053
+Cultura y deporte,Por localidad,Fue a cine en los últimos 30 días,,Jóvenes de 14 a 28 años,Ciudad Bolívar,2025,porcentaje,3284,743,169526.38470553842,23.0000577591953,38991.166399349466
+Cultura y deporte,Cultura y deporte,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Bogotá,2025,porcentaje,28996,9485,1809116.277251007,30.785655090710073,556948.2973043892
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Usaquén,2025,porcentaje,1521,634,108994.169050506,43.61953616597177,47542.750987785876
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Chapinero,2025,porcentaje,949,381,26219.186853505365,53.57761273748118,14047.614395287681
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Santa Fe,2025,porcentaje,722,288,26861.454360713637,39.38121797045033,10578.367891825674
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,San Cristóbal,2025,porcentaje,1979,549,100410.30629621624,26.45454589258146,26563.090560014134
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Usme,2025,porcentaje,2010,461,106626.12031803517,24.261433241889126,25869.02499937648
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Tunjuelito,2025,porcentaje,460,218,43291.53055610118,43.949066426872186,19026.223521310578
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Bosa,2025,porcentaje,2282,451,192922.20553119484,19.244551581633253,37127.013355875315
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Kennedy,2025,porcentaje,4321,1329,256316.71259144804,29.048290214236488,74455.62254115427
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Fontibón,2025,porcentaje,1525,548,85265.53935449572,31.864500254856143,27169.438004917756
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Engativá,2025,porcentaje,2690,1189,182775.44610795082,38.058900968285215,69562.32602856652
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Suba,2025,porcentaje,2796,1215,269907.3226382401,36.341742038441836,98089.02293605416
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Barrios Unidos,2025,porcentaje,631,256,27037.624256745312,36.24800160136234,9800.598473555372
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Teusaquillo,2025,porcentaje,534,305,26948.636150588165,56.226810012913816,15152.35844946262
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Los Mártires,2025,porcentaje,549,125,16646.60107999381,24.90896444559743,4146.495944416096
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Antonio Nariño,2025,porcentaje,388,188,16960.193459203227,48.22687525792711,8179.371343073053
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Puente Aranda,2025,porcentaje,948,304,56542.83998518462,35.59085556852237,20124.080513467776
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,La Candelaria,2025,porcentaje,245,137,4461.416557405417,50.37359597434257,2247.375951359828
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Rafael Uribe Uribe,2025,porcentaje,1162,235,91402.58739794065,18.661380432323586,17056.98455931676
+Cultura y deporte,Por localidad,Leyó libros en los últimos 30 días,,Jóvenes de 14 a 28 años,Ciudad Bolívar,2025,porcentaje,3284,672,169526.38470553842,17.820551591449245,30210.536847569198
+Cultura y deporte,Cultura y deporte,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Bogotá,2025,porcentaje,28996,16205,1809116.277251007,56.0015902858749,1013133.8853811815
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Usaquén,2025,porcentaje,1521,1045,108994.169050506,70.97239497995226,77355.77216364199
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Chapinero,2025,porcentaje,949,510,26219.186853505365,63.40851749574835,16625.1976832479
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Santa Fe,2025,porcentaje,722,472,26861.454360713637,65.72162243962983,17653.783616741697
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,San Cristóbal,2025,porcentaje,1979,927,100410.30629621624,45.893754480640844,46082.05944484494
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Usme,2025,porcentaje,2010,849,106626.12031803517,42.997878054357486,45846.96918844125
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Tunjuelito,2025,porcentaje,460,240,43291.53055610118,52.994234081458515,22942.0150403464
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Bosa,2025,porcentaje,2282,1145,192922.20553119484,51.868243786437716,100065.35988309258
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Kennedy,2025,porcentaje,4321,2478,256316.71259144804,55.78596534472498,142988.75245900353
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Fontibón,2025,porcentaje,1525,818,85265.53935449572,52.30221658533948,44595.76706584622
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Engativá,2025,porcentaje,2690,1726,182775.44610795082,61.355652733560746,112143.06799621077
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Suba,2025,porcentaje,2796,1899,269907.3226382401,62.38824581954041,168390.44393248527
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Barrios Unidos,2025,porcentaje,631,392,27037.624256745312,56.88730194871636,15380.974950694083
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Teusaquillo,2025,porcentaje,534,405,26948.636150588165,76.2513372393952,20548.69543260255
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Los Mártires,2025,porcentaje,549,290,16646.60107999381,52.31676657354812,8708.963429450101
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Antonio Nariño,2025,porcentaje,388,268,16960.193459203227,69.36225935871282,11763.97337491199
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Puente Aranda,2025,porcentaje,948,492,56542.83998518462,53.57342908187196,30291.938280339222
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,La Candelaria,2025,porcentaje,245,185,4461.416557405417,73.20689163723252,3266.064384665333
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Rafael Uribe Uribe,2025,porcentaje,1162,603,91402.58739794065,51.3084367603515,46897.23875239738
+Cultura y deporte,Por localidad,Hizo deporte o actividad física al menos una vez por semana,,Jóvenes de 14 a 28 años,Ciudad Bolívar,2025,porcentaje,3284,1461,169526.38470553842,48.12634236489612,81586.8483022183
